@@ -1,0 +1,73 @@
+#city {
+    --gold: #c8a252;
+    --paper: #f5e1b5;
+    --faint: #bda986;
+    --rim: #785f39;
+    --panel: rgba(15, 17, 18, 0.96);
+    color: var(--paper);
+    flex-grow: 1;
+    font-size: 17px;
+}
+#city Label { padding: 0; margin: 0; }
+#city Button {
+    color: var(--paper);
+    border-radius: 2px;
+    background-color: #272622;
+    background-image: none;
+    border-color: var(--rim);
+    border-width: 1px;
+    min-height: 36px;
+    font-size: 15px;
+    margin: 2px;
+    padding: 5px 9px;
+    transition-property: background-color, color;
+    transition-duration: 110ms;
+}
+#city Button:hover, #city Button:focus { background-color: #534631; border-color: var(--gold); }
+#city Button:active, #city Button.chosen { color: #141412; background-color: var(--gold); }
+#city .surface { position: absolute; background-color: var(--panel); border-width: 1px; border-color: var(--rim); padding: 16px; }
+#city .row { flex-direction: row; align-items: center; }
+#city .display { color: var(--paper); font-size: 23px; -unity-font-style: bold; letter-spacing: 1px; }
+#city .small { font-size: 13px; letter-spacing: 1.1px; color: var(--gold); }
+#city .value { font-size: 23px; margin-top: 2px; }
+#city .green { color: #b0d1a1; }
+#city .red { color: #f59976; }
+#city .spacer { flex-grow: 1; }
+#city .heading { font-size: 16px; -unity-font-style: bold; letter-spacing: 2px; color: var(--gold); margin-bottom: 11px; }
+#city .copy { white-space: normal; font-size: 17px; margin-top: 9px; margin-bottom: 12px; color: #ede3cd; }
+#city .hint { margin-top: 3px; font-size: 15px; color: #dfcfb1; }
+#city .track { height: 5px; background-color: #39352f; }
+#top { top: 0; left: 0; right: 0; height: 80px; border-bottom-width: 2px; }
+#city .seal { font-size: 31px; border-width: 2px; border-color: var(--gold); color: var(--gold); width: 43px; height: 47px; -unity-text-align: middle-center; }
+#city .brand { margin-left: 13px; margin-right: 35px; }
+#city .indicator { min-width: 105px; padding-left: 21px; padding-right: 22px; border-left-width: 1px; border-color: #554632; }
+#city .time { margin-right: 20px; }
+#city #rates Button { width: 45px; font-size: 17px; }
+#map { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+#city #map Button { position: absolute; font-size: 14px; letter-spacing: 1px; background-color: rgba(12,16,19,0.89); color: #fce7bc; min-height: 28px; padding: 3px 9px; }
+#city #map Button.chosen, #city #map Button:hover { background-color: #d7af62; color: #120f09; }
+#crew { left: 20px; top: 106px; width: 248px; }
+#city .soldier { flex-direction: row; height: 75px; padding: 5px; justify-content: flex-start; align-items: center; }
+#city .portrait { width: 51px; height: 60px; margin-right: 11px; -unity-background-scale-mode: scale-and-crop; }
+#city .bio { width: 132px; }
+#city .name { font-size: 18px; -unity-font-style: bold; -unity-text-align: middle-left; }
+#city .role { font-size: 14px; margin-top: 3px; margin-bottom: 6px; -unity-text-align: middle-left; }
+#city .life { background-color: #82a673; height: 4px; }
+#books { top: 106px; right: 20px; width: 310px; }
+#city .balance { font-size: 20px; margin-bottom: 10px; }
+#fill { height: 5px; background-color: var(--gold); width: 0; }
+#site { right: 20px; top: 362px; width: 310px; }
+#site Button, #modal Button { flex-grow: 1; }
+#dock { bottom: 20px; left: 50%; width: 824px; margin-left: -412px; }
+#city .identity { width: 232px; }
+#city Button.command { flex-grow: 1; height: 47px; font-size: 15px; }
+#city .wire { color: var(--faint); font-size: 16px; margin-top: 12px; }
+#tips { bottom: 20px; left: 20px; width: 271px; }
+#city #modal { display: none; left: 50%; top: 50%; width: 550px; margin-left: -275px; margin-top: -252px; padding: 30px; border-top-width: 3px; }
+#city #modal .copy { font-size: 18px; margin-bottom: 22px; }
+#city #modal Button { height: 43px; }
+#city #modal #close { margin-top: 15px; }
+ 
+#map .unit { position: absolute; width: 10px; height: 10px; border-radius: 5px; border-width: 1px; border-color: #111519; }
+#city #map Button { -unity-text-align: middle-center; }
+#city .role { font-size: 13px; }

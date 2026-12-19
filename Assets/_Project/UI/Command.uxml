@@ -1,0 +1,94 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="tokens.uss" />
+  <ui:VisualElement name="city" picking-mode="Ignore">
+    <ui:VisualElement name="map" picking-mode="Ignore" />
+    <ui:VisualElement name="top" class="surface row">
+      <ui:Label text="R" class="seal" />
+      <ui:VisualElement class="brand">
+        <ui:Label text="ROSSI DYNASTY" class="display" />
+        <ui:Label text="LITTLE ITALY     •     NEW YORK" class="small" />
+      </ui:VisualElement>
+      <ui:VisualElement class="indicator">
+        <ui:Label text="CLEAN CASH" class="small" />
+        <ui:Label name="clean" class="value green" />
+      </ui:VisualElement>
+      <ui:VisualElement class="indicator">
+        <ui:Label text="DIRTY MONEY" class="small" />
+        <ui:Label name="dirty" class="value" />
+      </ui:VisualElement>
+      <ui:VisualElement class="indicator">
+        <ui:Label text="RESPECT" class="small" />
+        <ui:Label name="respect" class="value" />
+      </ui:VisualElement>
+      <ui:VisualElement class="indicator">
+        <ui:Label text="TURF" class="small" />
+        <ui:Label name="turf" class="value" />
+      </ui:VisualElement>
+      <ui:VisualElement class="indicator">
+        <ui:Label text="HEAT" class="small" />
+        <ui:Label name="heat" class="value red" />
+      </ui:VisualElement>
+      <ui:VisualElement class="spacer" />
+      <ui:VisualElement class="time">
+        <ui:Label text="JUNE 3, 1931" class="small" />
+        <ui:Label name="time" class="value" />
+      </ui:VisualElement>
+      <ui:VisualElement name="rates" class="row">
+        <ui:Button name="s0" text="II" />
+        <ui:Button name="s1" text="1x" />
+        <ui:Button name="s2" text="2x" />
+        <ui:Button name="s4" text="4x" />
+        <ui:Button name="s8" text="8x" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="crew" class="surface">
+      <ui:Label text="FAMILY   /   CREW" class="heading" />
+    </ui:VisualElement>
+    <ui:VisualElement name="books" class="surface">
+      <ui:Label text="THE MIDNIGHT BOOKS" class="heading" />
+      <ui:Label name="progress" class="balance" />
+      <ui:VisualElement class="track"><ui:VisualElement name="fill" /></ui:VisualElement>
+      <ui:Label name="task" class="copy" />
+      <ui:Button name="ledger" text="OPEN LEDGER    [L]" />
+    </ui:VisualElement>
+    <ui:VisualElement name="site" class="surface">
+      <ui:Label name="kind" class="small" />
+      <ui:Label name="address" class="display" />
+      <ui:Label name="stats" class="copy" />
+      <ui:VisualElement class="row">
+        <ui:Button name="inspect" text="INSPECT" />
+        <ui:Button name="locate" text="CENTER" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="dock" class="surface">
+      <ui:VisualElement class="row">
+        <ui:VisualElement class="identity">
+          <ui:Label name="member" class="display" />
+          <ui:Label name="status" class="small" />
+        </ui:VisualElement>
+        <ui:Button name="operate" text="OPERATE    F" class="command" />
+        <ui:Button name="guard" text="GUARD    G" class="command" />
+        <ui:Button name="collect" text="COLLECT    C" class="command" />
+        <ui:Button name="stance" class="command" />
+      </ui:VisualElement>
+      <ui:Label name="wire" class="wire" />
+    </ui:VisualElement>
+    <ui:VisualElement name="tips" class="surface">
+      <ui:Label name="band" class="heading" />
+      <ui:Label text="WASD    Pan      Q / E    Turn" class="hint" />
+      <ui:Label text="Wheel    Zoom     Space    Pause" class="hint" />
+      <ui:Label text="Right click    Move crew" class="hint" />
+    </ui:VisualElement>
+    <ui:VisualElement name="modal" class="surface">
+      <ui:Label name="title" class="display" />
+      <ui:Label name="summary" class="copy" />
+      <ui:Button name="bribe" />
+      <ui:Button name="bail" />
+      <ui:Button name="close" text="RETURN TO MAP" />
+      <ui:VisualElement class="row">
+        <ui:Button name="restart" text="NEW GAME" />
+        <ui:Button name="quit" text="QUIT" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

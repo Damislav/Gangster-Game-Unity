@@ -1,0 +1,7 @@
+{
+    "name": "MafiaSim.Core",
+    "rootNamespace": "MafiaSim.Core",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

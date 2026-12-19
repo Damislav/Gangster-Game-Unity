@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f41cdba5eaacd434f90a84064d02def1, type: 3}
+  m_Name: Little Italy
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.GameConfigSO
+  startingCash: 300
+  target: 550
+  deadline: 600
+  startHour: 18
+  frequency: 20
+  initialSpeed: 0
+  crew:
+  - name: Vito Rossi
+    nickname: Vito
+    role: Capo
+    traits: Deliberate
+    abilities: Capo
+    born: 1891
+    pace: 3.45
+    health: 100
+    loyalty: 89
+    portrait: {fileID: 2800000, guid: 5313565f21053f0419ba3ec348a05431, type: 2}
+  - name: Enzo Russo
+    nickname: Enzo
+    role: Distiller
+    traits: Quick
+    abilities: Distiller
+    born: 1894
+    pace: 3.6200001
+    health: 100
+    loyalty: 89
+    portrait: {fileID: 2800000, guid: 18dd5781154fc9842ba10a69acfe6773, type: 2}
+  - name: Lucia Bellini
+    nickname: Lucia
+    role: Bookkeeper
+    traits: Deliberate
+    abilities: Bookkeeper
+    born: 1897
+    pace: 3.79
+    health: 100
+    loyalty: 89
+    portrait: {fileID: 2800000, guid: 91be38dfe8d3baa4f9e8ec69fff1791a, type: 2}
+  - name: Aldo Marino
+    nickname: Aldo
+    role: Collector
+    traits: Quick
+    abilities: Collector
+    born: 1900
+    pace: 3.96
+    health: 100
+    loyalty: 89
+    portrait: {fileID: 2800000, guid: c13eeb68d1a0f3f44a7565c381f0b498, type: 2}
+  - name: Nico Ferrara
+    nickname: Nico
+    role: Enforcer
+    traits: Deliberate
+    abilities: Enforcer
+    born: 1903
+    pace: 4.13
+    health: 100
+    loyalty: 89
+    portrait: {fileID: 2800000, guid: de031258b5c569f488e38f9961c53336, type: 2}
+  cycle: 8
+  washPercent: 80
+  truckCapacity: 4
+  truckSpeed: 5
+  decay: 3
+  threshold: 65
+  witness: 6
+  dispatch: 5
+  raid: 10
+  sentence: 55
+  bribe: 95
+  bribeEffect: 40
+  bail: 120
