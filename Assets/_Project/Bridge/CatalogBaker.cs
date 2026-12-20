@@ -7,7 +7,10 @@ namespace Rossi.Bridge
     public static class CatalogBaker
     {
         /// <summary>Reads all values once. Scene objects are never accessed by the simulation tick.</summary>
-        public static DistrictSimulation Open(GameConfigSO config, Front[] fronts)
+        /// <param name="config">Scenario values from the Inspector.</param>
+        /// <param name="fronts">Businesses in stable site order.</param>
+        /// <param name="phones">Street telephones. Without any, the scenario runs without witnesses and ambulances.</param>
+        public static DistrictSimulation Open(GameConfigSO config, Front[] fronts, UnityEngine.Transform[] phones = null)
         {
             int frequency = config.frequency;
             var rules = new Rules
@@ -46,13 +49,34 @@ namespace Rossi.Bridge
             }
             var simulation = new DistrictSimulation(rules,sites,people,config.startingCash);
             simulation.EnableWar(new WarRules {
+                Tactics=new TacticalRules {
+                    Interval=UnityEngine.Mathf.Max(1,UnityEngine.Mathf.RoundToInt(frequency*config.shotSeconds)),
+                    Velocity=config.muzzleVelocity,Dispersion=config.dispersion,
+                    Damage=config.shotDamage,CoverPercent=config.coverReduction,PeaceTicks=config.peaceSeconds*frequency,
+                    Tribute=config.tribute,Gift=config.gift
+                },
                 Names=new[]{"Rossi",config.stillFamily,config.diningFamily},
                 Aggression=new[]{0,config.stillAggression,config.diningAggression},
                 Duration=config.takeoverSeconds*frequency,Recovery=config.recoverySeconds*frequency,
                 Fee=config.takeoverFee,Heat=config.takeoverHeat,Required=config.territoryGoal
             });
+            if (phones is { Length: > 0 }) simulation.EnableEmergency(Services(config, phones));
             simulation.Clock.SetSpeed(config.initialSpeed);
             return simulation;
+        }
+
+        private static EmergencyRules Services(GameConfigSO config, UnityEngine.Transform[] phones)
+        {
+            int Ticks(float seconds) => UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(seconds * config.frequency));
+            return new EmergencyRules
+            {
+                Phones = System.Array.ConvertAll(phones, p => new Point(p.position.x, p.position.z)), Recruits = config.recruits,
+                Tiers = System.Array.ConvertAll(config.compound, c => new CompoundTier(c.cost, c.recoveryPercent, c.extraDecay)),
+                CallTicks = Ticks(config.callSeconds), BleedTicks = Ticks(config.bleedSeconds), StretcherTicks = Ticks(config.stretcherSeconds),
+                ArrestTicks = Ticks(config.arrestSeconds), RecruitTicks = Ticks(config.recruitSeconds), HushMoney = config.hushMoney, HushHeat = config.hushHeat,
+                ReportHeat = config.reportHeat, WitnessPace = config.witnessPace, PatrolSpeed = config.patrolSpeed, AmbulanceSpeed = config.ambulanceSpeed,
+                HushReach = config.hushReach, PhoneSafety = config.phoneSafety
+            };
         }
     }
 }

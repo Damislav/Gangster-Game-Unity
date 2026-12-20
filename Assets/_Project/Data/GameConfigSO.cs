@@ -19,6 +19,16 @@ namespace Rossi.Data
         [Tooltip("Warm monochrome photograph for the roster.")] public Texture2D portrait;
     }
 
+    /// <summary>One level of the family compound.</summary>
+    [Serializable]
+    public struct CompoundLevel
+    {
+        [Tooltip("Name shown in the ledger.")] public string title;
+        [Tooltip("Clean dollars paid to reach this level."), Min(0)] public int cost;
+        [Tooltip("Hospital time compared with a rowhouse, in percent."), Range(1,100)] public int recoveryPercent;
+        [Tooltip("Extra police attention lost per trade cycle."), Min(0)] public int extraDecay;
+    }
+
     /// <summary>Authoritative tuning values for the Little Italy charter.</summary>
     [CreateAssetMenu(menuName="Rossi/District charter")]
     public sealed class GameConfigSO : ScriptableObject
@@ -39,6 +49,21 @@ namespace Rossi.Data
         [Min(1),Tooltip("Seconds after first arrival until the contest resolves")] public int takeoverSeconds=16;
         [Min(1),Tooltip("Seconds in hospital")] public int recoverySeconds=35;
         [Range(1,4),Tooltip("Businesses required to win")] public int territoryGoal=3;
+        [Header("Humanoid"),Tooltip("PuppetMaster humanoid and target animator")] public GameObject puppet;
+        [Header("1931 wardrobe"),Tooltip("Look number per crew member, ordered by family")] public int[] appearances={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14};
+        [Tooltip("Wool and hat dyes")] public Color[] wool={new(.95f,.91f,.86f),new(.82f,.91f,1),new(.79f,.95f,.9f),new(.86f,.76f,.73f),new(.83f,.86f,.9f)};
+        [Tooltip("Hair shades")] public Color[] hair={new(.78f,.69f,.62f),new(.92f,.72f,.59f),new(.9f,.74f,.72f),new(.82f,.84f,.87f)};
+        [Range(0,1.5f)] public float clothMotion=1;
+        [Range(0,1.5f)] public float hairMotion=1;
+        [Tooltip("Idle, walk, run, crouch, aim")] public AnimationClip[] motion;
+        [Header("Ballistics"),Range(100,650)] public float muzzleVelocity=305;
+        [Range(.01f,.16f)] public float dispersion=.063f;
+        [Header("Firefight"),Tooltip("Base seconds between shots"),Min(.1f)] public float shotSeconds=1.35f;
+        [Tooltip("Base damage per shot"),Range(1,100)] public int shotDamage=17;
+        [Tooltip("Damage blocked by cover in percent"),Range(0,90)] public int coverReduction=55;
+        [Header("Sit-down"),Tooltip("Truce length in seconds. Alliances last twice as long."),Min(1)] public int peaceSeconds=90;
+        [Tooltip("Payment before adding tension"),Min(1)] public int tribute=60;
+        [Tooltip("Cost to ease tensions"),Min(1)] public int gift=35;
         [Header("Freight and trade"), Tooltip("Seconds between trade cycles."),Min(1)] public int cycle=8;
         [Tooltip("Portion of dirty proceeds received after laundering."),Range(1,100)] public int washPercent=80;
         [Tooltip("Cargo units in a full truck."),Min(1)] public int truckCapacity=4;
@@ -52,5 +77,25 @@ namespace Rossi.Data
         [Tooltip("Clean cost to cancel a police report."),Min(1)] public int bribe=95;
         [Tooltip("Attention removed with a payment."),Min(1)] public int bribeEffect=40;
         [Tooltip("Clean cost to release one soldier."),Min(1)] public int bail=120;
+        [Header("Witnesses"),Tooltip("Running speed of a witness in metres per second."),Min(.1f)] public float witnessPace=2.6f;
+        [Tooltip("Seconds on the telephone before the precinct has the story."),Min(.1f)] public float callSeconds=4;
+        [Tooltip("Witnesses avoid telephones closer than this to the shooting, in metres."),Min(0)] public float phoneSafety=10;
+        [Tooltip("Distance at which a soldier can stop a witness."),Min(.2f)] public float hushReach=1.5f;
+        [Tooltip("Clean dollars in the envelope. Without them the soldier uses threats."),Min(0)] public int hushMoney=25;
+        [Tooltip("Police attention caused by threats."),Range(0,100)] public int hushHeat=5;
+        [Tooltip("Police attention for the attacker after a report. The owner receives half."),Range(0,100)] public int reportHeat=14;
+        [Tooltip("Patrol car speed in metres per second."),Min(.1f)] public float patrolSpeed=10;
+        [Tooltip("Seconds officers need to break up a fight."),Min(.1f)] public float arrestSeconds=3;
+        [Header("Wounded"),Tooltip("Seconds until an untreated soldier dies."),Min(1)] public int bleedSeconds=60;
+        [Tooltip("Ambulance speed in metres per second."),Min(.1f)] public float ambulanceSpeed=10;
+        [Tooltip("Seconds paramedics need beside a patient."),Min(.1f)] public float stretcherSeconds=4;
+        [Tooltip("Seconds until a replacement arrives after a death."),Min(1)] public int recruitSeconds=45;
+        [Tooltip("Names for replacements.")] public string[] recruits={"Sal Greco","Rita Conti","Carmine Russo","Pia Lombardi","Gino Ferraro","Dante Marino","Rocco Bellini","Tess Amato","Luca Serra","Bruno Costa","Nina Valenti","Aurelio Riva"};
+        [Header("Compound"),Tooltip("Levels of the family compound. The first is the starting level.")] public CompoundLevel[] compound=
+        {
+            new(){title="Rowhouse",cost=0,recoveryPercent=100},
+            new(){title="Walled block",cost=220,recoveryPercent=60,extraDecay=1},
+            new(){title="Rossi estate",cost=480,recoveryPercent=35,extraDecay=2}
+        };
     }
 }

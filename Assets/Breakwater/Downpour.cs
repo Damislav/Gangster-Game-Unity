@@ -26,6 +26,8 @@ namespace Breakwater
         readonly Light[] flares=new Light[6];
         int cursor,index,lightIndex;
         readonly Transform view;
+        /// <summary>Share of rain drops to draw, from 0 for a dry street to 1 for a storm.</summary>
+        public float Density=1;
         public Downpour(Workshop art,Transform parent,Transform camera)
         {
             view=camera;
@@ -95,7 +97,7 @@ namespace Breakwater
             Vector3 right=view.right,up=view.up;
             foreach(var l in flares) if(l.intensity>0)l.intensity=l.intensity<.45f?0:l.intensity*Exp(-dt*(l.range>10?5:35));
             var center=overhead?Vector3.Lerp(focus,view.position,.53f):view.position+view.forward*7;
-            for(int i=0;i<drops.Length;i++)
+            for(int i=0;i<drops.Length*Density;i++)
             {
                 var seed=drops[i];
                 float z=center.z+Repeat(seed.z*28+14-center.z,28)-14;

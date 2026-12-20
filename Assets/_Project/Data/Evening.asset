@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65479c321a2d5284e8be32a581132f3a, type: 3}
+  m_Name: Evening
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.DaylightSO
+  moments:
+  - hour: 18
+    sunHeight: 21
+    sunHeading: 206
+    sunLux: 5600
+    sunTint: {r: 1, g: 0.97, b: 0.92, a: 1}
+    moonLux: 0
+    skyBoost: 2.2
+    exposure: 6.6
+    fogDistance: 620
+    fogTint: {r: 1, g: 0.97, b: 0.94, a: 1}
+    rain: 0
+    lamps: 0.25
+    saturation: 2
+    warmth: 0
+  - hour: 19.2
+    sunHeight: 12
+    sunHeading: 211
+    sunLux: 4600
+    sunTint: {r: 1, g: 0.94, b: 0.88, a: 1}
+    moonLux: 0
+    skyBoost: 2.6
+    exposure: 6.15
+    fogDistance: 480
+    fogTint: {r: 1, g: 0.95, b: 0.9, a: 1}
+    rain: 0
+    lamps: 0.5
+    saturation: 2
+    warmth: 0
+  - hour: 19.9
+    sunHeight: 8
+    sunHeading: 215
+    sunLux: 2300
+    sunTint: {r: 1, g: 0.95, b: 0.92, a: 1}
+    moonLux: 0
+    skyBoost: 3
+    exposure: 5.2
+    fogDistance: 360
+    fogTint: {r: 1, g: 0.9, b: 0.88, a: 1}
+    rain: 0
+    lamps: 0.85
+    saturation: 0
+    warmth: -3
+  - hour: 20.25
+    sunHeight: 5
+    sunHeading: 216
+    sunLux: 0
+    sunTint: {r: 1, g: 0.95, b: 0.92, a: 1}
+    moonLux: 0.8
+    skyBoost: 4
+    exposure: 4
+    fogDistance: 330
+    fogTint: {r: 0.92, g: 0.9, b: 0.95, a: 1}
+    rain: 0
+    lamps: 0.95
+    saturation: -2
+    warmth: -4
+  - hour: 20.6
+    sunHeight: -4
+    sunHeading: 217
+    sunLux: 0
+    sunTint: {r: 1, g: 0.4, b: 0.22, a: 1}
+    moonLux: 1.6
+    skyBoost: 4.6
+    exposure: 3.3
+    fogDistance: 300
+    fogTint: {r: 0.9, g: 0.9, b: 0.98, a: 1}
+    rain: 0
+    lamps: 1
+    saturation: -4
+    warmth: -4
+  - hour: 21.3
+    sunHeight: -8
+    sunHeading: 219
+    sunLux: 0
+    sunTint: {r: 1, g: 0.4, b: 0.22, a: 1}
+    moonLux: 2.6
+    skyBoost: 5.4
+    exposure: 2.5
+    fogDistance: 260
+    fogTint: {r: 0.86, g: 0.91, b: 1, a: 1}
+    rain: 0.25
+    lamps: 1
+    saturation: -8
+    warmth: -6
+  - hour: 24
+    sunHeight: -12
+    sunHeading: 222
+    sunLux: 0
+    sunTint: {r: 1, g: 0.4, b: 0.22, a: 1}
+    moonLux: 2.8
+    skyBoost: 5.4
+    exposure: 2.4
+    fogDistance: 190
+    fogTint: {r: 0.84, g: 0.89, b: 1, a: 1}
+    rain: 0.9
+    lamps: 1
+    saturation: -12
+    warmth: -8

@@ -6,6 +6,7 @@ namespace MafiaSim.Core
     public sealed class WarRules
     {
         public int Fee, Heat, Duration, Recovery, Required;
+        public TacticalRules Tactics;
         public string[] Names;
         public int[] Aggression;
     }
@@ -28,6 +29,7 @@ namespace MafiaSim.Core
                Find(Site.Distillery)<0 || Find(Site.Restaurant)<0)
                 throw new ArgumentException("Invalid family charter.");
             War=rules;
+            if(Tactics!=null)OpenTable();
             Families=new[]{Ledger,Ledger,Ledger};
             Challenger=new int[Catalog.Length];
             Progress=new int[Catalog.Length];
@@ -51,15 +53,24 @@ namespace MafiaSim.Core
                 a.Home=Find(a.Family==1?Site.Distillery:Site.Restaurant);
                 a.Location=Catalog[a.Home].Door;
                 Assign(i,i%PlayerCount==0?Order.Operate:i%PlayerCount==1?Order.Guard:Order.Move,a.Home,a.Location);
+                if(Tactics!=null)
+                {
+                    if(a.Order==Order.Move)
+                        a.Goal=new Point(a.Location.X,a.Location.Z-5-(i%PlayerCount-2)*1.1f);
+                    a.Location=a.Goal;
+                }
+                a.Travelling=false;
+                if(a.Order==Order.Operate)Buildings[a.Home].Staff++;
+                if(a.Order==Order.Guard)Buildings[a.Home].Protection++;
             }
-            News="Hold three businesses and wash the take before midnight. Space starts the clock.";
+            News="Shift-click portraits to group soldiers. Select Aggressive for attacks and Defensive for guards.";
         }
 
         private bool Challenge(int i,int s)
         {
             ref var a=ref Crew[i];
             if(War==null || (uint)s>=Catalog.Length || Catalog[s].Input==Goods.None ||
-                Buildings[s].Owner==a.Family || a.Stance==Stance.HoldFire ||
+                Buildings[s].Owner==a.Family || AtPeace(a.Family,Buildings[s].Owner) || a.Stance==Stance.HoldFire ||
                 (Challenger[s]>=0 && Challenger[s]!=a.Family))return false;
             if(Challenger[s]<0)
             {
@@ -68,12 +79,19 @@ namespace MafiaSim.Core
                 account.Clean-=War.Fee;
                 account.Heat=Math.Min(100,account.Heat+War.Heat);
                 Challenger[s]=a.Family;
+                if(Tactics!=null)
+                {
+                    ref var r=ref Pair(a.Family,Buildings[s].Owner);
+                    r.State=Accord.War;
+                    r.Tension=Math.Min(100,r.Tension+18);
+                }
                 if(Buildings[s].Owner==0)News="Incoming takeover! Send defensive guards to the marked business.";
             }
             a.Order=Order.Takeover;
             a.Destination=s;
             a.Goal=Catalog[s].Door;
             a.Travelling=true;
+            if(Tactics!=null)Deploy(i);
             return true;
         }
 
@@ -103,7 +121,12 @@ namespace MafiaSim.Core
                 if(!pending) { Finish(s,false,false); continue; }
                 int force=Strength(s,true);
                 if(force==0)continue;
-                if(++Progress[s]>=War.Duration)Finish(s,force>Strength(s,false),true);
+                if(Tactics!=null && Strength(s,false)>0)
+                {
+                    Firefight(s);
+                    continue;
+                }
+                if(++Progress[s]>=War.Duration)Finish(s,force>Strength(s,false),Tactics==null);
             }
         }
 
@@ -143,9 +166,18 @@ namespace MafiaSim.Core
             }
             if(attacker==0 || owner==0)
                 News=taken?(owner==0?"We lost a business. Check the hospital.":"Business secured. An operator is on duty."):
-                    !fought?"Takeover abandoned. Expenses are lost.":owner==0?"Our guards held the line.":"Attack repelled. Survivors are recovering.";
+                    owner==0?"Our business is safe.":"Attack ended. Check your crew.";
             Challenger[s]=-1;
             Progress[s]=0;
+        }
+
+        // Site where a witness is about to report this family's attack.
+        private int Talker(int family)
+        {
+            if(Emergency==null)return -1;
+            for(int s=0;s<Witnesses.Length;s++)
+                if(Challenger[s]==family && Witnesses[s].State is (WitnessState.Running or WitnessState.Calling))return s;
+            return -1;
         }
 
         private void PlanFamilies()
@@ -169,23 +201,41 @@ namespace MafiaSim.Core
                         continue;
                     }
                     if(Challenger[s]==f)busy=true;
-                    if(Challenger[s]>=0)continue;
+                    if(Challenger[s]>=0 || AtPeace(f,shop.Owner))continue;
                     int value=Catalog[s].Sale-Strength(s,false)*(110-drive);
                     if(Families[f].Dirty>0 && Catalog[s].WashLimit>0)value+=150;
+                    if(Tactics!=null)
+                    {
+                        var relation=Relation(f,shop.Owner);
+                        if(relation.State==Accord.War)value+=relation.Tension;
+                        if(Relation(f,3-f).State==Accord.Alliance || Relation(f,0).State==Accord.Alliance)value+=100;
+                    }
                     if(value>best){best=value;target=s;}
                 }
-                int sent=0;
+                // Rivals invest spare cash and silence witnesses under the same rules as the player.
+                if(Emergency!=null && Families[f].CompoundTier<Emergency.Tiers.Length &&
+                    Families[f].Clean>Emergency.Tiers[Families[f].CompoundTier].Cost+War.Fee*3)UpgradeCompound(f);
+                int talker=Talker(f);
+                int sent=0,guards=0;
                 for(int i=f*PlayerCount;i<(f+1)*PlayerCount;i++)
                 {
                     ref var a=ref Crew[i];
                     if(a.Condition!=Condition.Active || a.Travelling || a.Order==Order.Takeover)continue;
                     if(a.Order==Order.Operate && Buildings[a.Destination].Staff==1)continue;
+                    if(talker>=0 && Intercept(i,talker)){talker=-1;continue;}
                     if(missing>=0){Assign(i,Order.Operate,missing,default);missing=-1;continue;}
                     a.Stance=Stance.Defensive;
-                    if(defend>=0){Assign(i,Order.Guard,defend,default);continue;}
+                    if(defend>=0 && guards<(drive>=60?1:2))
+                    {
+                        SetFormation(i,Formation.Cover);
+                        Assign(i,Order.Guard,defend,default);
+                        guards++;
+                        continue;
+                    }
                     if(collect>=0){Assign(i,Order.Collect,collect,default);collect=-1;continue;}
                     if(busy || target<0 || sent>=(drive>=60?3:2) || Families[f].Heat>=Rules.RaidHeat)continue;
                     a.Stance=Stance.Aggressive;
+                    SetFormation(i,sent==1?Formation.Flank:Formation.Cover);
                     if(Assign(i,Order.Takeover,target,default))sent++;
                     else a.Stance=Stance.Defensive;
                 }

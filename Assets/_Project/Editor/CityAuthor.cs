@@ -191,7 +191,7 @@ namespace Rossi.Editor
             switch(kind)
             {
                 case Site.Warehouse:recipe.capacity=60;recipe.units=14;recipe.produces=Goods.Provisions;break;
-                case Site.Distillery:recipe.consumes=Goods.Grain;recipe.produces=Goods.Liquor;recipe.units=3;break;
+                case Site.Distillery:recipe.consumes=Goods.Grain;recipe.produces=Goods.Liquor;recipe.units=3;recipe.revenue=40;recipe.suspicion=5;break;
                 case Site.Speakeasy:recipe.consumes=Goods.Liquor;recipe.revenue=145;recipe.suspicion=10;break;
                 case Site.Restaurant:recipe.consumes=Goods.Provisions;recipe.revenue=103;recipe.washLimit=74;break;
                 case Site.Grocery:recipe.consumes=Goods.Provisions;recipe.revenue=88;recipe.washLimit=60;break;

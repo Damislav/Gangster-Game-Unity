@@ -1,0 +1,155 @@
+using MafiaSim.Core;
+using Rossi.Gameplay;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Rossi.UI
+{
+    /// <summary>Labels and markers that float over the city: addresses, soldiers, health in a fight and emergency calls.</summary>
+    internal sealed class CityPins
+    {
+        private const float StreetView = 31;        // below this camera distance the shop signs are readable without labels
+        private const float HealthWidth = 36;
+
+        private readonly LittleItaly game;
+        private readonly DistrictSimulation sim;
+        private readonly VisualElement layer;
+        private readonly Color[] colors;
+        private readonly Button[] places;
+        private readonly Label[] holders;
+        private readonly VisualElement[] units, health, levels, witnesses;
+        private readonly VisualElement patrol, ambulance;
+
+        internal CityPins(LittleItaly game, VisualElement layer, Color[] colors)
+        {
+            this.game = game;
+            this.layer = layer;
+            this.colors = colors;
+            sim = game.Sim;
+            int crew = sim.Crew.Length;
+            units = new VisualElement[crew];
+            health = new VisualElement[crew];
+            levels = new VisualElement[crew];
+            for (int i = 0; i < crew; i++)
+            {
+                var tint = colors[sim.Crew[i].Family];
+                units[i] = Mark(layer, "unit");
+                units[i].style.backgroundColor = tint;
+                health[i] = Mark(layer, "combatHp");
+                levels[i] = Mark(health[i], "level");
+                levels[i].style.backgroundColor = tint;
+            }
+            witnesses = new VisualElement[sim.Emergency == null ? 0 : sim.Catalog.Length];
+            for (int i = 0; i < witnesses.Length; i++) witnesses[i] = Mark(layer, "call", "icon", "phone", "witness");
+            patrol = Mark(layer, "call", "icon", "police");
+            ambulance = Mark(layer, "call", "icon", "ambulance");
+            places = new Button[sim.Catalog.Length];
+            holders = new Label[places.Length];
+            for (int i = 0; i < places.Length; i++) places[i] = Address(i);
+        }
+
+        private static VisualElement Mark(VisualElement parent, params string[] classes)
+        {
+            var mark = new VisualElement { pickingMode = PickingMode.Ignore, usageHints = UsageHints.DynamicTransform };
+            foreach (string name in classes) mark.AddToClassList(name);
+            parent.Add(mark);
+            return mark;
+        }
+
+        private Button Address(int id)
+        {
+            var pin = new Button(() => game.Choose(id)) { focusable = false, usageHints = UsageHints.DynamicTransform };
+            var place = new Label(sim.Catalog[id].Name) { pickingMode = PickingMode.Ignore };
+            place.AddToClassList("place");
+            holders[id] = new Label { pickingMode = PickingMode.Ignore };
+            holders[id].AddToClassList("holder");
+            pin.Add(place);
+            pin.Add(holders[id]);
+            layer.Add(pin);
+            return pin;
+        }
+
+        // ---------------------------------------------------------------- every frame
+        internal void Refresh()
+        {
+            bool map = game.distance > StreetView;
+            for (int i = 0; i < places.Length; i++)
+            {
+                var front = game.fronts[i];
+                var at = front.roof.activeSelf ? front.sign.position : front.door.position;
+                var pin = places[i];
+                bool shown = Project(at, out var p) && map && p.y > 70 && p.y < layer.layout.height - 150;
+                Show(pin, shown);
+                if (shown && !float.IsNaN(pin.layout.width)) pin.style.translate = new Translate(p.x - pin.layout.width * .5f, p.y - pin.layout.height);
+            }
+            for (int i = 0; i < units.Length; i++) Soldier(i, map);
+            for (int s = 0; s < witnesses.Length; s++) Witness(s);
+            if (sim.Emergency == null || !game.services) return;
+            Follow(patrol, game.services.PatrolCar.position, 2.7f, sim.Patrol.State != CallState.Idle);
+            Follow(ambulance, game.services.AmbulanceCar.position, 2.9f, sim.Ambulance.State != CallState.Idle);
+        }
+
+        private void Soldier(int i, bool map)
+        {
+            var actor = sim.Crew[i];
+            bool seen = Project(game.models[i].position + Vector3.up * 2.15f, out var p) && actor.Condition == Condition.Active;
+            bool fighting = actor.Destination >= 0 && sim.Challenger[actor.Destination] >= 0;
+            Show(units[i], seen && map);
+            Show(health[i], seen && !map && fighting);
+            if (units[i].visible) units[i].style.translate = new Translate(p.x - 5, p.y - 5);
+            if (!health[i].visible) return;
+            health[i].style.translate = new Translate(p.x - HealthWidth * .5f, p.y - 8);
+            levels[i].style.width = HealthWidth * actor.Health / 100;
+        }
+
+        private void Witness(int site)
+        {
+            bool running = sim.Witnesses[site].State is WitnessState.Running or WitnessState.Calling;
+            var at = new Vector3(sim.Witnesses[site].Location.X, 0, sim.Witnesses[site].Location.Z);
+            if (running && game.crowd && game.crowd.TryWitness(site, out var body)) at = body;
+            Follow(witnesses[site], at, 2.35f, running);
+        }
+
+        private void Follow(VisualElement mark, Vector3 at, float height, bool active)
+        {
+            bool shown = Project(at + Vector3.up * height, out var p) && active;
+            Show(mark, shown);
+            if (shown) mark.style.translate = new Translate(p.x - 15, p.y - 30);
+        }
+
+        private bool Project(Vector3 world, out Vector2 point)
+        {
+            var pixel = game.lens.WorldToScreenPoint(world);
+            point = RuntimePanelUtils.ScreenToPanel(layer.panel, new Vector2(pixel.x, Screen.height - pixel.y));
+            return pixel.z > 0;
+        }
+
+        private static void Show(VisualElement mark, bool shown)
+        {
+            if (mark.visible != shown) mark.visible = shown;
+        }
+
+        // ---------------------------------------------------------------- a few times per second
+        /// <summary>Refresh owners and fights on the address labels.</summary>
+        internal void Recolour()
+        {
+            for (int i = 0; i < places.Length; i++)
+            {
+                int owner = sim.Buildings[i].Owner, enemy = sim.Challenger[i];
+                places[i].EnableInClassList("chosen", game.Address == i);
+                places[i].EnableInClassList("fight", enemy >= 0);
+                places[i].style.borderLeftColor = owner < 0 ? new Color(.78f, .75f, .68f) : colors[owner];
+                holders[i].text = enemy < 0 ? owner < 0 ? "City" : sim.War.Names[owner] : Fight(i, enemy);
+            }
+        }
+
+        private string Fight(int site, int enemy)
+        {
+            string name = sim.War.Names[enemy];
+            if (sim.Strength(site, true) == 0) return name + " on the way";
+            if (sim.Strength(site, false) > 0) return name + " attacking";
+            int left = (sim.War.Duration - sim.Progress[site] + sim.Rules.Frequency - 1) / sim.Rules.Frequency;
+            return name + " moving in, " + left + "s";
+        }
+    }
+}

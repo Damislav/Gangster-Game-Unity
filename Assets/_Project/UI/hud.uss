@@ -1,0 +1,89 @@
+/* Panels that stay open while the street is running. Reference size is 1600 x 900. */
+#map { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+
+/* Top bar */
+#city #top { position: absolute; top: 0; left: 0; right: 0; height: 60px; padding: 0 14px; border-left-width: 0; border-right-width: 0; border-top-width: 0; border-bottom-width: 1px; border-bottom-color: var(--gold); }
+#city .seal { width: 38px; height: 42px; font-size: 27px; color: var(--gold-bright); border-width: 1px; border-color: var(--gold); -unity-text-align: middle-center; }
+#city .brand { margin-left: 12px; margin-right: 22px; }
+#city .stat { flex-direction: row; align-items: center; padding: 0 18px; border-left-width: 1px; border-left-color: var(--gold-dim); min-width: 118px; }
+#city .stat .icon { width: 24px; height: 24px; margin-right: 10px; }
+#city .stat.wide { min-width: 190px; }
+#city .stat .figure { margin-top: -2px; }
+#city .clock { margin-right: 16px; align-items: flex-end; }
+#city #rates Button { width: 40px; margin: 0 1px; padding: 0; min-height: 34px; }
+#city #openBooks { margin-left: 14px; }
+
+/* Columns */
+#city .column { position: absolute; top: 76px; }
+#left { left: 16px; width: 238px; }
+#right { right: 16px; width: 286px; }
+#city .column .surface { margin-bottom: 10px; }
+
+/* Crew cards */
+#city Button.soldier { height: 64px; margin: 0 0 5px 0; padding: 4px; justify-content: flex-start; border-left-width: 3px; }
+#city Button.soldier.chosen { background-color: rgba(201, 164, 90, 0.26); color: var(--paper); }
+#city Button.soldier.down { border-left-color: var(--red); }
+#city .portrait { width: 46px; height: 54px; margin-right: 10px; -unity-background-scale-mode: scale-and-crop; border-width: 1px; border-color: var(--gold-dim); }
+#city .portrait.away { -unity-background-image-tint-color: rgb(120, 112, 104); }
+#city .bio { flex-grow: 1; flex-basis: 0; align-items: stretch; }
+#city .bio Label { -unity-text-align: middle-left; }
+#city .bio .name { font-size: 17px; }
+#city .bio .role { font-size: 13px; color: var(--muted); }
+
+/* Families */
+#city .family { margin-bottom: 8px; }
+#city .family Label { font-size: 15px; }
+
+/* Street plan */
+#city #chart { padding: 7px; }
+#plan { height: 246px; overflow: hidden; background-color: #17191b; margin-bottom: 5px; }
+#city .blip { position: absolute; left: 0; top: 0; width: 7px; height: 7px; border-radius: 4px; }
+#city .lot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-width: 1px; border-color: rgba(0, 0, 0, 0.75); }
+#city .lot.chosen { border-color: #ffffff; }
+#city .call { position: absolute; left: 0; top: 0; width: 18px; height: 18px; }
+#city #site .fact { flex-direction: row; justify-content: space-between; height: 23px; align-items: center; border-bottom-width: 1px; border-bottom-color: rgba(201, 164, 90, 0.14); }
+#city #site .fact Label { font-size: 15px; }
+#city #site .fact .caption { font-size: 14px; letter-spacing: 0; }
+#city #facts { margin: 7px 0 10px 0; }
+#city #task { margin-top: 9px; }
+
+/* Street wire */
+#city #feed { position: absolute; left: 16px; bottom: 16px; width: 330px; }
+#city .wire { flex-direction: row; margin-bottom: 5px; }
+#city .wire .hour { width: 46px; color: var(--gold); font-size: 14px; }
+#city .wire .copy { flex-grow: 1; flex-basis: 0; font-size: 14px; }
+#city .wire.old { opacity: 0.62; }
+
+/* Orders */
+#city #dock { position: absolute; bottom: 16px; left: 50%; width: 826px; margin-left: -413px; align-items: stretch; padding: 10px; }
+#face { width: 92px; height: 116px; -unity-background-scale-mode: scale-and-crop; border-width: 1px; border-color: var(--gold); }
+#city .identity { width: 148px; margin: 2px 14px 0 12px; }
+#city .identity .caption { margin-bottom: 3px; }
+#city .identity Button { align-self: flex-start; margin: 12px 0 0 0; min-height: 28px; }
+#city .identity .icon { width: 17px; height: 17px; margin-right: 6px; }
+#city #stances { margin-bottom: 4px; }
+#city #dock Button.order { flex-grow: 1; flex-basis: 0; height: 41px; }
+#city #dock Button.order.slim { height: 33px; font-size: 14px; }
+#city #dock .order .icon { margin-right: 7px; }
+#city #dock .order.slim .icon { width: 17px; height: 17px; }
+
+/* Alarm */
+#city #alarm { display: none; position: absolute; top: 74px; left: 50%; width: 560px; margin-left: -280px; border-color: var(--red); }
+#city #alarm .large { -unity-background-image-tint-color: var(--red); }
+#city #alarm.blue { border-color: #6fa2cf; }
+#city #alarm.blue .large { -unity-background-image-tint-color: #8fbbe0; }
+#city #alarmAction { margin-left: 14px; border-color: var(--red); min-height: 38px; }
+
+/* Labels over the city */
+#city #map Button { position: absolute; left: 0; top: 0; flex-direction: column; min-height: 0; padding: 3px 10px 4px 10px; margin: 0; border-left-width: 4px; background-color: rgba(12, 13, 15, 0.82); }
+#city #map Button .place { font-size: 14px; letter-spacing: .5px; }
+#city #map Button .holder { font-size: 12px; color: var(--muted); }
+#city #map Button.chosen { border-top-color: var(--gold-bright); border-right-color: var(--gold-bright); border-bottom-color: var(--gold-bright); color: var(--paper); }
+#city #map Button.fight { background-color: rgba(96, 22, 16, 0.92); }
+#city #map .unit { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 5px; border-width: 1px; border-color: #111519; }
+#city #map .combatHp { position: absolute; left: 0; top: 0; width: 36px; height: 5px; background-color: rgba(10, 10, 11, 0.7); }
+#city #map .combatHp .level { transition-duration: 90ms; }
+#city #map .call { width: 30px; height: 30px; }
+#city .call.witness { -unity-background-image-tint-color: #ffc94f; }
+#city .call.police { -unity-background-image-tint-color: #8fbbe0; }
+#city .call.ambulance { -unity-background-image-tint-color: #ffffff; }

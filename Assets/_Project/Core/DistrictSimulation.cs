@@ -86,6 +86,8 @@ namespace MafiaSim.Core
             actor.Destination = job == Order.Move ? -1 : site;
             actor.Goal = job == Order.Move ? location : Catalog[site].Door;
             actor.Travelling = true;
+            DropChase(member);
+            if(Tactics!=null && job==Order.Guard)Deploy(member);
             return true;
         }
 
@@ -118,6 +120,7 @@ namespace MafiaSim.Core
 
         private void Tick()
         {
+            if(Tactics!=null)Diplomacy();
             if(War!=null) PlanFamilies();
             for (int i = 0; i < Buildings.Length; i++)
             {
@@ -127,15 +130,19 @@ namespace MafiaSim.Core
             for (int i = 0; i < Crew.Length; i++)
             {
                 if(Crew[i].Condition==Condition.Recovering && Clock.Ticks>=Crew[i].ReleaseTick)
+                {
                     Crew[i].Health=maxHealth[i];
-                Work(ref Crew[i]);
+                    ReportForDuty(i);
+                }
+                Work(i);
             }
             if(War!=null) ResolveBlocks();
+            if(Emergency!=null) Services();
             for (int i = 0; i < Trucks.Length; i++) Drive(ref Trucks[i]);
             if (Clock.Ticks % Rules.Cycle == 0)
             {
                 for(int f=0;f<Families.Length;f++)
-                    Families[f].Heat=Math.Max(0,Families[f].Heat-Rules.HeatDecay);
+                    Families[f].Heat=Math.Max(0,Families[f].Heat-Rules.HeatDecay-CompoundDecay(f));
                 for (int i = 0; i < Catalog.Length; i++) Trade(i);
             }
             for(int f=0;f<Families.Length;f++) Police(f);
@@ -146,8 +153,9 @@ namespace MafiaSim.Core
             if (Result != Outcome.Playing) Clock.SetSpeed(0);
         }
 
-        private void Work(ref CharacterRecord actor)
+        private void Work(int member)
         {
+            ref var actor=ref Crew[member];
             if (actor.Condition != Condition.Active)
             {
                 if (Clock.Ticks >= actor.ReleaseTick) Release(ref actor);
@@ -175,6 +183,7 @@ namespace MafiaSim.Core
             }
             else if(actor.Family==0)News = "Empty till. Assign an operator and check incoming goods.";
             actor.Order = Order.Guard;
+            if(Tactics!=null)Deploy(member);
         }
 
         private Point Curb(int id)
@@ -267,11 +276,12 @@ namespace MafiaSim.Core
             {
                 Ledger.Police = Response.Dispatched;
                 Ledger.DeadlineTick = now + Rules.RaidTicks;
-                if(family==0)News = "Police en route to the club. Move your operator.";
+                if(family==0)News = "Police en route. Pull the operator from your illegal business.";
             }
             else
             {
                 int target = Find(Site.Speakeasy);
+                if(target<0 || Buildings[target].Owner!=family)target=Find(Site.Distillery);
                 if (target >= 0 && Buildings[target].Owner==family)
                 {
                     Ledger.Confiscated += Buildings[target].Till;
@@ -292,7 +302,7 @@ namespace MafiaSim.Core
                 }
                 Ledger.Heat /= 2;
                 Ledger.Police = Response.Quiet;
-                if(family==0)News = "The club was raided. Check arrests and post bail at the precinct.";
+                if(family==0)News = "Police finished their search. Check arrests and bail in the ledger.";
             }
         }
 

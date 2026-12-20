@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bb3e8d21c118a845a04fe4a403e5d86, type: 3}
+  m_Name: Graphics settings
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.GraphicsSettingsSO
+  presets:
+  - name: Medium
+    choices:
+      window: 1
+      width: 0
+      height: 0
+      vsync: 1
+      frameCap: 0
+      hdr: 0
+      upscaler: 1
+      scale: 0
+      edges: 3
+      bounceLight: 0
+      reflections: 1
+      occlusion: 1
+      fog: 1
+      shadows: 1
+      shadowDistance: 130
+      softShadows: 1
+      detail: 0.8
+      anisotropic: 1
+      textures: 1
+      traffic: 0.5
+      pedestrians: 0.5
+      ragdolls: 8
+      bloodMarks: 24
+      bloodSeconds: 180
+      gore: 1
+      brightness: 0
+      grain: 0.16
+      bloom: 0.22
+      motionBlur: 0
+      depthOfField: 1
+  - name: High
+    choices:
+      window: 1
+      width: 0
+      height: 0
+      vsync: 1
+      frameCap: 0
+      hdr: 0
+      upscaler: 1
+      scale: 1
+      edges: 3
+      bounceLight: 1
+      reflections: 2
+      occlusion: 2
+      fog: 1
+      shadows: 2
+      shadowDistance: 180
+      softShadows: 1
+      detail: 1
+      anisotropic: 1
+      textures: 2
+      traffic: 0.8
+      pedestrians: 0.8
+      ragdolls: 12
+      bloodMarks: 48
+      bloodSeconds: 180
+      gore: 1
+      brightness: 0
+      grain: 0.16
+      bloom: 0.22
+      motionBlur: 0
+      depthOfField: 1
+  - name: Ultra
+    choices:
+      window: 1
+      width: 0
+      height: 0
+      vsync: 1
+      frameCap: 0
+      hdr: 0
+      upscaler: 1
+      scale: 2
+      edges: 3
+      bounceLight: 2
+      reflections: 3
+      occlusion: 3
+      fog: 2
+      shadows: 3
+      shadowDistance: 230
+      softShadows: 1
+      detail: 1.2
+      anisotropic: 1
+      textures: 3
+      traffic: 1
+      pedestrians: 1
+      ragdolls: 15
+      bloodMarks: 80
+      bloodSeconds: 180
+      gore: 1
+      brightness: 0
+      grain: 0.16
+      bloom: 0.22
+      motionBlur: 0
+      depthOfField: 1
+  - name: Cinematic
+    choices:
+      window: 1
+      width: 0
+      height: 0
+      vsync: 1
+      frameCap: 0
+      hdr: 0
+      upscaler: 1
+      scale: 3
+      edges: 3
+      bounceLight: 3
+      reflections: 3
+      occlusion: 3
+      fog: 3
+      shadows: 3
+      shadowDistance: 320
+      softShadows: 1
+      detail: 2
+      anisotropic: 1
+      textures: 3
+      traffic: 1
+      pedestrians: 1
+      ragdolls: 20
+      bloodMarks: 128
+      bloodSeconds: 180
+      gore: 1
+      brightness: 0
+      grain: 0.16
+      bloom: 0.22
+      motionBlur: 0
+      depthOfField: 1
+  firstLaunch: 2
+  renderScale:
+  - 50
+  - 58
+  - 67
+  - 100
+  shadowMap: 00020000000400000008000000100000i
+  lensBlur: 0.6

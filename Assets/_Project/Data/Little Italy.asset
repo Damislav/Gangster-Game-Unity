@@ -18,6 +18,32 @@ MonoBehaviour:
   startHour: 18
   frequency: 20
   initialSpeed: 0
+  stillFamily: Vitale
+  diningFamily: Moretti
+  stillAggression: 80
+  diningAggression: 25
+  takeoverFee: 65
+  takeoverHeat: 12
+  takeoverSeconds: 16
+  recoverySeconds: 35
+  territoryGoal: 3
+  puppet: {fileID: 138390, guid: 981867fa17de64adfa820d8fca76f33c, type: 3}
+  clothMotion: 1
+  hairMotion: 1
+  motion:
+  - {fileID: 7400000, guid: d556ab52e17604958b19876c5f242758, type: 3}
+  - {fileID: 7400002, guid: b66f8acee7ee641368d5576908507a23, type: 3}
+  - {fileID: 7400000, guid: b66f8acee7ee641368d5576908507a23, type: 3}
+  - {fileID: 7400002, guid: c79d18b7598993246a99ebc7c22b5f0d, type: 3}
+  - {fileID: 7400000, guid: a93a4e65ce9cf4f9696d7a46ad73d299, type: 3}
+  muzzleVelocity: 305
+  dispersion: 0.063
+  shotSeconds: 1.35
+  shotDamage: 17
+  coverReduction: 55
+  peaceSeconds: 90
+  tribute: 60
+  gift: 35
   crew:
   - name: Vito Rossi
     nickname: Vito

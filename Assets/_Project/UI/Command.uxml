@@ -1,37 +1,32 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <Style src="tokens.uss" />
+  <Style src="hud.uss" />
+  <Style src="sheets.uss" />
   <ui:VisualElement name="city" picking-mode="Ignore">
     <ui:VisualElement name="map" picking-mode="Ignore" />
+
+    <!-- Top bar -->
     <ui:VisualElement name="top" class="surface row">
-      <ui:Label text="R" class="seal" />
+      <ui:Label text="R" class="seal deco" />
       <ui:VisualElement class="brand">
-        <ui:Label text="ROSSI DYNASTY" class="display" />
-        <ui:Label text="LITTLE ITALY     •     NEW YORK" class="small" />
+        <ui:Label text="ROSSI DYNASTY" class="deco title" />
+        <ui:Label text="LITTLE ITALY, NEW YORK" class="caption" />
       </ui:VisualElement>
-      <ui:VisualElement class="indicator">
-        <ui:Label text="CLEAN CASH" class="small" />
-        <ui:Label name="clean" class="value green" />
+      <ui:VisualElement class="stat"><ui:VisualElement class="icon cash" /><ui:VisualElement><ui:Label text="CLEAN CASH" class="caption" /><ui:Label name="clean" class="figure good" /></ui:VisualElement></ui:VisualElement>
+      <ui:VisualElement class="stat"><ui:VisualElement class="icon dirty" /><ui:VisualElement><ui:Label text="DIRTY MONEY" class="caption" /><ui:Label name="dirty" class="figure" /></ui:VisualElement></ui:VisualElement>
+      <ui:VisualElement class="stat"><ui:VisualElement class="icon respect" /><ui:VisualElement><ui:Label text="RESPECT" class="caption" /><ui:Label name="respect" class="figure" /></ui:VisualElement></ui:VisualElement>
+      <ui:VisualElement class="stat"><ui:VisualElement class="icon turf" /><ui:VisualElement><ui:Label text="TURF" class="caption" /><ui:Label name="turf" class="figure" /></ui:VisualElement></ui:VisualElement>
+      <ui:VisualElement class="stat wide">
+        <ui:VisualElement class="icon heat" />
+        <ui:VisualElement class="grow">
+          <ui:VisualElement class="row between"><ui:Label text="HEAT" class="caption" /><ui:Label name="heat" class="caption bright" /></ui:VisualElement>
+          <ui:VisualElement class="gauge"><ui:VisualElement name="heatFill" class="level red" /></ui:VisualElement>
+        </ui:VisualElement>
       </ui:VisualElement>
-      <ui:VisualElement class="indicator">
-        <ui:Label text="DIRTY MONEY" class="small" />
-        <ui:Label name="dirty" class="value" />
-      </ui:VisualElement>
-      <ui:VisualElement class="indicator">
-        <ui:Label text="RESPECT" class="small" />
-        <ui:Label name="respect" class="value" />
-      </ui:VisualElement>
-      <ui:VisualElement class="indicator">
-        <ui:Label text="TURF" class="small" />
-        <ui:Label name="turf" class="value" />
-      </ui:VisualElement>
-      <ui:VisualElement class="indicator">
-        <ui:Label text="HEAT" class="small" />
-        <ui:Label name="heat" class="value red" />
-      </ui:VisualElement>
-      <ui:VisualElement class="spacer" />
-      <ui:VisualElement class="time">
-        <ui:Label text="JUNE 3, 1931" class="small" />
-        <ui:Label name="time" class="value" />
+      <ui:VisualElement class="grow" />
+      <ui:VisualElement class="clock">
+        <ui:Label text="3 JUNE 1931" class="caption" />
+        <ui:Label name="time" class="figure" />
       </ui:VisualElement>
       <ui:VisualElement name="rates" class="row">
         <ui:Button name="s0" text="II" />
@@ -40,54 +35,168 @@
         <ui:Button name="s4" text="4x" />
         <ui:Button name="s8" text="8x" />
       </ui:VisualElement>
+      <ui:Button name="openBooks" class="square"><ui:VisualElement class="icon ledger" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="openSettings" class="square"><ui:VisualElement class="icon gear" picking-mode="Ignore" /></ui:Button>
     </ui:VisualElement>
-    <ui:VisualElement name="crew" class="surface">
-      <ui:Label text="FAMILY   /   CREW" class="heading" />
+
+    <!-- Street alarm: a witness, a patrol car or an attack on the family -->
+    <ui:VisualElement name="alarm" class="surface row">
+      <ui:VisualElement name="alarmIcon" class="icon large" />
+      <ui:VisualElement class="grow">
+        <ui:Label name="alarmTitle" class="deco subtitle" />
+        <ui:Label name="alarmText" class="copy" />
+      </ui:VisualElement>
+      <ui:Button name="alarmAction"><ui:Label name="alarmActionText" picking-mode="Ignore" /><ui:Label name="alarmKey" class="key" picking-mode="Ignore" /></ui:Button>
     </ui:VisualElement>
-    <ui:VisualElement name="books" class="surface">
-      <ui:Label text="THE MIDNIGHT BOOKS" class="heading" />
-      <ui:Label name="progress" class="balance" />
-      <ui:VisualElement class="track"><ui:VisualElement name="fill" /></ui:VisualElement>
-      <ui:Label name="task" class="copy" />
-      <ui:Button name="ledger" text="OPEN LEDGER    [L]" />
-    </ui:VisualElement>
-    <ui:VisualElement name="site" class="surface">
-      <ui:Label name="kind" class="small" />
-      <ui:Label name="address" class="display" />
-      <ui:Label name="stats" class="copy" />
-      <ui:VisualElement class="row">
-        <ui:Button name="inspect" text="INSPECT" />
-        <ui:Button name="locate" text="CENTER" />
+
+    <!-- Left: the crew and the race for Little Italy -->
+    <ui:VisualElement name="left" class="column" picking-mode="Ignore">
+      <ui:VisualElement name="crew" class="surface">
+        <ui:Label text="THE CREW" class="deco heading" />
+      </ui:VisualElement>
+      <ui:VisualElement name="race" class="surface">
+        <ui:Label text="THE FAMILIES" class="deco heading" />
       </ui:VisualElement>
     </ui:VisualElement>
-    <ui:VisualElement name="dock" class="surface">
-      <ui:VisualElement class="row">
-        <ui:VisualElement class="identity">
-          <ui:Label name="member" class="display" />
-          <ui:Label name="status" class="small" />
+
+    <!-- Right: street plan, goal and the selected address -->
+    <ui:VisualElement name="right" class="column" picking-mode="Ignore">
+      <ui:VisualElement name="chart" class="surface">
+        <ui:VisualElement name="plan" />
+        <ui:Label name="band" class="caption" />
+      </ui:VisualElement>
+      <ui:VisualElement name="books" class="surface">
+        <ui:VisualElement class="row between"><ui:Label text="MIDNIGHT DEBT" class="deco heading" /><ui:Label name="progress" class="figure small" /></ui:VisualElement>
+        <ui:VisualElement class="gauge"><ui:VisualElement name="fill" class="level" /></ui:VisualElement>
+        <ui:Label name="task" class="copy" />
+      </ui:VisualElement>
+      <ui:VisualElement name="site" class="surface">
+        <ui:Label name="kind" class="caption" />
+        <ui:Label name="address" class="deco subtitle" />
+        <ui:VisualElement name="facts" />
+        <ui:VisualElement class="row">
+          <ui:Button name="inspect" text="Look inside" class="grow" />
+          <ui:Button name="locate" text="Go there" class="grow" />
         </ui:VisualElement>
-        <ui:Button name="operate" text="OPERATE    F" class="command" />
-        <ui:Button name="guard" text="GUARD    G" class="command" />
-        <ui:Button name="collect" text="COLLECT    C" class="command" />
-        <ui:Button name="stance" class="command" />
       </ui:VisualElement>
-      <ui:Label name="wire" class="wire" />
     </ui:VisualElement>
-    <ui:VisualElement name="tips" class="surface">
-      <ui:Label name="band" class="heading" />
-      <ui:Label text="WASD    Pan      Q / E    Turn" class="hint" />
-      <ui:Label text="Wheel    Zoom     Space    Pause" class="hint" />
-      <ui:Label text="Right click    Move crew" class="hint" />
+
+    <!-- Bottom left: news from the street -->
+    <ui:VisualElement name="feed" class="surface">
+      <ui:Label text="STREET WIRE" class="deco heading" />
+      <ui:VisualElement name="lines" />
+      <ui:Label text="Press F1 for all controls" class="caption dim" />
     </ui:VisualElement>
-    <ui:VisualElement name="modal" class="surface">
-      <ui:Label name="title" class="display" />
-      <ui:Label name="summary" class="copy" />
-      <ui:Button name="bribe" />
-      <ui:Button name="bail" />
-      <ui:Button name="close" text="RETURN TO MAP" />
+
+    <!-- Bottom centre: orders for the selected soldiers -->
+    <ui:VisualElement name="dock" class="surface row">
+      <ui:VisualElement name="face" />
+      <ui:VisualElement class="identity">
+        <ui:Label name="member" class="deco subtitle" />
+        <ui:Label name="status" class="caption" />
+        <ui:VisualElement class="gauge"><ui:VisualElement name="vigor" class="level green" /></ui:VisualElement>
+        <ui:Button name="openFile"><ui:VisualElement class="icon file" picking-mode="Ignore" /><ui:Label text="File" picking-mode="Ignore" /><ui:Label text="I" class="key" picking-mode="Ignore" /></ui:Button>
+      </ui:VisualElement>
+      <ui:VisualElement class="grow">
+        <ui:VisualElement name="stances" class="row segments">
+          <ui:Button name="aggressive" text="Aggressive" />
+          <ui:Button name="defensive" text="Defensive" />
+          <ui:Button name="holdfire" text="Hold fire" />
+        </ui:VisualElement>
+        <ui:VisualElement class="row">
+          <ui:Button name="operate" class="order primary"><ui:VisualElement name="operateIcon" class="icon operate" picking-mode="Ignore" /><ui:Label name="operateText" picking-mode="Ignore" /><ui:Label name="operateKey" class="key" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="guard" class="order"><ui:VisualElement class="icon guard" picking-mode="Ignore" /><ui:Label text="Guard" picking-mode="Ignore" /><ui:Label text="G" class="key" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="collect" class="order"><ui:VisualElement class="icon collect" picking-mode="Ignore" /><ui:Label text="Collect" picking-mode="Ignore" /><ui:Label text="C" class="key" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="talk" class="order"><ui:VisualElement class="icon talk" picking-mode="Ignore" /><ui:Label text="Sit-down" picking-mode="Ignore" /><ui:Label text="P" class="key" picking-mode="Ignore" /></ui:Button>
+        </ui:VisualElement>
+        <ui:VisualElement class="row">
+          <ui:Button name="cover" class="order slim"><ui:VisualElement class="icon cover" picking-mode="Ignore" /><ui:Label text="Cover" picking-mode="Ignore" /><ui:Label text="Z" class="key" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="line" class="order slim"><ui:VisualElement class="icon line" picking-mode="Ignore" /><ui:Label text="Line" picking-mode="Ignore" /><ui:Label text="X" class="key" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="flank" class="order slim"><ui:VisualElement class="icon flank" picking-mode="Ignore" /><ui:Label text="Flank" picking-mode="Ignore" /><ui:Label text="V" class="key" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="treat" class="order slim"><ui:VisualElement class="icon medic" picking-mode="Ignore" /><ui:Label text="Medic" picking-mode="Ignore" /><ui:Label text="H" class="key" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="battle" class="order slim"><ui:VisualElement class="icon camera" picking-mode="Ignore" /><ui:Label text="Watch" picking-mode="Ignore" /><ui:Label text="B" class="key" picking-mode="Ignore" /></ui:Button>
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Controls card -->
+    <ui:VisualElement name="help" class="sheet">
+      <ui:Label text="RUNNING THE STREET" class="deco headline" />
+      <ui:VisualElement class="rule" />
+      <ui:VisualElement name="helpRows" />
+      <ui:Button name="helpClose" text="Back to the street" class="ink" />
+    </ui:VisualElement>
+
+    <!-- Personnel file -->
+    <ui:VisualElement name="dossier" class="sheet">
+      <ui:Label text="POLICE DEPARTMENT, CITY OF NEW YORK" class="caption inky" />
+      <ui:VisualElement class="rule" />
+      <ui:VisualElement class="row top">
+        <ui:VisualElement name="headshot" />
+        <ui:VisualElement class="grow">
+          <ui:Label name="fileName" class="deco headline" />
+          <ui:Label name="fileRole" class="caption inky" />
+          <ui:VisualElement name="fileRows" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:Label name="stamp" class="deco" />
+      <ui:Button name="fileClose" text="Close file" class="ink" />
+    </ui:VisualElement>
+
+    <!-- Sit-down -->
+    <ui:VisualElement name="talks" class="surface">
+      <ui:Label text="THE SIT-DOWN" class="deco title" />
+      <ui:Label text="TRATTORIA ROMA, TABLE FOUR" class="caption" />
+      <ui:VisualElement class="row segments">
+        <ui:Button name="first" />
+        <ui:Button name="second" />
+      </ui:VisualElement>
+      <ui:VisualElement class="row between"><ui:Label name="relation" class="deco subtitle" /><ui:Label name="strain" class="figure small" /></ui:VisualElement>
+      <ui:VisualElement class="gauge"><ui:VisualElement name="tension" class="level red" /></ui:VisualElement>
+      <ui:Label name="response" class="speech" />
+      <ui:Button name="gift" class="offer"><ui:Label text="Send a gift" picking-mode="Ignore" /><ui:Label name="giftText" class="price" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="peace" class="offer"><ui:Label text="Propose a truce" picking-mode="Ignore" /><ui:Label name="peaceText" class="price" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="ally" class="offer"><ui:Label text="Propose an alliance" picking-mode="Ignore" /><ui:Label name="allyText" class="price" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="war" class="offer danger"><ui:Label text="Declare war" picking-mode="Ignore" /></ui:Button>
+      <ui:Label name="other" class="copy" />
+      <ui:Label text="Tab changes the camera" class="caption" />
+      <ui:Button name="leave" text="Leave the table" class="primary" />
+    </ui:VisualElement>
+
+    <!-- Ledger -->
+    <ui:VisualElement name="modal" class="sheet">
+      <ui:Label name="title" class="deco headline" />
+      <ui:VisualElement class="rule" />
+      <ui:Label name="summary" class="paperCopy" />
+      <ui:VisualElement class="row top">
+        <ui:VisualElement class="page"><ui:Label text="ACCOUNTS" class="deco inkHeading" /><ui:VisualElement name="accounts" /></ui:VisualElement>
+        <ui:VisualElement class="page"><ui:Label text="THE STREET" class="deco inkHeading" /><ui:VisualElement name="losses" /></ui:VisualElement>
+      </ui:VisualElement>
+      <ui:Label text="FAVOURS" class="deco inkHeading" />
+      <ui:Button name="bribe" class="ink favour"><ui:Label text="Pay the captain" picking-mode="Ignore" /><ui:Label name="bribeText" class="price" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="bail" class="ink favour"><ui:Label text="Post bail for one soldier" picking-mode="Ignore" /><ui:Label name="bailText" class="price" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="upgrade" class="ink favour"><ui:Label name="upgradeTitle" picking-mode="Ignore" /><ui:Label name="upgradeText" class="price" picking-mode="Ignore" /></ui:Button>
+      <ui:VisualElement class="rule thin" />
       <ui:VisualElement class="row">
-        <ui:Button name="restart" text="NEW GAME" />
-        <ui:Button name="quit" text="QUIT" />
+        <ui:Button name="close" text="Close the ledger" class="ink solid grow" />
+        <ui:Button name="ledgerSettings" text="Settings" class="ink grow" />
+        <ui:Button name="restart" text="New game" class="ink grow" />
+        <ui:Button name="quit" text="Quit" class="ink grow" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Graphics settings -->
+    <ui:VisualElement name="settings" class="surface">
+      <ui:VisualElement class="row between"><ui:Label text="PICTURE AND PERFORMANCE" class="deco title" /><ui:Label name="framerate" class="figure small" /></ui:VisualElement>
+      <ui:Label text="PRESETS" class="caption" />
+      <ui:VisualElement name="presets" class="row segments" />
+      <ui:VisualElement class="row settingsBody">
+        <ui:VisualElement name="tabs" />
+        <ui:ScrollView name="options" class="grow" />
+      </ui:VisualElement>
+      <ui:VisualElement class="row between">
+        <ui:Label name="explain" class="copy grow" />
+        <ui:Button name="settingsClose" text="Save and return" class="primary" />
       </ui:VisualElement>
     </ui:VisualElement>
   </ui:VisualElement>
