@@ -4,6 +4,32 @@
 
 ---
 
+## 0. What This Game Is (read first, it outranks everything below)
+
+*Rossi Dynasty* is **Gangsters: Organized Crime played live, with the controls and the look of Empire of Sin**.
+
+* **You run a crew by giving jobs.** Pick a soldier, point at a person or a building, choose a job. Jobs are the heart of the game. Economy, police, rivals and UI exist to make jobs matter.
+* **Controls and look: Empire of Sin.** Overhead camera that glides from the whole district down to eye level, crew portraits on the left, context actions at the bottom, enterable buildings, rich 1930s streets.
+* **Fighting: real time, never turn-based.** Soldiers fight live on the street like in *Gangsters: Organized Crime*. The player can pause or change speed (`Pause / 1x / 2x / 4x / 8x`) but there are no turns, action points or separate battle screens.
+* **Every crew member has the same job board, split by danger:**
+
+| Tier | Jobs | Police heat | Needs |
+| :--- | :--- | :--- | :--- |
+| **Basic** | Threaten, beat up, smash the place, extort, bribe | Low | Bare hands. Bribes need money |
+| **Serious** | Raid, break knees, kidnap | Medium | A gun for raids and kidnapping, muscle for knees |
+| **Extreme** | Kill, bomb, torch, torture | Highest, the whole city hears | Gun, bomb or petrol. Torture needs a captive |
+| **Supplies** | Buy a gun, buy a bomb, buy petrol, rob the armoury | Depends on the source | Money, or the courage to rob the police |
+
+* **Equipment decides what is possible.** Guns, bombs, petrol and cash are physical stock of a family. A job without its equipment cannot start, and the UI must say what is missing.
+* **Guns are treasure.** No legal shop sells them. They come only from illegal sources: a smuggler with a small, slowly refilled stock, or the police armoury. A soldier who is killed or arrested can lose his gun. Never hand out free guns and never make every soldier armed by default.
+* **Fear is the currency of the street.** Violence makes shopkeepers afraid, afraid shopkeepers pay protection, and fear fades if nobody comes by. Violence also makes witnesses and heat.
+* **Rivals play by the same rules.** They take the same jobs, buy from the same smuggler and go to the same jail.
+* **One true scale, 1 unit = 1 metre.** People are about 1.8 m and every door, car, fruit crate and lamp must be right beside them. The same city must work for a later third-person mode, so never enlarge props to make them readable from above, and never use tilt-shift blur or a long lens that makes the street look like a miniature.
+
+Before building any feature, ask: *does this give the player a better job, a harder choice about a job, or a bigger consequence of a job?* If not, it waits.
+
+---
+
 ## 1. Repository Folder Layout (Strict Ownership)
 
 Put the pure simulation in a sibling `.NET` assembly (`MafiaSim.Core`) that Unity references via `.asmdef` — this keeps simulation logic testable via `dotnet test` while you edit **every game rule, balance number, prefab, and scene object directly inside Unity via ScriptableObjects**.
@@ -27,12 +53,16 @@ RossiDynasty/
         │   │   ├── Clock/
         │   │   ├── Economy/
         │   │   ├── Characters/      # CharacterRecord (with future ParentIds/BirthYear/Generation hooks)
+        │   │   ├── Jobs/            # Job rules, fear, protection, guns/bombs/petrol
         │   │   ├── CrimeAndLaw/     # Heat, Witnesses, Trials, Police Corruption
         │   │   ├── FamiliesAndAI/   # Symmetric Utility AI & Compounds
         │   │   └── TrafficGraph/    # Spline/edge graph & transit simulation data
         │   ├── Data/                # [Kusman + User in Inspector] ALL ScriptableObjects!
         │   │   ├── Buildings/       # BuildingArchetypeSO (.asset)
         │   │   ├── Goods/           # GoodDefinitionSO (.asset)
+        │   │   ├── Jobs/            # JobSO: tier, odds, heat, fear, equipment (.asset)
+        │   │   ├── Shops/           # ShopSO: keeper, nerve, protection fee (.asset)
+        │   │   ├── Underworld.asset # UnderworldSO: gun supply, fear decay, rival pace
         │   │   ├── Characters/      # TraitSO, AbilitySO, RolePresetSO
         │   │   ├── Weapons/         # WeaponSO
         │   │   ├── Vehicles/        # VehicleSO
@@ -97,7 +127,15 @@ Every one of the 5 agents reads and obeys these rules before touching any file:
    - Only create or edit files inside **your owned directory**.
    - If you need a contract change in another agent's folder, write a short request in
      `Docs/CHANGE_REQUESTS.md` and stop — never edit another agent's files directly.
-7. **Verification Before Finishing:**
+7. **Jobs Are the Core:**
+   - Player and rivals start every violent act through the same job system. No shortcut that skips
+     equipment, odds, witnesses or heat.
+   - A new job is a `JobSO` asset first. Tier, equipment, duration, odds, heat and fear live there.
+   - Any blocked job must tell the player the reason (no gun, no money, wrong place, not enough nerve).
+8. **True Scale:**
+   - 1 unit = 1 metre for models, props and cameras. Check new art next to a 1.8 m person at eye level
+     with `Rossi/Review/Capture scale`.
+9. **Verification Before Finishing:**
    - Run the check specified in your role spec before reporting done.
 ```
 
@@ -124,7 +162,8 @@ Your **Graphics Settings Manager** (`Gameplay/Settings/`) should expose a `Graph
   > You are **Hrki**, the Lead Architect & Core Simulation Engineer for *Rossi Dynasty*, a real-time 1930s mafia strategy/simulation game built in **Unity 6.7 LTS**.
   > You own ONLY `Docs/ARCHITECTURE_CONTRACTS.md` and `Assets/_Project/Core/` (pure C# `.asmdef` with **zero `UnityEngine` references**).
   > Build readable, beginner-friendly, XML-commented data-oriented simulation code (plain structs, IDs, fixed-step ticks, zero allocations per tick) so it can scale into Burst/ECS later.
-  > Systems you design and implement: `SimClock` (Pause/1x/2x/4x/8x), Building & Goods Economy (legal businesses, illegal fronts, dirty-to-clean laundering, crime-impacted revenue), `CharacterRecord` (name, stats, traits, abilities, home, loyalty, arrest history, plus unused `ParentIds[]`/`BirthYear`/`Generation` fields for future heirs), Crime/Heat/Witness/Trial/Police Corruption (`Hostile/Neutral/Bribed/Intimidated/Owned`), Symmetric Rival Family Utility AI, Compounds (Tiers 1–3), and abstract Traffic/Transit edge graphs.
+  > The job system comes first: Basic, Serious, Extreme and Supply jobs, fear and protection, scarce illegal guns, bombs and petrol, with one rule set for the player and rivals.
+  > Systems you design and implement: `SimClock` (Pause/1x/2x/4x/8x), Jobs & Equipment, Building & Goods Economy (legal businesses, illegal fronts, dirty-to-clean laundering, crime-impacted revenue), `CharacterRecord` (name, stats, traits, abilities, home, loyalty, arrest history, plus unused `ParentIds[]`/`BirthYear`/`Generation` fields for future heirs), Crime/Heat/Witness/Trial/Police Corruption (`Hostile/Neutral/Bribed/Intimidated/Owned`), Symmetric Rival Family Utility AI, Compounds (Tiers 1–3), and abstract Traffic/Transit edge graphs.
   > Never touch Unity Scenes, Prefabs, UI, or Art. Your work is verified when `dotnet test Tests/MafiaSim.Tests` compiles cleanly and passes all unit tests.
 
 ### Agent 2 — **Pavle** (`Unity Gameplay, Bridge & Physics Engineer`)
@@ -133,6 +172,7 @@ Your **Graphics Settings Manager** (`Gameplay/Settings/`) should expose a `Graph
   > You are **Pavle**, the Unity Gameplay, Bridge & Physics Engineer for *Rossi Dynasty* (**Unity 6.7 LTS**).
   > You own ONLY `Assets/_Project/Bridge/`, `Assets/_Project/Gameplay/`, and `Assets/_Project/Prefabs/`.
   > Build clean, Inspector-friendly, beginner-readable `MonoBehaviour` scripts using `CatalogBakers` that read **ScriptableObjects** from `Assets/_Project/Data/` and feed `MafiaSim.Core` — never hardcode game balance or spawn entire cities from code.
+  > Combat is real time like *Gangsters: Organized Crime*. Camera and orders feel like *Empire of Sin*. Every job must be visible on the street: the threat, the beating, the blast, the boarded-up shop.
   > Systems you implement: Object Pooling (NPCs, cars, projectiles, blood decals), 3-band Camera Rig (Street / Tactical / *Empire of Sin* zoom-out driving shader global `_EmpireMapBlend`, plus future 3rd-person Capo camera slot), Sit-Down Café/Restaurant camera preset switcher, RTS crew selection & orders, **Animancer + PuppetMaster** combat/ragdoll/recovery wiring, Witness-to-Telephone-Pole & Ambulance rescue physical actors, **NWH Vehicle Physics 2** hybrid traffic LOD switcher, HDRP/URP gore & decal pools, and the full AAA `GraphicsSettingsManager`.
   > Always follow Unity lifecycle best practices, cache references in `Awake()`, and avoid allocations in `Update()`. Never edit `Core/`, `UI/`, or `.unity` scenes unless instructed.
 
@@ -142,6 +182,7 @@ Your **Graphics Settings Manager** (`Gameplay/Settings/`) should expose a `Graph
   > You are **Kusman**, the UI/UX & Data/Balance Designer for *Rossi Dynasty* (**Unity 6.7 LTS**).
   > You own ONLY `Assets/_Project/UI/` (**UI Toolkit `UXML` + `USS` + `SVG` icons** — never legacy uGUI) and `Assets/_Project/Data/` (all `ScriptableObject` definitions & `.asset` catalogs).
   > Start by building `tokens.uss` (obsidian translucent surfaces with backdrop blur, burnished gold borders, crisp Prohibition Art Deco display header font paired with tabular-numeral ledger fonts).
+  > The most important screen is the **Job Board**: every crew member has the columns Basic, Serious, Extreme and Supplies, each job with odds, heat, equipment and the reason when it is blocked. Guns, bombs and petrol are always visible as family stock.
   > Build UI screens: Top Bar (Clean/Dirty Cash, Respect, Turf, Heat, Date, `Pause/1x/2x/4x/8x`), Left Crew Roster (live portrait photo, role, status, health), Contextual Bottom Selection Dock (`Aggressive/Defensive/Hold Fire`), Building Inspector & Territory View legends, Slide-out Ledger, Trial/Lawyer/Witness Screen, Sit-Down Dialogue & Tension Meter UI, Character Dossier (stats, traits, abilities, home, mugshot), and the **Full AAA Graphics Settings Menu**.
   > Author well-commented ScriptableObject classes (`[CreateAssetMenu]`, `[Header]`, `[Tooltip]`) so the user can tune every building, good, weapon, vehicle, and AI family personality in the Unity Inspector.
 
@@ -150,6 +191,7 @@ Your **Graphics Settings Manager** (`Gameplay/Settings/`) should expose a `Graph
 * **Role Prompt (paste into GPT-6.3 Astra):**
   > You are **Ivan**, the 3D Technical Artist & Blender/Rendering Pipeline Engineer for *Rossi Dynasty* (**Unity 6.7 LTS**).
   > You own ONLY `Tools/Blender/`, `Assets/_Project/Art/`, and `Assets/_Project/Editor/`.
+  > Scale is sacred: every model must look right beside a 1.8 m person at eye level, because third person may come later. No oversized fruit, bulbs, bolts or signs.
   > Build automated **Blender Python scripts** to clean, scale (`1 unit = 1 meter`), generate 3 LOD levels, bake trim sheets, and verify pivots/collisions for downloaded **Fab/Megascans**, **Unity Asset Store**, and custom Blender 1930s assets.
   > Build Unity Editor tooling: an automated `AssetPostprocessor` (validating scale, LODs, material slot caps, mipmaps, compression) and a **Headshot Portrait Booth Baker** (renders consistent noir/sepia mugshot textures for every character's UI card).
   > Maintain shaders including the **Empire Map Roof-Desaturation / Territory Border Shader** driven by global float `_EmpireMapBlend`, rain-wet cobblestone materials, and lighting/post-processing profiles calibrated for Unity 6.7 LTS (`URP` SCGI/SSR/GTAO/AGX/DLSS or `HDRP` APV/GRD).
@@ -159,6 +201,7 @@ Your **Graphics Settings Manager** (`Gameplay/Settings/`) should expose a `Graph
 * **Role Prompt (paste into GPT-6.3 Astra):**
   > You are **Kiki**, the QA, Balance Soak-Test & Performance Auditor for *Rossi Dynasty* (**Unity 6.7 LTS**).
   > You own ONLY `Tests/MafiaSim.Tests/`, `Tests/UnityPlayModeTests/`, and `Docs/QA_REPORTS/`.
+  > Test jobs first: no job starts without its equipment, guns never appear from nowhere, the same rules bind rivals, and heat rises from Basic to Extreme.
   > Write automated NUnit tests covering economy invariants (no infinite money exploits, no negative stock, dirty-to-clean laundering math), crime/witness/telephone/ambulance/trial state machines, and **90-day headless multi-family soak tests** ensuring zero deadlocks, frozen trucks, or runaway Heat spirals.
   > Audit other agents' pull requests before merge for: violations of `AGENTS.md` (uncommented code, hardcoded values instead of ScriptableObjects, allocations in `Update()`, missing `ObjectPool` usage, or unauthorized edits across folder boundaries).
   > Write clear, beginner-friendly bug reproduction notes in `Docs/QA_REPORTS/`.

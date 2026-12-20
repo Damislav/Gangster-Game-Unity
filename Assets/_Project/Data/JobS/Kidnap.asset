@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eacb573f111760a4da457a536b70a679, type: 3}
+  m_Name: Kidnap
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.JobSO
+  kind: 7
+  title: Kidnap
+  description: Take the keeper to our cellar. The relatives pay a ransom, or you make them talk first.
+  progress: Forcing the keeper out
+  tier: 1
+  icon: mask
+  skill: 2
+  chance: 66
+  seconds: 8
+  heat: 16
+  witness: 60
+  tension: 18
+  needsGun: 1
+  needsBomb: 0
+  needsPetrol: 0
+  price: 0
+  fear: 45
+  payout: 110
+  closedSeconds: 0
+  respect: 3

@@ -18,6 +18,72 @@ MonoBehaviour:
   startHour: 18
   frequency: 20
   initialSpeed: 0
+  crew:
+  - name: Vito Rossi
+    nickname: Vito
+    role: Capo
+    traits: Deliberate
+    abilities: Capo
+    born: 1891
+    pace: 3.45
+    health: 100
+    loyalty: 89
+    muscle: 6
+    charm: 8
+    nerve: 8
+    portrait: {fileID: 2800000, guid: 5313565f21053f0419ba3ec348a05431, type: 2}
+  - name: Enzo Russo
+    nickname: Enzo
+    role: Distiller
+    traits: Quick
+    abilities: Distiller
+    born: 1894
+    pace: 3.6200001
+    health: 100
+    loyalty: 89
+    muscle: 5
+    charm: 4
+    nerve: 6
+    portrait: {fileID: 2800000, guid: 18dd5781154fc9842ba10a69acfe6773, type: 2}
+  - name: Lucia Bellini
+    nickname: Lucia
+    role: Bookkeeper
+    traits: Deliberate
+    abilities: Bookkeeper
+    born: 1897
+    pace: 3.79
+    health: 100
+    loyalty: 89
+    muscle: 3
+    charm: 9
+    nerve: 6
+    portrait: {fileID: 2800000, guid: 91be38dfe8d3baa4f9e8ec69fff1791a, type: 2}
+  - name: Aldo Marino
+    nickname: Aldo
+    role: Collector
+    traits: Quick
+    abilities: Collector
+    born: 1900
+    pace: 3.96
+    health: 100
+    loyalty: 89
+    muscle: 6
+    charm: 6
+    nerve: 7
+    portrait: {fileID: 2800000, guid: c13eeb68d1a0f3f44a7565c381f0b498, type: 2}
+  - name: Nico Ferrara
+    nickname: Nico
+    role: Enforcer
+    traits: Deliberate
+    abilities: Enforcer
+    born: 1903
+    pace: 4.13
+    health: 100
+    loyalty: 89
+    muscle: 9
+    charm: 3
+    nerve: 8
+    portrait: {fileID: 2800000, guid: de031258b5c569f488e38f9961c53336, type: 2}
   stillFamily: Vitale
   diningFamily: Moretti
   stillAggression: 80
@@ -28,6 +94,18 @@ MonoBehaviour:
   recoverySeconds: 35
   territoryGoal: 3
   puppet: {fileID: 138390, guid: 981867fa17de64adfa820d8fca76f33c, type: 3}
+  appearances: 000000000100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d0000000e000000i
+  wool:
+  - {r: 0.95, g: 0.91, b: 0.86, a: 1}
+  - {r: 0.82, g: 0.91, b: 1, a: 1}
+  - {r: 0.79, g: 0.95, b: 0.9, a: 1}
+  - {r: 0.86, g: 0.76, b: 0.73, a: 1}
+  - {r: 0.83, g: 0.86, b: 0.9, a: 1}
+  hair:
+  - {r: 0.78, g: 0.69, b: 0.62, a: 1}
+  - {r: 0.92, g: 0.72, b: 0.59, a: 1}
+  - {r: 0.9, g: 0.74, b: 0.72, a: 1}
+  - {r: 0.82, g: 0.84, b: 0.87, a: 1}
   clothMotion: 1
   hairMotion: 1
   motion:
@@ -44,57 +122,6 @@ MonoBehaviour:
   peaceSeconds: 90
   tribute: 60
   gift: 35
-  crew:
-  - name: Vito Rossi
-    nickname: Vito
-    role: Capo
-    traits: Deliberate
-    abilities: Capo
-    born: 1891
-    pace: 3.45
-    health: 100
-    loyalty: 89
-    portrait: {fileID: 2800000, guid: 5313565f21053f0419ba3ec348a05431, type: 2}
-  - name: Enzo Russo
-    nickname: Enzo
-    role: Distiller
-    traits: Quick
-    abilities: Distiller
-    born: 1894
-    pace: 3.6200001
-    health: 100
-    loyalty: 89
-    portrait: {fileID: 2800000, guid: 18dd5781154fc9842ba10a69acfe6773, type: 2}
-  - name: Lucia Bellini
-    nickname: Lucia
-    role: Bookkeeper
-    traits: Deliberate
-    abilities: Bookkeeper
-    born: 1897
-    pace: 3.79
-    health: 100
-    loyalty: 89
-    portrait: {fileID: 2800000, guid: 91be38dfe8d3baa4f9e8ec69fff1791a, type: 2}
-  - name: Aldo Marino
-    nickname: Aldo
-    role: Collector
-    traits: Quick
-    abilities: Collector
-    born: 1900
-    pace: 3.96
-    health: 100
-    loyalty: 89
-    portrait: {fileID: 2800000, guid: c13eeb68d1a0f3f44a7565c381f0b498, type: 2}
-  - name: Nico Ferrara
-    nickname: Nico
-    role: Enforcer
-    traits: Deliberate
-    abilities: Enforcer
-    born: 1903
-    pace: 4.13
-    health: 100
-    loyalty: 89
-    portrait: {fileID: 2800000, guid: de031258b5c569f488e38f9961c53336, type: 2}
   cycle: 8
   washPercent: 80
   truckCapacity: 4
@@ -108,3 +135,43 @@ MonoBehaviour:
   bribe: 95
   bribeEffect: 40
   bail: 120
+  witnessPace: 2.6
+  callSeconds: 4
+  phoneSafety: 10
+  hushReach: 1.5
+  hushMoney: 25
+  hushHeat: 5
+  reportHeat: 14
+  patrolSpeed: 10
+  arrestSeconds: 3
+  bleedSeconds: 60
+  ambulanceSpeed: 10
+  stretcherSeconds: 4
+  recruitSeconds: 45
+  recruits:
+  - Sal Greco
+  - Rita Conti
+  - Carmine Russo
+  - Pia Lombardi
+  - Gino Ferraro
+  - Dante Marino
+  - Rocco Bellini
+  - Tess Amato
+  - Luca Serra
+  - Bruno Costa
+  - Nina Valenti
+  - Aurelio Riva
+  underworld: {fileID: 11400000, guid: 2a8a0f9ccb63ece4ba5834de14d57bfe, type: 2}
+  compound:
+  - title: Rowhouse
+    cost: 0
+    recoveryPercent: 100
+    extraDecay: 0
+  - title: Walled block
+    cost: 220
+    recoveryPercent: 60
+    extraDecay: 1
+  - title: Rossi estate
+    cost: 480
+    recoveryPercent: 35
+    extraDecay: 2

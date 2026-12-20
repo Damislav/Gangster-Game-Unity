@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eacb573f111760a4da457a536b70a679, type: 3}
+  m_Name: Vandalize
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.JobSO
+  kind: 2
+  title: Smash the place
+  description: Break the windows and the stock. The place stays closed for a while.
+  progress: Smashing the windows
+  tier: 0
+  icon: smash
+  skill: 0
+  chance: 88
+  seconds: 6
+  heat: 6
+  witness: 45
+  tension: 8
+  needsGun: 0
+  needsBomb: 0
+  needsPetrol: 0
+  price: 0
+  fear: 30
+  payout: 0
+  closedSeconds: 20
+  respect: 1

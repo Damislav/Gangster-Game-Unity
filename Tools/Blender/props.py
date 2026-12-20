@@ -298,10 +298,10 @@ def flower_cart():
             m.bar("TimberDark", V(-.15, .42, s * .46) - d, V(-.15, .42, s * .46) + d, .03)
         m.bar("Timber", V(.7, .74, s * .30), V(1.45, .86, s * .30), .045)
         m.bar("Timber", V(.62, 0, s * .30), V(.62, .64, s * .30), .05)
-    for k in range(130):
+    for k in range(230):
         x, z = rng.uniform(-.66, .66), rng.uniform(-.32, .32)
         y = 1.02 + rng.uniform(0, .26) - abs(z) * .3
-        m.ball(rng.choice(["GoodsRed", "LinenRed", "LinenWhite", "GoodsAmber", "GoodsCream"]), (x, y, z), (.11, .08, .11), 6, 4)
+        m.ball(rng.choice(["GoodsRed", "LinenRed", "LinenWhite", "GoodsAmber", "GoodsCream"]), (x, y, z), (.07, .05, .07), 6, 4)
         if k % 2:
             m.bar("GoodsGreen", V(x * .85, .84, z * .85), V(x, y, z), .035, .012)
     return [m]
@@ -343,15 +343,15 @@ def festoon():
     for s in (-1, 1):
         m.box("Shopfront", (s * half, 2.3, 0), (.14, 4.6, .14), None, .02)
         m.box("Iron", (s * half, .12, 0), (.36, .24, .36), None, .03)
-        m.ball("LampWarm", (s * half, 4.74, 0), (.24, .24, .24), 12, 8)
+        m.ball("LampWarm", (s * half, 4.72, 0), (.16, .16, .16), 12, 8)
         for k in range(14):
-            m.ball(colours[k % 4], (s * half, .7 + k * .28, .09), (.06, .07, .06), 7, 5)
+            m.ball(colours[k % 4], (s * half, .7 + k * .28, .08), (.045, .055, .045), 7, 5)
     for lift, scale, n in ((0, 1, 46), (.55, .80, 38)):
         pts = [V(-half * scale + 2 * half * scale * i / n, 4.6 + lift + math.sin(math.pi * i / n) * 1.5 * scale, 0) for i in range(n + 1)]
         m.pipe("Iron", pts, .03, 6)
         for i, p in enumerate(pts):
-            m.ball(colours[i % 4], p + V(0, -.02, .07), (.075, .085, .075), 7, 5)
-            m.ball(colours[(i + 2) % 4], p + V(0, -.02, -.07), (.075, .085, .075), 7, 5)
+            m.ball(colours[i % 4], p + V(0, -.02, .055), (.05, .06, .05), 7, 5)
+            m.ball(colours[(i + 2) % 4], p + V(0, -.02, -.055), (.05, .06, .05), 7, 5)
     for k in range(9):                      # rosettes between the two arches
         u = -.64 + k * .16
         x = half * u

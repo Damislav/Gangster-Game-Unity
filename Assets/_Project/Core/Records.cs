@@ -7,7 +7,7 @@ namespace MafiaSim.Core
     /// <summary>Freight carried by delivery vehicles.</summary>
     public enum Goods { None, Provisions, Grain, Liquor }
     /// <summary>Orders are issued by both human and computer players.</summary>
-    public enum Order { Move, Guard, Collect, Operate, Takeover }
+    public enum Order { Move, Guard, Collect, Operate, Takeover, Job }
     /// <summary>How a soldier responds to a threat.</summary>
     public enum Stance { Defensive, Aggressive, HoldFire }
     /// <summary>Member's availability to receive new orders.</summary>
@@ -74,6 +74,8 @@ namespace MafiaSim.Core
     {
         public string Name, Nickname, Role, Traits, Abilities;
         public int Family, BirthYear, Generation, Home, Health, Loyalty, Arrests, Destination;
+        /// <summary>Job skills from 1 to 10: violence, persuasion and cool blood.</summary>
+        public int Muscle, Charm, Nerve;
         public int[] ParentIds;
         public Point Location, Goal;
         public Order Order;

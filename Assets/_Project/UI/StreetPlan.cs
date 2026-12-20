@@ -31,7 +31,7 @@ namespace Rossi.UI
             sheet.generateVisualContent += Draw;
             sheet.RegisterCallback<PointerDownEvent>(Go);
             view = Mark("call", "icon", "view");
-            lots = new VisualElement[sim.Catalog.Length];
+            lots = new VisualElement[sim.Marks?.Length ?? sim.Catalog.Length];
             for (int i = 0; i < lots.Length; i++) lots[i] = Mark("lot");
             people = new VisualElement[sim.Crew.Length];
             for (int i = 0; i < people.Length; i++)
@@ -39,7 +39,7 @@ namespace Rossi.UI
                 people[i] = Mark("blip");
                 people[i].style.backgroundColor = colors[sim.Crew[i].Family];
             }
-            witnesses = new VisualElement[sim.Emergency == null ? 0 : sim.Catalog.Length];
+            witnesses = new VisualElement[sim.Witnesses?.Length ?? 0];
             for (int i = 0; i < witnesses.Length; i++) witnesses[i] = Mark("call", "icon", "phone", "witness");
             patrol = Mark("call", "icon", "police");
             ambulance = Mark("call", "icon", "ambulance");
@@ -81,12 +81,14 @@ namespace Rossi.UI
         {
             for (int i = 0; i < lots.Length; i++)
             {
-                int owner = sim.Buildings[i].Owner;
+                bool shop = i >= sim.Catalog.Length;
+                int owner = shop ? sim.Marks[i].Protector : sim.Buildings[i].Owner;
                 lots[i].style.backgroundColor = owner < 0 ? new Color(.78f, .75f, .68f) : colors[owner];
-                lots[i].EnableInClassList("chosen", game.Address == i);
-                var door = sim.Catalog[i].Door;
+                lots[i].EnableInClassList("chosen", game.Mark == i);
+                var door = shop ? sim.Marks[i].Door : sim.Catalog[i].Door;
                 // The marker sits on the shop, not on the sidewalk in front of it.
-                Put(lots[i], door.X + (door.X < 0 ? -5 : 5), door.Z, 6, true);
+                bool corner = Mathf.Abs(door.X) > 8;
+                Put(lots[i], door.X + (corner ? 0 : door.X < 0 ? -5 : 5), door.Z + (!corner ? 0 : door.Z < 0 ? -5 : 5), 6, true);
             }
         }
 

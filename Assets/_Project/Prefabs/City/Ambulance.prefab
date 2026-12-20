@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1273677090545428456
+--- !u!1 &3825294256462891225
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,90 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1782524882884723515}
-  - component: {fileID: 3955182872105073870}
-  - component: {fileID: 2282568155375381809}
+  - component: {fileID: 4169009507841723003}
+  - component: {fileID: 1753393187787249859}
+  - component: {fileID: 2233389919766506490}
+  m_Layer: 0
+  m_Name: Ambulance
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4169009507841723003
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3825294256462891225}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7456005300870870285}
+  - {fileID: 8120667909354006348}
+  - {fileID: 6598900508284380265}
+  - {fileID: 3099923857564923987}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1753393187787249859
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3825294256462891225}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.7, y: 1.5, z: 4.7000003}
+  m_Center: {x: 0, y: 0.85, z: 0}
+--- !u!114 &2233389919766506490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3825294256462891225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1aabad10c334e6a4d88829ab67c1aa2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Gameplay.Motor
+  wheels:
+  - {fileID: 2807499997056012905}
+  - {fileID: 7180446889083158481}
+  - {fileID: 3430809325936134620}
+  - {fileID: 8034817310106518255}
+  radius: 0.375
+  length: 4.9
+  headlamps:
+  - {fileID: 6964293329921249964}
+  - {fileID: 4712042885625856630}
+  beacon: {fileID: 8773038240142912945}
+--- !u!1 &5301391361902024364
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8120667909354006348}
+  - component: {fileID: 6964293329921249964}
+  - component: {fileID: 8828770537529352157}
   m_Layer: 0
   m_Name: Headlamp
   m_TagString: Untagged
@@ -18,28 +99,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1782524882884723515
+--- !u!4 &8120667909354006348
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1273677090545428456}
+  m_GameObject: {fileID: 5301391361902024364}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.061039243, y: 0.017419854, z: -0.001065444, w: 0.9979828}
-  m_LocalPosition: {x: 0.55, y: 0.93, z: 2.15}
+  m_LocalRotation: {x: 0.061039243, y: -0.017419854, z: 0.001065444, w: 0.9979828}
+  m_LocalPosition: {x: -0.55, y: 0.93, z: 2.15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4169009507841723003}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &3955182872105073870
+--- !u!108 &6964293329921249964
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1273677090545428456}
+  m_GameObject: {fileID: 5301391361902024364}
   m_Enabled: 0
   serializedVersion: 13
   m_Type: 0
@@ -98,13 +179,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 0
---- !u!114 &2282568155375381809
+--- !u!114 &8828770537529352157
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1273677090545428456}
+  m_GameObject: {fileID: 5301391361902024364}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a68c43fe1f2a47cfa234b5eeaa98012, type: 3}
@@ -239,7 +320,7 @@ MonoBehaviour:
   m_AreaLightEmissiveMeshShadowCastingMode: 0
   m_AreaLightEmissiveMeshMotionVectorGenerationMode: 0
   m_AreaLightEmissiveMeshLayer: -1
---- !u!1 &3825294256462891225
+--- !u!1 &6209043392721386472
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -247,90 +328,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4169009507841723003}
-  - component: {fileID: 1753393187787249859}
-  - component: {fileID: 2233389919766506490}
-  m_Layer: 0
-  m_Name: Ambulance
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4169009507841723003
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3825294256462891225}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7456005300870870285}
-  - {fileID: 8120667909354006348}
-  - {fileID: 1782524882884723515}
-  - {fileID: 3099923857564923987}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1753393187787249859
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3825294256462891225}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.7, y: 1.5, z: 4.7000003}
-  m_Center: {x: 0, y: 0.85, z: 0}
---- !u!114 &2233389919766506490
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3825294256462891225}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1aabad10c334e6a4d88829ab67c1aa2a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Gameplay.Motor
-  wheels:
-  - {fileID: 2807499997056012905}
-  - {fileID: 7180446889083158481}
-  - {fileID: 3430809325936134620}
-  - {fileID: 8034817310106518255}
-  radius: 0.375
-  length: 4.9
-  headlamps:
-  - {fileID: 6964293329921249964}
-  - {fileID: 3955182872105073870}
-  beacon: {fileID: 8773038240142912945}
---- !u!1 &5301391361902024364
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8120667909354006348}
-  - component: {fileID: 6964293329921249964}
-  - component: {fileID: 8828770537529352157}
+  - component: {fileID: 6598900508284380265}
+  - component: {fileID: 4712042885625856630}
+  - component: {fileID: 523860802096218162}
   m_Layer: 0
   m_Name: Headlamp
   m_TagString: Untagged
@@ -338,28 +338,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8120667909354006348
+--- !u!4 &6598900508284380265
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5301391361902024364}
+  m_GameObject: {fileID: 6209043392721386472}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.061039243, y: -0.017419854, z: 0.001065444, w: 0.9979828}
-  m_LocalPosition: {x: -0.55, y: 0.93, z: 2.15}
+  m_LocalRotation: {x: 0.061039243, y: 0.017419854, z: -0.001065444, w: 0.9979828}
+  m_LocalPosition: {x: 0.55, y: 0.93, z: 2.15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4169009507841723003}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &6964293329921249964
+--- !u!108 &4712042885625856630
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5301391361902024364}
+  m_GameObject: {fileID: 6209043392721386472}
   m_Enabled: 0
   serializedVersion: 13
   m_Type: 0
@@ -418,13 +418,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 0
---- !u!114 &8828770537529352157
+--- !u!114 &523860802096218162
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5301391361902024364}
+  m_GameObject: {fileID: 6209043392721386472}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a68c43fe1f2a47cfa234b5eeaa98012, type: 3}

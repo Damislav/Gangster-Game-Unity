@@ -20,6 +20,18 @@ The design sources are mafia_game_master_plan.md and gpt_astra_agent_specs.md in
 - Death never changes the length of the crew arrays. A recruit takes over the same crew ID with a new name, so every array keyed by crew ID stays valid.
 - `UpgradeCompound` uses one-based tiers in `FamilyLedger` and zero-based `EmergencyRules.Tiers`. Higher tiers shorten hospital time and add police attention decay.
 
+## Jobs and equipment
+- `DistrictSimulation.EnableJobs` is optional and runs after `EnableEmergency`. Scenarios without it behave as before, and every soldier there counts as armed.
+- A `Mark` is an address where a job can happen. Marks list the sites first, in building order, then the small shops. Arrays indexed by mark, such as `Witnesses`, cover both.
+- `JobKind` values are stable: they index `JobRules.Jobs` and match the order of `Data/Jobs`. Add new kinds at the end.
+- `StartJob` is the only way to begin a job, for the player and for rivals. It returns an `Obstacle` that the UI turns into words. `Check`, `Chance` and `PriceOf` never change state.
+- `Stores` holds the guns, bombs and petrol of each family. `Armed` tells whether a soldier carries a gun. Guns enter the district only through the smuggler and the precinct armoury.
+- Fear is kept per mark and per family and fades with time. A shop pays at most one `Protector`. Collections add dirty money.
+- A `Witness` remembers its `Suspect` family, so heat goes to whoever did the job and not to the owner of the house.
+- Finished jobs are written to the fixed `Reports` ring. `Reported` counts them all. Presentation reads new entries and never writes.
+- Murdered soldiers are fatal casualties. The ambulance cannot save them.
+- Rivals decide about jobs every `PlanTicks`, separately from the slower decision to take a business.
+
 ## Presentation
 - Crowd, traffic, rail, street service vehicles, daylight, blood and the sit-down scene only read simulation state. They never change money, stock, health or orders, and the graphics menu may thin them out freely.
 - Street services follow the simulated car positions. Ambient traffic has no simulation identity.

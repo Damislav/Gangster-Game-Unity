@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 080606ec9241fc34e80478ea60eba345, type: 3}
+  m_Name: Underworld
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.UnderworldSO
+  jobs:
+  - {fileID: 11400000, guid: 2f92ff208660fc546918291d65648f36, type: 2}
+  - {fileID: 11400000, guid: 3fccfaf6b1885064ab90efbde5ba926b, type: 2}
+  - {fileID: 11400000, guid: e91d2da63233e744ab170e7b63f07258, type: 2}
+  - {fileID: 11400000, guid: 3aca31456c459124da5019ec9c7e0e07, type: 2}
+  - {fileID: 11400000, guid: a4b9746895c072140aaffc80902f8ea9, type: 2}
+  - {fileID: 11400000, guid: 205df47e317862947abd55e73cd31b70, type: 2}
+  - {fileID: 11400000, guid: 150417c36211d7c41a54bee3e0e783b5, type: 2}
+  - {fileID: 11400000, guid: 2b74268231655e84e86c5d4302b10a7f, type: 2}
+  - {fileID: 11400000, guid: 98b36b7996d63a74290bad59f3c19f1c, type: 2}
+  - {fileID: 11400000, guid: c8c8ec512fac76549b1e8b6eb9e17076, type: 2}
+  - {fileID: 11400000, guid: 0bb61909e9fb1cc4591a65f105bbd36c, type: 2}
+  - {fileID: 11400000, guid: aaa126bad21c063429469ec7130bb3a0, type: 2}
+  - {fileID: 11400000, guid: 15655c7f531bc744aa0e7f8beffd1679, type: 2}
+  - {fileID: 11400000, guid: f1af0fe08c46e2a4c999e587849cccfd, type: 2}
+  - {fileID: 11400000, guid: cd3e9c2863e3444478e34abcdf4b6b6a, type: 2}
+  - {fileID: 11400000, guid: 65db8ef967ebad7448815a512529dd47, type: 2}
+  managers:
+  - The housekeeper
+  - The distiller
+  - Mr. Amato
+  - Dolly Marsh
+  - Chef Bruno
+  - The dispatcher
+  - The desk sergeant
+  - Sister Clare
+  managerLooks: 0c0000000b000000060000000a000000090000000d0000000800000007000000i
+  startingGuns: 020000000300000002000000i
+  smugglerGuns: 2
+  restockSeconds: 150
+  rivalSeconds: 9
+  collectionCycles: 5
+  fearDecay: 1
+  managerNerve: 55
+  managerFee: 14
+  ransomSeconds: 25
+  healSeconds: 30
+  mournSeconds: 80
+  bribeSeconds: 120
+  fuseSeconds: 6
+  blastRadius: 7
+  blastDamage: 70
+  skillPercent: 4
+  helperPercent: 12
+  guardPercent: 18
+  woundDamage: 35

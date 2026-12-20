@@ -110,4 +110,17 @@
 #city .icon.ledger { background-image: url("Icons/ledger.svg"); }
 #city .icon.gear { background-image: url("Icons/gear.svg"); }
 #city .icon.file { background-image: url("Icons/file.svg"); }
+#city .icon.jobs { background-image: url("Icons/jobs.svg"); }
+#city .icon.gun { background-image: url("Icons/gun.svg"); }
+#city .icon.bomb { background-image: url("Icons/bomb.svg"); }
+#city .icon.petrol { background-image: url("Icons/petrol.svg"); }
+#city .icon.fist { background-image: url("Icons/fist.svg"); }
+#city .icon.smash { background-image: url("Icons/smash.svg"); }
+#city .icon.bat { background-image: url("Icons/bat.svg"); }
+#city .icon.mask { background-image: url("Icons/mask.svg"); }
+#city .icon.skull { background-image: url("Icons/skull.svg"); }
+#city .icon.flame { background-image: url("Icons/flame.svg"); }
+#city .icon.chair { background-image: url("Icons/chair.svg"); }
+#city .icon.armoury { background-image: url("Icons/armoury.svg"); }
+#city .icon.threat { background-image: url("Icons/threat.svg"); }
 #city .icon.view { background-image: url("Icons/view.svg"); }

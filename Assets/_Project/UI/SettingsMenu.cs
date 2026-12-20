@@ -108,7 +108,7 @@ namespace Rossi.UI
 
             Slide("Film", "Film grain", "A little 1930s film stock.", 0, 1, Percent, c => c.grain, (ref GraphicsChoices c, float v) => c.grain = v);
             Slide("Film", "Bloom", "Glow around lamps and neon.", 0, 1, Percent, c => c.bloom, (ref GraphicsChoices c, float v) => c.bloom = v);
-            List("Film", "Motion blur", "Blurs fast camera moves.", onOff, c => c.motionBlur ? 1 : 0, (ref GraphicsChoices c, float v) => c.motionBlur = v > 0);
+            List("Film", "Motion blur", "Blurs fast cars and punches.", onOff, c => c.motionBlur ? 1 : 0, (ref GraphicsChoices c, float v) => c.motionBlur = v > 0);
             List("Film", "Depth of field", "Lens blur in sit-downs and close street views.", onOff, c => c.depthOfField ? 1 : 0, (ref GraphicsChoices c, float v) => c.depthOfField = v > 0);
         }
 

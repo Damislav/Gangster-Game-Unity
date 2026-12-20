@@ -80,7 +80,8 @@ namespace Rossi.Gameplay
             bool moving = trail.Moving > 0;
             float side = at.X < 0 ? -1 : 1;
             float lateral = moving ? trail.Direction * (Oncoming(i) ? passing : driving) : side * rest;
-            var goal = new Vector3(lateral, 0, at.Z + offset);
+            // Calls on the cross street leave Mulberry's lanes, so the car follows its record directly.
+            var goal = Mathf.Abs(at.X) > 3 ? record : new Vector3(lateral, 0, at.Z + offset);
             var body = trail.Motor.transform;
             if (!trail.Placed)
             {

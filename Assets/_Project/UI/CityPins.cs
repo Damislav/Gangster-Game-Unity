@@ -39,11 +39,11 @@ namespace Rossi.UI
                 levels[i] = Mark(health[i], "level");
                 levels[i].style.backgroundColor = tint;
             }
-            witnesses = new VisualElement[sim.Emergency == null ? 0 : sim.Catalog.Length];
+            witnesses = new VisualElement[sim.Witnesses?.Length ?? 0];
             for (int i = 0; i < witnesses.Length; i++) witnesses[i] = Mark(layer, "call", "icon", "phone", "witness");
             patrol = Mark(layer, "call", "icon", "police");
             ambulance = Mark(layer, "call", "icon", "ambulance");
-            places = new Button[sim.Catalog.Length];
+            places = new Button[sim.Catalog.Length + (game.shops?.Length ?? 0)];
             holders = new Label[places.Length];
             for (int i = 0; i < places.Length; i++) places[i] = Address(i);
         }
@@ -59,12 +59,13 @@ namespace Rossi.UI
         private Button Address(int id)
         {
             var pin = new Button(() => game.Choose(id)) { focusable = false, usageHints = UsageHints.DynamicTransform };
-            var place = new Label(sim.Catalog[id].Name) { pickingMode = PickingMode.Ignore };
+            var place = new Label(sim.PlaceName(id)) { pickingMode = PickingMode.Ignore };
             place.AddToClassList("place");
             holders[id] = new Label { pickingMode = PickingMode.Ignore };
             holders[id].AddToClassList("holder");
             pin.Add(place);
             pin.Add(holders[id]);
+            pin.EnableInClassList("shop", id >= sim.Catalog.Length);
             layer.Add(pin);
             return pin;
         }
@@ -75,8 +76,7 @@ namespace Rossi.UI
             bool map = game.distance > StreetView;
             for (int i = 0; i < places.Length; i++)
             {
-                var front = game.fronts[i];
-                var at = front.roof.activeSelf ? front.sign.position : front.door.position;
+                var at = Anchor(i);
                 var pin = places[i];
                 bool shown = Project(at, out var p) && map && p.y > 70 && p.y < layer.layout.height - 150;
                 Show(pin, shown);
@@ -87,6 +87,13 @@ namespace Rossi.UI
             if (sim.Emergency == null || !game.services) return;
             Follow(patrol, game.services.PatrolCar.position, 2.7f, sim.Patrol.State != CallState.Idle);
             Follow(ambulance, game.services.AmbulanceCar.position, 2.9f, sim.Ambulance.State != CallState.Idle);
+        }
+
+        private Vector3 Anchor(int i)
+        {
+            if (i >= game.fronts.Length) return game.shops[i - game.fronts.Length].sign.position;
+            var front = game.fronts[i];
+            return front.roof.activeSelf ? front.sign.position : front.door.position;
         }
 
         private void Soldier(int i, bool map)
@@ -133,14 +140,25 @@ namespace Rossi.UI
         /// <summary>Refresh owners and fights on the address labels.</summary>
         internal void Recolour()
         {
-            for (int i = 0; i < places.Length; i++)
+            for (int i = sim.Catalog.Length; i < places.Length; i++) Shop(i);
+            for (int i = 0; i < sim.Catalog.Length; i++)
             {
                 int owner = sim.Buildings[i].Owner, enemy = sim.Challenger[i];
-                places[i].EnableInClassList("chosen", game.Address == i);
+                places[i].EnableInClassList("chosen", game.Mark == i);
                 places[i].EnableInClassList("fight", enemy >= 0);
                 places[i].style.borderLeftColor = owner < 0 ? new Color(.78f, .75f, .68f) : colors[owner];
                 holders[i].text = enemy < 0 ? owner < 0 ? "City" : sim.War.Names[owner] : Fight(i, enemy);
             }
+        }
+
+        private void Shop(int i)
+        {
+            ref var mark = ref sim.Marks[i];
+            places[i].EnableInClassList("chosen", game.Mark == i);
+            places[i].style.borderLeftColor = mark.Protector < 0 ? new Color(.78f, .75f, .68f) : colors[mark.Protector];
+            holders[i].text = mark.Bomber >= 0 ? "A clock is ticking" : mark.BurningUntil > sim.Clock.Ticks ? "On fire" : sim.Shut(i) ? "Closed" :
+                mark.Kind == MarkKind.Smuggler ? "Under the counter: " + mark.Stock + (mark.Stock == 1 ? " gun" : " guns") :
+                mark.Protector < 0 ? "Pays nobody" : "Pays " + sim.War.Names[mark.Protector];
         }
 
         private string Fight(int site, int enemy)

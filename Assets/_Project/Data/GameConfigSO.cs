@@ -16,6 +16,9 @@ namespace Rossi.Data
         [Tooltip("Street speed in metres per second."), Min(.1f)] public float pace;
         [Tooltip("Initial health."), Range(1,100)] public int health;
         [Tooltip("Starting loyalty."), Range(0,100)] public int loyalty;
+        [Tooltip("Violence, 1 to 10."), Range(1,10)] public int muscle;
+        [Tooltip("Persuasion, 1 to 10."), Range(1,10)] public int charm;
+        [Tooltip("Cool blood, 1 to 10."), Range(1,10)] public int nerve;
         [Tooltip("Warm monochrome photograph for the roster.")] public Texture2D portrait;
     }
 
@@ -91,6 +94,7 @@ namespace Rossi.Data
         [Tooltip("Seconds paramedics need beside a patient."),Min(.1f)] public float stretcherSeconds=4;
         [Tooltip("Seconds until a replacement arrives after a death."),Min(1)] public int recruitSeconds=45;
         [Tooltip("Names for replacements.")] public string[] recruits={"Sal Greco","Rita Conti","Carmine Russo","Pia Lombardi","Gino Ferraro","Dante Marino","Rocco Bellini","Tess Amato","Luca Serra","Bruno Costa","Nina Valenti","Aurelio Riva"};
+        [Header("Underworld"),Tooltip("Jobs, weapons and protection. Without it every soldier is armed and jobs are off.")] public UnderworldSO underworld;
         [Header("Compound"),Tooltip("Levels of the family compound. The first is the starting level.")] public CompoundLevel[] compound=
         {
             new(){title="Rowhouse",cost=0,recoveryPercent=100},

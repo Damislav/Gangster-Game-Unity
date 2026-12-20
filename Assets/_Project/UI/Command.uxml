@@ -95,7 +95,10 @@
         <ui:Label name="member" class="deco subtitle" />
         <ui:Label name="status" class="caption" />
         <ui:VisualElement class="gauge"><ui:VisualElement name="vigor" class="level green" /></ui:VisualElement>
+        <ui:VisualElement class="row">
         <ui:Button name="openFile"><ui:VisualElement class="icon file" picking-mode="Ignore" /><ui:Label text="File" picking-mode="Ignore" /><ui:Label text="I" class="key" picking-mode="Ignore" /></ui:Button>
+        <ui:Button name="arm"><ui:VisualElement class="icon gun" picking-mode="Ignore" /><ui:Label name="armText" picking-mode="Ignore" /></ui:Button>
+        </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement class="grow">
         <ui:VisualElement name="stances" class="row segments">
@@ -104,7 +107,8 @@
           <ui:Button name="holdfire" text="Hold fire" />
         </ui:VisualElement>
         <ui:VisualElement class="row">
-          <ui:Button name="operate" class="order primary"><ui:VisualElement name="operateIcon" class="icon operate" picking-mode="Ignore" /><ui:Label name="operateText" picking-mode="Ignore" /><ui:Label name="operateKey" class="key" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="openJobs" class="order primary"><ui:VisualElement class="icon jobs" picking-mode="Ignore" /><ui:Label text="Jobs" picking-mode="Ignore" /><ui:Label text="J" class="key" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="operate" class="order"><ui:VisualElement name="operateIcon" class="icon operate" picking-mode="Ignore" /><ui:Label name="operateText" picking-mode="Ignore" /><ui:Label name="operateKey" class="key" picking-mode="Ignore" /></ui:Button>
           <ui:Button name="guard" class="order"><ui:VisualElement class="icon guard" picking-mode="Ignore" /><ui:Label text="Guard" picking-mode="Ignore" /><ui:Label text="G" class="key" picking-mode="Ignore" /></ui:Button>
           <ui:Button name="collect" class="order"><ui:VisualElement class="icon collect" picking-mode="Ignore" /><ui:Label text="Collect" picking-mode="Ignore" /><ui:Label text="C" class="key" picking-mode="Ignore" /></ui:Button>
           <ui:Button name="talk" class="order"><ui:VisualElement class="icon talk" picking-mode="Ignore" /><ui:Label text="Sit-down" picking-mode="Ignore" /><ui:Label text="P" class="key" picking-mode="Ignore" /></ui:Button>
@@ -117,6 +121,22 @@
           <ui:Button name="battle" class="order slim"><ui:VisualElement class="icon camera" picking-mode="Ignore" /><ui:Label text="Watch" picking-mode="Ignore" /><ui:Label text="B" class="key" picking-mode="Ignore" /></ui:Button>
         </ui:VisualElement>
       </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Job board: what the selected soldiers can do at the selected address -->
+    <ui:VisualElement name="jobs" class="surface">
+      <ui:VisualElement class="row jobHead">
+        <ui:VisualElement class="jobPlace"><ui:Label name="jobPlace" class="deco subtitle" /><ui:Label name="jobKeeper" class="caption" /></ui:VisualElement>
+        <ui:VisualElement class="fear"><ui:Label text="FEAR OF OUR FAMILY" class="caption" /><ui:VisualElement name="fearBar"><ui:VisualElement name="fearFill" class="level red" /><ui:VisualElement name="fearNeed" /></ui:VisualElement></ui:VisualElement>
+        <ui:VisualElement class="grow" />
+        <ui:VisualElement class="store"><ui:VisualElement class="icon gun" /><ui:Label name="storeGuns" class="figure small" /></ui:VisualElement>
+        <ui:VisualElement class="store"><ui:VisualElement class="icon bomb" /><ui:Label name="storeBombs" class="figure small" /></ui:VisualElement>
+        <ui:VisualElement class="store"><ui:VisualElement class="icon petrol" /><ui:Label name="storePetrol" class="figure small" /></ui:VisualElement>
+        <ui:VisualElement class="store"><ui:VisualElement class="icon cash" /><ui:Label name="storeMoney" class="figure small" /></ui:VisualElement>
+        <ui:Button name="jobsClose" text="X" />
+      </ui:VisualElement>
+      <ui:VisualElement name="jobColumns" />
+      <ui:Label name="jobStory" class="copy" />
     </ui:VisualElement>
 
     <!-- Controls card -->

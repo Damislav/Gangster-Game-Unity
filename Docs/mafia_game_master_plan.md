@@ -6,10 +6,14 @@
 
 ## 1. Vision Synthesis & Reference Alignment
 
+> [!IMPORTANT]
+> **The game in one sentence:** *Gangsters: Organized Crime* played live, with the controls and the look of *Empire of Sin*.
+> You give **jobs** to your crew (threaten, extort, bribe, raid, kidnap, bomb, kill). Jobs need nerve and equipment, guns are rare and illegal, and violence brings witnesses, police and revenge. Fighting is always real time. Section 4.0 describes the job system and has priority over every other system in this plan.
+
 Based on your design brief and the reference materials in [New-Gangstr-Game](file:///C:/Users/idamj/Desktop/New-Gangstr-Game), this project blends **five distinct pillars** into one cohesive game:
 
-1. **Deep Real-Time Economy & Syndicate Orders** (*Gangsters: Organized Crime*): Every building has an owner, supply/demand inputs, staff, and neighborhood revenue. No turns — continuous time with speed controls (`Pause / 1x / 2x / 4x / 8x`).
-2. **Street-Level Visibility & Enterable Rackets** (*Empire of Sin* + [General-Gameplay](file:///C:/Users/idamj/Desktop/New-Gangstr-Game/General-Gameplay-and%20design-Empire-of-Sin-Inspiration)): Smooth transition from city-wide district oversight down to individual streets and building interiors.
+1. **Jobs, Real-Time Fighting & Syndicate Economy** (*Gangsters: Organized Crime*): The player gives every crew member jobs, from threats to bombs. Fights happen live on the street. Every building has an owner, supply/demand inputs, staff, and neighborhood revenue. No turns — continuous time with speed controls (`Pause / 1x / 2x / 4x / 8x`).
+2. **Controls, Look & Enterable Rackets** (*Empire of Sin*, but never its turn-based combat + [General-Gameplay](file:///C:/Users/idamj/Desktop/New-Gangstr-Game/General-Gameplay-and%20design-Empire-of-Sin-Inspiration)): Smooth transition from city-wide district oversight down to individual streets and building interiors.
 3. **Upgradable Family Compounds** (*The Godfather* + [Godfather refs](file:///C:/Users/idamj/Desktop/New-Gangstr-Game/General-Gameplay-and%20design-Empire-of-Sin-Inspiration/Godfather)): Every family begins in a small, lightly guarded compound that can be entered, upgraded, defended, and relocated as power grows.
 4. **Triple-A 1930s NYC Mood, Vehicle Physics & Trauma** (*Mafia: Definitive Edition*, *Mafia II/III*, *GTA IV* + [city_insp](file:///C:/Users/idamj/Desktop/New-Gangstr-Game/city_insp)): Rain-slicked cobblestones, elevated trains, street trams, weighty 1930s vehicle suspension, witness-to-telephone-pole reporting, ambulance triage, physical ragdolls, and visceral gore.
 5. **Target Look & UI Direction** ([ChatGpt-Ideas](file:///C:/Users/idamj/Desktop/New-Gangstr-Game/Graphics-Guide/ChatGpt-Ideas)): Prohibition-era gold/obsidian HUD, top ledger bar (Clean Cash, Dirty Money, Respect, Turf, District Heat, Date/Speed), left crew roster with portraits and health bars, tactical RTS selection rings with combat stances (`Aggressive / Defensive / Hold Fire`), and a future third-person direct-control mode for the Capo.
@@ -30,7 +34,7 @@ Hardware verified on your development PC: **NVIDIA GeForce RTX 5070 Ti** + **AMD
 > **Unity 6.7 LTS (Dec 2026) — URP vs. HDRP Choice:**  
 > Since you already have **Unity 6.7 LTS**, stay on it (2-year LTS support window). In 6.7 LTS, **URP** gained **Surface Cache Global Illumination (SCGI)**, **updated SSR**, **GTAO**, **AGX tonemapping**, and **DLSS** alongside **Render Graph**—making it far closer to HDRP while having better **Asset Store** compatibility and active feature development. **HDRP** remains viable (mature volumetric fog, ray tracing, maintenance-stable). Benchmark a single rain-slicked street scene in both before locking your final pipeline.
 
-| Evaluation Criteria | **Unity 6.3 LTS (HDRP)** *(Recommended)* | **Unreal Engine 5.7 (Lumen / Nanite)** |
+| Evaluation Criteria | **Unity 6.7 LTS (HDRP)** *(Recommended)* | **Unreal Engine 5.7 (Lumen / Nanite)** |
 | :--- | :--- | :--- |
 | **Your Prior Experience** | **High advantage** — You already know Unity. | **Steep ramp** — Little prior Unreal experience + C++/UHT complexity. |
 | **GPT-6.3 Astra Fit (Persistent Mode)** | **Best-in-class.** Pure C# `.cs` simulation assemblies, JSON data, and UI Toolkit `.uxml`/`.uss` can be edited, compiled, and unit-tested (`dotnet test`) autonomously without opening binary scenes. | **High friction.** Core gameplay relies heavily on binary `.uasset` files (Blueprints, AnimBPs, StateTrees, Material Graphs, Chaos Vehicle setups) that AI agents cannot reliably inspect or author without fragile workarounds. |
@@ -42,7 +46,7 @@ Hardware verified on your development PC: **NVIDIA GeForce RTX 5070 Ti** + **AMD
 ### When You Should Override This and Choose Unreal Engine 5.7
 Choose **UE 5.7** *only if* photorealistic close-up faces (**MetaHuman**) and seamless zero-bake interior lighting (**Lumen**) are more important to you than rapid AI-assisted coding of the deep *Gangsters: Organized Crime* economy, and you are willing to invest 2–4 months mastering UE5 C++/Blueprints before shipping the simulation core.
 
-### Recommended Unity 6.3 LTS Curated Package Stack
+### Recommended Unity 6.7 LTS Curated Package Stack
 Keep third-party dependencies minimal, focused only on hard physics/animation problems:
 * **Rendering:** HDRP + **Adaptive Probe Volumes (APV)** (disk-streamed per-pixel indirect lighting + day/night scenario blending; avoids LPPV conflicts) + **GPU Resident Drawer (GRD)** (`BatchRendererGroup` GPU culling/batching for dense brick blocks) + **DLSS / FSR**.
 * **Animation:** **Animancer** (code-driven animation states instead of giant unreadable Animator graphs — vastly easier for GPT-6.3 Astra to maintain) + **Final IK**.
@@ -86,12 +90,41 @@ flowchart LR
 
 ### Critical Rule for Future 3D Direct Control
 Even though Phase 1 is strictly **top-down / isometric tactical control**, build the entire world at **true 1:1 metric scale** from Day 1:
-* **1 Unity unit = 1 meter.** Characters = `1.80 m`; story height = `3.4 m`; sidewalks = `2.8 m`; two-lane cobblestone street + tram rails = `8.0 m`.
+* **1 Unity unit = 1 meter.** Characters = `1.80 m`; story height = `3.4 m`; sidewalks = `2.8 m`; two-lane cobblestone street + tram rails = `8.0 m` at least (Little Italy uses `10.8 m` so parked cars fit).
+* **No miniature look.** Props keep their real size (an orange is 8 cm, a lamp bulb 6 cm). Close to the street the camera sits at eye level with a normal lens, and depth of field is used only in the sit-down scene.
 * Every enterable building (Compounds, Fronts, Police Stations, Courts, Hospitals, Churches) uses a **Modular Shell + Ground-Floor Interior Prefab**. In top-down mode, a **Camera-Proximity Roof/Upper-Floor Cutaway** hides ceilings cleanly when you inspect inside; in the future 3rd-person phase, you simply swap the input/camera controller behind the Capo's shoulder without rebuilding a single street or doorway.
 
 ---
 
 ## 4. Deep Simulation Systems
+
+### 4.0 Jobs & Equipment (The Core Loop)
+**Loop:** pick a soldier → point at a target → choose a job → he walks there and does it live → fear, money, witnesses and heat follow.
+
+| Tier | Job | What it does | Needs |
+| :--- | :--- | :--- | :--- |
+| **Basic** (low heat) | Threaten | Adds some fear, little risk | Nothing |
+| | Beat up | More fear, the keeper may fight back | Nothing |
+| | Smash the place | Closes the shop for a while | Nothing |
+| | Extort | An afraid shop starts to pay protection | Enough fear |
+| | Bribe | Buys silence. At the precinct the captain forgets a report | Money |
+| **Serious** (medium heat) | Raid | Takes the cash at gunpoint | Gun |
+| | Break knees | Great fear, the keeper is out for a while | Muscle |
+| | Kidnap | Takes the keeper for ransom or questioning | Gun |
+| **Extreme** (highest heat) | Kill | Removes a person for good | Gun |
+| | Bomb | Destroys a business, the whole street panics | Bomb |
+| | Torch | Burns the place down slowly | Petrol |
+| | Torture | A captive gives up the safe and signs the shop over | Captive |
+| **Supplies** | Buy gun, bomb, petrol | From the smuggler, small stock | Money |
+| | Rob the armoury | Guns from the police precinct | Great nerve |
+
+* **Guns are the most valuable thing in the city.** They are never sold legally. The smuggler refills slowly and every family wants the same few guns. Dead and arrested soldiers can lose theirs.
+* **Skills decide the odds.** Muscle, charm and nerve of each soldier change the chance of every job. The job board shows the chance before the order is given.
+* **Fear** belongs to one shop and one family. It fades with time, so protection needs visits. A rival can frighten a paying shop away from you.
+* **Consequences:** every loud job can create a witness who runs to a telephone. Stopping the witness is a choice of its own.
+* **Rivals use the same jobs, the same smuggler and the same odds.**
+* **All numbers** live in `Data/Jobs`, `Data/Shops` and `Data/Underworld.asset`.
+* **Next jobs to add:** ambush a delivery, rescue a prisoner, hit a named rival, intimidate a juror, guard a person.
 
 ### 4.1 Real-Time Economy & Building Goods Graph
 Every hand-placed building on the NYC map is backed by a `BuildingInstance` tied to a JSON-defined `BuildingArchetype`:
@@ -177,6 +210,8 @@ sequenceDiagram
 ```
 
 ### Key Gameplay & Engineering Details
+* **Always real time.** Fights are never turn-based and never move to a separate battle map. The player gives stances, cover and targets while the clock runs, or pauses to think.
+* **Only armed soldiers shoot.** An unarmed soldier fights with his fists or runs. Losing a gun in a fight hurts more than losing money.
 * **Health Simulation States:** Every character tracks `BloodVolume`, `Pain/Shock`, `OrganTrauma`, and `LimbIntegrity`. Downed characters enter `Incapacitated` (ragdolled, bleeding out over 30–90 real seconds). If paramedics reach them in time and stabilize them, **PuppetMaster** smoothly blends the body onto a stretcher / recovery pose.
 * **Witness → Telephone Pole Mechanic:** Civilians who hear gunfire or see a corpse enter `Flee & Report` and pathfind to the nearest active street telephone pole or indoor phone. Stopping, bribing, or eliminating a witness mid-sprint keeps District Heat low and delays police arrival.
 * **Gore & Trauma Visuals:**
@@ -223,11 +258,12 @@ Because you plan to execute heavily with **GPT-6.3 Astra** (including Persistent
 ## 9. Phased Execution Roadmap
 
 ### Phase 0: Foundation & Tooling Setup (Weeks 1–2)
-* Install **Unity 6.3 LTS** (HDRP template, APV & GPU Resident Drawer enabled) + Git LFS + Blender pipeline rules.
+* Install **Unity 6.7 LTS** (HDRP template, APV & GPU Resident Drawer enabled) + Git LFS + Blender pipeline rules.
 * Create pure C# `MafiaSim.Core` + NUnit test suite + JSON data schemas.
 * Write Unity `AssetPostprocessor` and a graybox 4x4 Little Italy block with true 1:1 human scale and a Dual-Mode Camera stub (RTS top-down active, 3rd-person slot reserved).
 
-### Phase 1: The Playable Vertical Slice — Economy & Orders (Weeks 3–7)
+### Phase 1: The Playable Vertical Slice — Jobs, Economy & Orders (Weeks 3–7)
+* Implement the **job board** for every crew member (section 4.0), small shops that can be extorted, and scarce illegal guns, bombs and petrol.
 * Hand-craft 1 detailed Little Italy block + 1 Tier-1 Starter Compound (with roof-cutaway enterable interior).
 * Implement core simulation loop: 1 Grocery (Legal), 1 Speakeasy (Illegal Front), 1 Distillery, 1 Warehouse/Trucker Depot, 1 Police Station, 1 Hospital.
 * Implement physical supply trucks, clean vs. dirty money laundering, basic Heat, and RTS crew order issuance (`Move`, `Guard`, `Collect`, `Operate Front`).
@@ -240,6 +276,7 @@ Because you plan to execute heavily with **GPT-6.3 Astra** (including Persistent
 * Implement HDRP blood decals, arterial spray, and modular limb dismemberment.
 
 ### Phase 3: Rival AI, Compounds & Civic Depth (Weeks 14–19)
+* Rivals compete for shops and guns with the same jobs. Add ambushes, rescues and hits on named people.
 * Activate **2–3 Symmetric Rival Families** with distinct Utility AI personalities (*Reckless*, *Merchant*, *Opportunist*).
 * Implement Compound Tiers 1–3, defensive upgrades, relocation convoys, and compound siege gameplay.
 * Bring **Lawyers/Courthouse**, **Radio Station/Newspaper**, and **Church** online with full systemic hooks.

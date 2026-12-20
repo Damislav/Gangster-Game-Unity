@@ -66,18 +66,21 @@ namespace MafiaSim.Core
             News="Shift-click portraits to group soldiers. Select Aggressive for attacks and Defensive for guards.";
         }
 
-        private bool Challenge(int i,int s)
+        private bool Challenge(int i,int s,bool raid=false)
         {
             ref var a=ref Crew[i];
             if(War==null || (uint)s>=Catalog.Length || Catalog[s].Input==Goods.None ||
-                Buildings[s].Owner==a.Family || AtPeace(a.Family,Buildings[s].Owner) || a.Stance==Stance.HoldFire ||
+                Buildings[s].Owner==a.Family || AtPeace(a.Family,Buildings[s].Owner) || a.Stance==Stance.HoldFire || !Armed(i) ||
                 (Challenger[s]>=0 && Challenger[s]!=a.Family))return false;
             if(Challenger[s]<0)
             {
                 ref var account=ref Families[a.Family];
-                if(account.Clean<War.Fee)return false;
-                account.Clean-=War.Fee;
-                account.Heat=Math.Min(100,account.Heat+War.Heat);
+                // A takeover needs men on the payroll. Raiders are paid from the loot.
+                int fee=raid?0:War.Fee;
+                if(account.Clean<fee)return false;
+                account.Clean-=fee;
+                AddHeat(a.Family,raid?Jobs.Jobs[(int)JobKind.Raid].Heat:War.Heat);
+                if(Jobs!=null)Raiding[s]=raid;
                 Challenger[s]=a.Family;
                 if(Tactics!=null)
                 {
@@ -85,8 +88,9 @@ namespace MafiaSim.Core
                     r.State=Accord.War;
                     r.Tension=Math.Min(100,r.Tension+18);
                 }
-                if(Buildings[s].Owner==0)News="Incoming takeover! Send defensive guards to the marked business.";
+                if(Buildings[s].Owner==0)News=raid?"They are coming to rob us! Send armed guards to the marked business.":"Incoming takeover! Send defensive guards to the marked business.";
             }
+            DropChase(i);
             a.Order=Order.Takeover;
             a.Destination=s;
             a.Goal=Catalog[s].Door;
@@ -99,11 +103,12 @@ namespace MafiaSim.Core
         public int Strength(int s,bool attacking)
         {
             int power=0;
-            foreach(var a in Crew)
+            for(int i=0;i<Crew.Length;i++)
             {
+                ref var a=ref Crew[i];
                 if(a.Destination!=s || a.Travelling || a.Condition!=Condition.Active || a.Stance==Stance.HoldFire)continue;
                 if(attacking && a.Order==Order.Takeover)power+=a.Stance==Stance.Aggressive?3:2;
-                if(!attacking && a.Order==Order.Guard)power+=a.Stance==Stance.Defensive?3:2;
+                if(!attacking && a.Order==Order.Guard)power+=!Armed(i)?1:a.Stance==Stance.Defensive?3:2;
                 if(!attacking && a.Order==Order.Operate)power++;
             }
             return power;
@@ -126,7 +131,10 @@ namespace MafiaSim.Core
                     Firefight(s);
                     continue;
                 }
-                if(++Progress[s]>=War.Duration)Finish(s,force>Strength(s,false),Tactics==null);
+                bool raid=Jobs!=null && Raiding[s];
+                if(++Progress[s]<(raid?Jobs.Jobs[(int)JobKind.Raid].Ticks:War.Duration))continue;
+                if(raid)Loot(s,attacker);
+                Finish(s,!raid && force>Strength(s,false),Tactics==null);
             }
         }
 
@@ -164,11 +172,13 @@ namespace MafiaSim.Core
                     if(hospital>=0)a.Location=a.Goal=Catalog[hospital].Door;
                 }
             }
-            if(attacker==0 || owner==0)
+            bool raided=Jobs!=null && Raiding[s] && Progress[s]>0 && !taken;
+            if((attacker==0 || owner==0) && !raided)
                 News=taken?(owner==0?"We lost a business. Check the hospital.":"Business secured. An operator is on duty."):
                     owner==0?"Our business is safe.":"Attack ended. Check your crew.";
             Challenger[s]=-1;
             Progress[s]=0;
+            if(Jobs!=null)Raiding[s]=false;
         }
 
         // Site where a witness is about to report this family's attack.
@@ -176,7 +186,7 @@ namespace MafiaSim.Core
         {
             if(Emergency==null)return -1;
             for(int s=0;s<Witnesses.Length;s++)
-                if(Challenger[s]==family && Witnesses[s].State is (WitnessState.Running or WitnessState.Calling))return s;
+                if((s<Catalog.Length && Challenger[s]==family || Witnesses[s].Suspect==family) && Witnesses[s].State is (WitnessState.Running or WitnessState.Calling))return s;
             return -1;
         }
 
@@ -185,6 +195,8 @@ namespace MafiaSim.Core
             for(int f=1;f<=2;f++)
             {
                 int drive=War.Aggression[f];
+                // Jobs are small errands, so rivals think about them more often than about taking a business.
+                if(Jobs!=null && (Clock.Ticks+f*Rules.Frequency)%Jobs.PlanTicks==0)PlanJobs(f);
                 if(Clock.Ticks%((30-drive*15/100)*Rules.Frequency)!=0)continue;
                 if(Families[f].Heat>=Rules.RaidHeat)PayCaptain(f);
                 int target=-1, best=int.MinValue, defend=-1, collect=-1, missing=-1;
@@ -220,7 +232,7 @@ namespace MafiaSim.Core
                 for(int i=f*PlayerCount;i<(f+1)*PlayerCount;i++)
                 {
                     ref var a=ref Crew[i];
-                    if(a.Condition!=Condition.Active || a.Travelling || a.Order==Order.Takeover)continue;
+                    if(a.Condition!=Condition.Active || a.Travelling || a.Order==Order.Takeover || a.Order==Order.Job)continue;
                     if(a.Order==Order.Operate && Buildings[a.Destination].Staff==1)continue;
                     if(talker>=0 && Intercept(i,talker)){talker=-1;continue;}
                     if(missing>=0){Assign(i,Order.Operate,missing,default);missing=-1;continue;}

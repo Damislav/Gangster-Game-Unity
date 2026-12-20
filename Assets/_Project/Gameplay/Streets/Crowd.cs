@@ -47,7 +47,7 @@ namespace Rossi.Gameplay
             city = director;
             people = new Pedestrian[population];
             walkers = new Walker[population];
-            witnessOf = new int[city.Sim.Catalog.Length];
+            witnessOf = new int[city.Sim.Witnesses?.Length ?? 0];
             System.Array.Fill(witnessOf, -1);
             for (int i = 0; i < population; i++)
             {
@@ -191,6 +191,13 @@ namespace Rossi.Gameplay
             }
         }
 
+        /// <summary>An explosion or a killing: everyone nearby runs.</summary>
+        public void Scare(Vector3 from, float reach)
+        {
+            for (int i = 0; i < active; i++)
+                if ((people[i].Root.position - from).sqrMagnitude < reach * reach && walkers[i].Step != Step.Cross) walkers[i].Panic = Random.Range(8f, 14f);
+        }
+
         private void CastWitnesses(DistrictSimulation sim)
         {
             for (int s = 0; s < witnessOf.Length; s++)
@@ -234,7 +241,7 @@ namespace Rossi.Gameplay
         {
             var record = sim.Witnesses[w.Witness];
             var goal = new Vector3(record.Location.X, 0, record.Location.Z);
-            goal.y = Mathf.Abs(goal.x) > 5.3f ? kerbHeight : .01f;
+            goal.y = LittleItaly.Pavement(goal.x, goal.z);
             var heading = goal - body.position;
             heading.y = 0;
             // The chosen passer-by may stand some metres away, so let them catch up faster than they run.

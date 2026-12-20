@@ -83,6 +83,18 @@ namespace Rossi.Gameplay
             batch.Finish();
         }
 
+        /// <summary>One shot outside a firefight, for a killing at a door.</summary>
+        internal void Fire(int i,StreetPuppet rig,Vector3 end)
+        {
+            fired[i]=Time.unscaledTime;
+            rig.Recoil();
+            var start=rig.Muzzle;
+            flashes[i].SetPositionAndRotation(start,city.models[i].rotation);
+            traces[i].SetPositionAndRotation((start+end)*.5f,Quaternion.LookRotation(end-start));
+            traces[i].localScale=new Vector3(.022f,.022f,Vector3.Distance(start,end));
+            audio.Play(Soundstage.Cue.Fire,start,.3f);
+        }
+
         internal void Draw(int i,StreetPuppet rig)
         {
             var sim=city.Sim;

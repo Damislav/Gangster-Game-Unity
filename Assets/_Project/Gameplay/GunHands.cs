@@ -2,6 +2,9 @@ using UnityEngine;
 
 namespace Rossi.Gameplay
 {
+    /// <summary>What the hands do while no gun is raised.</summary>
+    internal enum Gesture { Rest, Talk, Strike, Cower }
+
     /// <summary>Humanoid hand targets shared with the recoil and muzzle effects.</summary>
     public sealed class GunHands : MonoBehaviour
     {
@@ -10,11 +13,15 @@ namespace Rossi.Gameplay
         internal float Aim,Kick,Low,Rest=1,Phase;
         internal float Seat;                        // chair height in metres, or zero while standing
         internal Vector3 Target;
+        internal Gesture Act;                       // job at the door, or a keeper who protects his face
+        private Gesture playing;
+        private float force;
         internal Vector3 Muzzle=>Weapon.TransformPoint(new Vector3(0,.067f,.207f));
 
         private void OnAnimatorIK(int layer)
         {
             if(Seat>0){SitStill();return;}
+            if(Aim<.01f && Perform())return;
             if(Aim<.01f)
             {
                 if(Rest<.01f)return;
@@ -43,6 +50,33 @@ namespace Rossi.Gameplay
                 Driver.SetIKPositionWeight(goal,Aim);
                 Driver.SetIKPosition(goal,grip+rot*(i==0?new Vector3(-.085f,-.04f,.03f):new Vector3(0,0,-.055f)));
             }
+        }
+
+        // Hands travel through reachable points in front of the chest. Returns false once they are back at rest.
+        private bool Perform()
+        {
+            if(Act!=Gesture.Rest && force<.05f)playing=Act;
+            force=Mathf.MoveTowards(force,Act==playing && Act!=Gesture.Rest?1:0,Time.deltaTime*4);
+            if(force<=0){playing=Gesture.Rest;return false;}
+            float t=Time.time+Phase;
+            for(int i=0;i<2;i++)
+            {
+                float side=i==0?-1:1;
+                Vector3 hand;
+                if(playing==Gesture.Strike)
+                {
+                    // Left, right, left: each fist is out for half of the beat.
+                    float reach=Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*6.6f+i*Mathf.PI)),1.6f);
+                    hand=new Vector3(side*(.19f-.12f*reach),1.36f+.07f*reach,.24f+.40f*reach);
+                }
+                else if(playing==Gesture.Cower)hand=new Vector3(side*.10f,1.50f+.02f*Mathf.Sin(t*9+i),.25f);
+                else hand=i==0?new Vector3(-.25f,1.0f,.10f):new Vector3(.17f+.05f*Mathf.Sin(t*1.9f),1.20f+.09f*Mathf.Sin(t*3.1f),.37f+.05f*Mathf.Sin(t*2.3f));
+                var rest=new Vector3(side*.256f,1.005f,.086f);
+                var goal=i==0?AvatarIKGoal.LeftHand:AvatarIKGoal.RightHand;
+                Driver.SetIKPositionWeight(goal,.94f*Mathf.Max(Rest,force));
+                Driver.SetIKPosition(goal,transform.TransformPoint(Vector3.Lerp(rest,hand,force)));
+            }
+            return true;
         }
 
         // No seated clip exists, so the hips go to the chair and the limbs follow through their targets.

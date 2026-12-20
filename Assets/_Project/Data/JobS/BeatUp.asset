@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eacb573f111760a4da457a536b70a679, type: 3}
+  m_Name: BeatUp
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.JobSO
+  kind: 1
+  title: Beat up
+  description: Fists only. The keeper will remember it.
+  progress: Throwing punches
+  tier: 0
+  icon: fist
+  skill: 0
+  chance: 80
+  seconds: 6
+  heat: 5
+  witness: 30
+  tension: 6
+  needsGun: 0
+  needsBomb: 0
+  needsPetrol: 0
+  price: 0
+  fear: 34
+  payout: 0
+  closedSeconds: 0
+  respect: 1

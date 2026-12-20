@@ -25,7 +25,7 @@ namespace Animancer.Editor
             /************************************************************************************************************************/
 
             [SerializeField] private Object _Object;
-            [SerializeField] private int _InstanceID;
+            [SerializeField] private EntityId _EntityId;
 
             /************************************************************************************************************************/
 
@@ -39,8 +39,8 @@ namespace Animancer.Editor
                 }
             }
 
-            /// <summary>The <see cref="Object.GetInstanceID"/>.</summary>
-            public int InstanceID => _InstanceID;
+            /// <summary>The <see cref="Object.GetEntityId"/>, used when the direct reference is lost.</summary>
+            public EntityId EntityId => _EntityId;
 
             /************************************************************************************************************************/
 
@@ -52,7 +52,7 @@ namespace Animancer.Editor
             {
                 _Object = obj;
                 if (obj != null)
-                    _InstanceID = obj.GetInstanceID();
+                    _EntityId = obj.GetEntityId();
             }
 
             /************************************************************************************************************************/
@@ -60,9 +60,9 @@ namespace Animancer.Editor
             private void Initialize()
             {
                 if (_Object == null)
-                    _Object = EditorUtility.InstanceIDToObject(_InstanceID);
+                    _Object = EditorUtility.EntityIdToObject(_EntityId);
                 else
-                    _InstanceID = _Object.GetInstanceID();
+                    _EntityId = _Object.GetEntityId();
             }
 
             /************************************************************************************************************************/
@@ -126,7 +126,7 @@ namespace Animancer.Editor
 
             /// <summary>Returns a string describing this object.</summary>
             public override string ToString()
-                => $"Serialization.ObjectReference [{_InstanceID}] {_Object}";
+                => $"Serialization.ObjectReference [{_EntityId}] {_Object}";
 
             /************************************************************************************************************************/
         }

@@ -55,6 +55,8 @@ namespace MafiaSim.Core
         public WitnessState State;
         public Point Location;
         public int Site, Phone, ReadyTick;
+        /// <summary>Family seen doing a job, or -1 when the witness only heard a firefight.</summary>
+        public int Suspect;
     }
 
     /// <summary>One patrol car or ambulance with its current task.</summary>
@@ -65,16 +67,19 @@ namespace MafiaSim.Core
         /// <summary>Site of a police call, or crew index of a patient. Negative is none.</summary>
         public int Target;
         public int ReadyTick, Trips;
+        /// <summary>Family the officers are looking for, or -1.</summary>
+        public int Suspect;
     }
 
     /// <summary>Witness, police and medical response. Every family is subject to the same rules.</summary>
     public sealed partial class DistrictSimulation
     {
+        private const float SearchReach = 12;       // metres around an address where officers look for suspects
         private const float Arrived = .05f;         // metres at which a street service counts as arrived
 
         /// <summary>Emergency tuning, or null in scenarios without street services.</summary>
         public EmergencyRules Emergency { get; private set; }
-        /// <summary>One possible witness per site.</summary>
+        /// <summary>One possible witness per address.</summary>
         public Witness[] Witnesses { get; private set; }
         /// <summary>Precinct patrol car.</summary>
         public ServiceCar Patrol;
@@ -144,6 +149,7 @@ namespace MafiaSim.Core
         private void DropChase(int member)
         {
             if (chase != null) chase[member] = -1;
+            if (Tasks != null) Tasks[member] = default;
         }
 
         private void Services()
@@ -164,12 +170,26 @@ namespace MafiaSim.Core
             ref var witness = ref Witnesses[site];
             if (witness.State != WitnessState.Free) return;
             var door = Catalog[site].Door;
-            // The civilian starts a few doors down, on the side of the street that faces the fight.
-            witness.Location = new Point(door.X, door.Z + (door.Z > 0 ? -9 : 9));
-            witness.Phone = SafePhone(witness.Location, door);
-            witness.Site = site;
-            witness.State = WitnessState.Running;
+            Startle(ref witness, site, door, -1);
             if (Buildings[site].Owner == 0 || Challenger[site] == 0) News = "A witness is running for a street telephone. Stop the call!";
+        }
+
+        // Somebody saw a job. They recognise the family, so the call names a suspect.
+        private void Alarm(int mark, int family)
+        {
+            if (Emergency == null || Witnesses[mark].State != WitnessState.Free) return;
+            Startle(ref Witnesses[mark], mark, Marks[mark].Door, family);
+            if (family == 0) News = "Somebody saw us at " + Marks[mark].Name + " and is running for a telephone!";
+        }
+
+        // The civilian starts a few doors down, towards the middle of the district.
+        private void Startle(ref Witness witness, int mark, Point door, int suspect)
+        {
+            witness.Location = OnMulberry(door) ? new Point(door.X, door.Z + (door.Z > 0 ? -9 : 9)) : new Point(door.X + (door.X > 0 ? -9 : 9), door.Z);
+            witness.Phone = SafePhone(witness.Location, door);
+            witness.Site = mark;
+            witness.Suspect = suspect;
+            witness.State = WitnessState.Running;
         }
 
         // Nearest telephone outside the danger area. Falls back to the first one if every phone is close to the fight.
@@ -191,25 +211,27 @@ namespace MafiaSim.Core
             if (witness.State == WitnessState.Running)
             {
                 var phone = Emergency.Phones[witness.Phone];
-                witness.Location = witness.Location.Travel(phone, Emergency.WitnessPace * Clock.Step);
+                witness.Location = witness.Location.Travel(Route(witness.Location, phone), Emergency.WitnessPace * Clock.Step);
                 if (witness.Location.Distance(phone) > Arrived) return;
                 witness.State = WitnessState.Calling;
                 witness.ReadyTick = now + Emergency.CallTicks;
             }
             else if (witness.State == WitnessState.Calling && now >= witness.ReadyTick) Report(site, ref witness);
-            else if (witness.State is WitnessState.Silenced or WitnessState.Reported && Challenger[site] < 0) witness.State = WitnessState.Free;
+            else if (witness.State is WitnessState.Silenced or WitnessState.Reported && !Contested(site)) witness.State = WitnessState.Free;
         }
 
         private void Report(int site, ref Witness witness)
         {
             witness.State = WitnessState.Reported;
-            int attacker = Challenger[site], owner = Buildings[site].Owner;
+            // A witness to a job names the family. A witness to a firefight blames both sides.
+            int attacker = witness.Suspect >= 0 ? witness.Suspect : Challenger[site], owner = witness.Suspect >= 0 ? -1 : Buildings[site].Owner;
             AddHeat(attacker, Emergency.ReportHeat);
             AddHeat(owner, Emergency.ReportHeat / 2);
             if (Patrol.State is CallState.Idle or CallState.Returning)
             {
                 Patrol.State = CallState.Responding;
                 Patrol.Target = site;
+                Patrol.Suspect = witness.Suspect;
             }
             if (attacker == 0 || owner == 0) News = "The call went through. A patrol car is on its way.";
         }
@@ -258,7 +280,7 @@ namespace MafiaSim.Core
                 return;
             }
             bool responding = Patrol.State == CallState.Responding;
-            if (!DriveTo(ref Patrol, responding ? Curb(Patrol.Target) : Patrol.Garage, Emergency.PatrolSpeed)) return;
+            if (!DriveTo(ref Patrol, responding ? Kerbside(Patrol.Target) : Patrol.Garage, Emergency.PatrolSpeed)) return;
             Patrol.State = responding ? CallState.Working : CallState.Idle;
             Patrol.ReadyTick = now + Emergency.ArrestTicks;
             if (responding) Patrol.Trips++;
@@ -267,7 +289,8 @@ namespace MafiaSim.Core
         // Police end the fight and book one attacker. A bribed captain lets everyone walk.
         private void BreakUp(int site)
         {
-            int attacker = Challenger[site];
+            if (Patrol.Suspect >= 0 && !Contested(site)) { Question(site, Patrol.Suspect); return; }
+            int attacker = site < Catalog.Length ? Challenger[site] : -1;
             if (attacker < 0) return;
             if (Families[attacker].Captain != Corruption.Bribed)
                 for (int i = 0; i < Crew.Length; i++)
@@ -282,8 +305,21 @@ namespace MafiaSim.Core
             if (ours) News = "Police broke up the fight. Check the ledger for arrests.";
         }
 
+        // Officers look around the address and take the first suspect who is still there.
+        private void Question(int mark, int family)
+        {
+            int found = -1;
+            for (int i = 0; i < Crew.Length && found < 0; i++)
+                if (Crew[i].Family == family && Crew[i].Condition == Condition.Active && Crew[i].Location.Distance(Marks[mark].Door) < SearchReach) found = i;
+            bool bribed = Families[family].Captain == Corruption.Bribed;
+            string name = found >= 0 ? Crew[found].Nickname : null;
+            if (found >= 0 && !bribed) Book(found);
+            if (family == 0) News = found < 0 ? "The patrol found nobody at " + Marks[mark].Name + "." : bribed ? "The patrol knows whose envelope it carries, and drove on." : name + " was still at the scene and is under arrest.";
+        }
+
         private void Book(int member)
         {
+            LoseGun(member);
             ref var actor = ref Crew[member];
             Release(ref actor);
             DropChase(member);
@@ -331,6 +367,8 @@ namespace MafiaSim.Core
         {
             ref var actor = ref Crew[member];
             Deaths[actor.Family]++;
+            LoseGun(member);
+            if (fatal != null) fatal[member] = false;
             Families[actor.Family].Respect = Math.Max(0, Families[actor.Family].Respect - 1);
             if (actor.Family == 0) News = actor.Nickname + " is gone. A replacement is on the way to the compound.";
             // The slot stays, so every array keyed by crew ID remains valid.
@@ -387,7 +425,7 @@ namespace MafiaSim.Core
         {
             int pick = -1;
             for (int i = 0; i < Crew.Length; i++)
-                if (Wounds[i] == Trauma.Bleeding && !Unsafe(Crew[i].Location) && (pick < 0 || BleedOut[i] < BleedOut[pick])) pick = i;
+                if (Wounds[i] == Trauma.Bleeding && (fatal == null || !fatal[i]) && !Unsafe(Crew[i].Location) && (pick < 0 || BleedOut[i] < BleedOut[pick])) pick = i;
             return pick;
         }
 
@@ -414,12 +452,16 @@ namespace MafiaSim.Core
 
         // ---------------------------------------------------------------- driving
         // Street lane beside a body, so the ambulance never parks on the sidewalk.
-        private static Point Beside(Point at) => new Point(at.X < 0 ? -1.7f : 1.7f, at.Z);
+        private static Point Beside(Point at) => OnMulberry(at) ? new Point(at.X < 0 ? -1.7f : 1.7f, at.Z) : new Point(at.X, at.Z < 0 ? -3.4f : 3.4f);
+
+        private Point Kerbside(int mark) => mark < Catalog.Length ? Curb(mark) : Beside(Marks[mark].Door);
 
         // Along the avenue first, then across to the kerb lane, like freight trucks.
         private bool DriveTo(ref ServiceCar car, Point goal, float speed)
         {
-            Point next = Math.Abs(goal.Z - car.Location.Z) > Arrived ? new Point(car.Location.X, goal.Z) : goal;
+            Point next = goal;
+            if (Math.Abs(goal.Z - car.Location.Z) > Arrived)
+                next = OnMulberry(car.Location) ? new Point(car.Location.X, goal.Z) : new Point(goal.X, car.Location.Z);       // leave the cross street first
             car.Location = car.Location.Travel(next, speed * Clock.Step);
             return car.Location.Distance(goal) <= Arrived;
         }

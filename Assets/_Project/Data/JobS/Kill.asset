@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eacb573f111760a4da457a536b70a679, type: 3}
+  m_Name: Kill
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.JobSO
+  kind: 8
+  title: Kill
+  description: One shot. Hits a rival soldier on guard first, otherwise the keeper. The whole street will fear us.
+  progress: Drawing the gun
+  tier: 2
+  icon: skull
+  skill: 2
+  chance: 70
+  seconds: 4
+  heat: 24
+  witness: 85
+  tension: 35
+  needsGun: 1
+  needsBomb: 0
+  needsPetrol: 0
+  price: 0
+  fear: 70
+  payout: 0
+  closedSeconds: 0
+  respect: 5

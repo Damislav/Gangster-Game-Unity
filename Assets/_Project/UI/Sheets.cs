@@ -13,8 +13,8 @@ namespace Rossi.UI
         private static readonly string[,] controls =
         {
             { "Move the camera", "W A S D" }, { "Turn", "Q  E" }, { "Zoom from street to map", "Mouse wheel" }, { "Pause, or choose a speed", "Space, 1 to 4" },
-            { "Choose a soldier", "Left click, Shift adds" }, { "Send the crew to a corner", "Right click" }, { "Take over, or run a business", "T,  F" }, { "Guard, or collect the till", "G,  C" },
-            { "Cover, line, flank", "Z,  X,  V" }, { "Shelter behind cars, or crates", "J,  K" }, { "Stop a witness", "R" }, { "Send the wounded to hospital", "H" },
+            { "Choose a soldier", "Left click, Shift adds" }, { "Walk there, or open the jobs at a shop", "Right click" }, { "Take over, or run a business", "T,  F" }, { "Guard, or collect the till", "G,  C" },
+            { "Job board", "J" }, { "Cover, line, flank", "Z,  X,  V" }, { "Shelter behind cars, or crates", "U,  K" }, { "Stop a witness", "R" }, { "Send the wounded to hospital", "H" },
             { "Watch the fight", "B" }, { "Sit-down, or ledger", "P,  L" }, { "Police file", "I" }
         };
 
@@ -139,7 +139,7 @@ namespace Rossi.UI
             street[5].text = levels[tier - 1].title;
             bribeText.text = "$" + sim.Rules.BribeCost;
             bailText.text = "$" + sim.Rules.Bail;
-            bribe.SetEnabled(live && family.Heat > 0 && family.Clean >= sim.Rules.BribeCost);
+            bribe.SetEnabled(live && family.Heat > 0 && (sim.Jobs == null ? family.Clean : sim.Purse(0)) >= sim.Rules.BribeCost);
             bail.SetEnabled(live && booked > 0 && family.Clean >= sim.Rules.Bail);
             bool more = services && tier < levels.Length;
             upgradeTitle.text = more ? "Build: " + levels[tier].title : "The compound is complete";

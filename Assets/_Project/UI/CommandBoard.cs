@@ -29,6 +29,7 @@ namespace Rossi.UI
         private Sheets sheets;
         private SitDownTable table;
         private SettingsMenu settings;
+        private JobBoard jobs;
         private Label time, clean, dirty, heat, respect, turf, task, progress, band;
         private VisualElement fill, heatFill;
         private readonly Button[] speed = new Button[rates.Length];
@@ -68,6 +69,8 @@ namespace Rossi.UI
             sheets = new Sheets(game, tree, photos, Invalidate, ToggleSettings);
             table = new SitDownTable(sim, tree, Invalidate, game.SitDown, game.FaceRival);
             settings = game.graphics ? new SettingsMenu(game.graphics, tree, ToggleSettings) : null;
+            jobs = new JobBoard(game, tree, Invalidate, On);
+            On("openJobs", ToggleJobs).style.display = sim.Jobs == null ? DisplayStyle.None : DisplayStyle.Flex;
             On("openBooks", game.ToggleLedger);
             On("openSettings", ToggleSettings).SetEnabled(settings != null);
             tree.Q<Button>("ledgerSettings").SetEnabled(settings != null);
@@ -110,6 +113,8 @@ namespace Rossi.UI
         internal bool Covered => settingsOpen || sheets is { File: true } or { Help: true };
         /// <summary>The clock stands still while the player reads or changes settings.</summary>
         internal bool Holding => settingsOpen || sheets is { Help: true };
+        internal void ToggleJobs() { jobs.Toggle(); Invalidate(); }
+        internal void ShowJobs() { jobs.Show(); Invalidate(); }
         internal void ToggleFile() { sheets.ToggleFile(); Invalidate(); }
         internal void ToggleHelp() { sheets.ToggleHelp(); Invalidate(); }
 
@@ -123,11 +128,14 @@ namespace Rossi.UI
         /// <summary>Close the front screen. Returns false when the street is already clear.</summary>
         internal bool Back()
         {
-            bool closed = settingsOpen || sheets.Dismiss();
+            bool closed = settingsOpen || sheets.Dismiss() || jobs.Close();
             settingsOpen = false;
             Invalidate();
             return closed;
         }
+
+        /// <summary>Why a job was refused, in one sentence.</summary>
+        internal static string Reason(Obstacle obstacle) => JobBoard.Reason(obstacle);
 
         /// <summary>Refresh the text on the next frame.</summary>
         internal void Invalidate() => refreshAt = 0;
@@ -151,6 +159,8 @@ namespace Rossi.UI
             sheets.Refresh(game.Books && !settingsOpen);
             TopBar();
             news.Refresh(street && !game.Books);
+            if (!street || game.Books) jobs.Close();
+            jobs.Refresh();
             if (!street) return;
             crew.Refresh();
             dock.Refresh();
@@ -177,11 +187,19 @@ namespace Rossi.UI
             band.text = game.Band + (sim.Clock.Speed == 0 ? ", PAUSED" : "");
         }
 
+        private int Customers()
+        {
+            int count = 0;
+            for (int m = 0; m < sim.Marks.Length; m++) if (sim.Marks[m].Protector == 0) count++;
+            return count;
+        }
+
         private string Advice(FamilyLedger family)
         {
-            if (sim.Clock.Speed == 0) return "Choose soldiers and an address, then give an order. Space starts the clock.";
+            if (sim.Clock.Speed == 0) return sim.Jobs == null ? "Choose soldiers and an address, then give an order. Space starts the clock." : "Choose a soldier, right-click a shop and pick a job. Space starts the clock.";
             if (family.Police != Response.Quiet) return "The precinct is planning a raid. Pay the captain from the ledger.";
             if (sim.Challenger[game.Address] >= 0 && sim.Strength(game.Address, true) > 0) return "Steel stops rounds and timber slows them. Flank to open an angle.";
+            if (sim.Jobs != null && Customers() == 0) return "Frighten the small shops until they pay protection. Guns come from the cigar store.";
             if (family.Dirty > 0) return "Run a grocery or a restaurant to wash the take.";
             return family.Turf < sim.War.Required ? "Take more businesses, collect the tills and wash the money." : "Hold the street and keep the money moving.";
         }

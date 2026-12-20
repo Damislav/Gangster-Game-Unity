@@ -27,6 +27,7 @@ namespace Rossi.Editor
             director.crowd = crowd;
             director.table = Meeting(director);
             director.phones = Phones(city);
+            director.stage = Stage(life);
             director.blood = Node("Blood marks", life, Vector3.zero).gameObject.AddComponent<BloodMarks>();
             director.blood.Wire(BloodPrefab());
             director.cutaway = director.gameObject.AddComponent<Cutaway>();

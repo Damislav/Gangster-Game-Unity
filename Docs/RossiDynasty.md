@@ -14,6 +14,26 @@ Otvori `Assets/_Project/Scenes/MainCity.unity` i pritisni Play. To je glavna sce
 6. Jednim stražarom iz osvojene destilerije naplati blagajnu bara ili destilerije pritiskom na C. Prljavi novac pere se prodajom u trgovini i restoranu. Naplati i njihove blagajne za dodatnu gotovinu.
 7. Prati upozorenja na karti. Pošalji obranu tipkom G, plati mito ili jamčevinu u knjigama tipkom L. Lijevo se vide teritorij i oprani iznos svake obitelji.
 
+## Poslovi
+
+Poslovi su srce igre. Odaberi vojnika, klikni desnom tipkom na trgovinu ili zgradu i izaberi posao. Istu ploču otvara tipka **J** ili gumb **Jobs**. Uz svaki posao pišu izgledi, policijska pažnja i potrebna oprema. Ako posao nije moguć, piše i razlog.
+
+| Razina | Poslovi | Policijska pažnja | Oprema |
+| --- | --- | --- | --- |
+| Basic | Prijetnja, premlaćivanje, razbijanje lokala, iznuda, mito | Mala | Ništa, za mito novac |
+| Serious | Pljačka, lomljenje koljena, otmica | Srednja | Pištolj za pljačku i otmicu |
+| Extreme | Ubojstvo, bomba, palež, mučenje | Najveća | Pištolj, bomba ili benzin. Mučenje traži zarobljenika |
+| Supplies | Kupnja pištolja, bombe i benzina, pljačka policijske oružarnice | Ovisi o poslu | Novac ili hrabrost |
+
+1. Nasiljem povećavaš strah vlasnika trgovine. Kad je dovoljno velik, posao **Extort** ga natjera da plaća zaštitu. Strah s vremenom opada, pa ga treba obnavljati.
+2. Pištolji su rijetki. Na početku ih imaju samo Vito i Nico. Prodavač u **Havana Cigars** ima dva komada i polako dobiva nove, a kupuju i suparnici. Pištolj stoji 240 dolara, bomba 140, a benzin 25.
+3. Bez pištolja vojnik ne može pljačkati, ubiti ni preuzeti lokal. Oružje dodjeljuješ i vraćaš gumbom na kartici vojnika.
+4. Više odabranih vojnika radi isti posao zajedno i ima bolje izglede.
+5. Vojnikove osobine Muscle, Charm i Nerve mijenjaju izglede. Nico je najbolji za nasilje, a Lucia za razgovor.
+6. Glasan posao stvara svjedoka. Zaustavi ga tipkom R prije nego što nazove policiju. Nekoliko ekstremnih poslova zaredom lako podigne pažnju na 100 %, a to je kraj igre.
+
+Suparnici rade iste poslove po istim pravilima.
+
 ## Svjedoci, policija i hitna pomoć
 
 Prvi hitac čuje prolaznik i trči do najbližeg sigurnog telefona. Na karti ga označava žuti znak telefona, a na vrhu zaslona pojavi se upozorenje.
@@ -35,7 +55,7 @@ Raspored odaberi prije naredbe T ili G. Možeš ga promijeniti i usred borbe. Po
 | Tipka | Učinak |
 | --- | --- |
 | Z | Automatska raspodjela iza dostupnih zaklona. |
-| J | Prednost imaju tri položaja iza parkiranog auta. |
+| U | Prednost imaju tri položaja iza parkiranog auta. |
 | K | Prednost imaju dva položaja iza drvenih sanduka. |
 | X | Linija skraćuje razmak između hitaca na otvorenom. |
 | V | Obilazak zaklona radi boljeg kuta gađanja. |
@@ -58,6 +78,7 @@ Odaberi obitelj na vrhu prozora. Za stolom sjede tvoj i njihov čovjek, a tipka 
 | Shift i klik | Dodavanje člana u grupu |
 | Lijevi klik na zgradu ili oznaku | Odabir objekta |
 | Desni klik na ulicu | Pomicanje odabranih ljudi |
+| Desni klik na zgradu ili J | Ploča s poslovima |
 | WASD, Q i E, kotačić | Pomicanje, rotiranje i zumiranje kamere |
 | Look inside / Go there | Pogled pod krov ili dolazak kamere do objekta |
 | Klik na malu kartu | Pomicanje kamere na to mjesto |
@@ -82,6 +103,8 @@ U **Little Italy.asset** odjeljak Territory određuje imena i agresivnost suparn
 
 U istom katalogu odjeljci Firefight i Sit-down određuju brzinu paljbe, štetu, zaštitu, trajanje dogovora, cijenu pregovora i poklona.
 
+Poslovi se podešavaju u mapi **Jobs**, trgovine u mapi **Shops**, a cijene, zaliha oružja, opadanje straha i tempo suparnika (Rival Seconds) u **Underworld.asset**.
+
 Svjedoci, policija, hitna pomoć i razine sjedišta nalaze se u istom katalogu u odjeljcima Witnesses, Wounded i Compound. Svjetlo i magla po satima podešavaju se u **Evening.asset**.
 
 ## Izmjene grada
@@ -93,6 +116,8 @@ Sceni `MainCity.unity` raspored određuju skripte u `Assets/_Project/Editor`. Ru
 | Rossi > Kit > Build materials and bind models | Stvara materijale koji nedostaju i povezuje ih s modelima |
 | Rossi > Kit > Author MainCity scene | Ponovno izrađuje scenu. Prije toga spremi otvorenu scenu i izađi iz Play Modea |
 | Rossi > Review > Capture screens | U Play Modeu snima sve prozore sučelja u mapu Library |
+| Rossi > Review > Capture jobs | Snima ploču poslova, eksploziju, ubojstvo i premlaćivanje |
+| Rossi > Review > Capture scale | Snima ulicu s više visina, ispisuje stvarne visine ljudi i vrijeme po sličici pri 8× |
 
 Modeli i teksture nastaju u Blenderu skriptama iz mape `Tools/Blender`.
 

@@ -35,7 +35,7 @@ namespace Rossi.Gameplay
             get
             {
                 var p=animator.GetBoneTransform(HumanBodyBones.Spine).position;
-                p.y=Abs(p.x)>5.4f?.135f:0;
+                p.y=LittleItaly.Pavement(p.x,p.z);
                 return p;
             }
         }
@@ -157,7 +157,16 @@ namespace Rossi.Gameplay
             if(!initializedPose && puppet.initiated){graph.Evaluate(.03f);initializedPose=true;}
             puppet.pinWeight=Lerp(.62f,1,Clamp01(hitAge*3));
             if(hitAge>.52f && puppet.mode!=PuppetMaster.Mode.Kinematic && !puppet.isSwitchingMode)puppet.SwitchToKinematicMode();
-            bool engaged=!a.Travelling && a.Destination>=0 && sim.Challenger[a.Destination]>=0 && a.Stance!=Stance.HoldFire;
+            bool armed=sim.Armed(i);
+            var work=Working(sim,i);
+            bool holdup=armed && work is JobKind.Raid or JobKind.Kidnap or JobKind.Kill;
+            hands.Act=holdup?Gesture.Rest:work switch
+            {
+                null=>Gesture.Rest,
+                JobKind.BeatUp or JobKind.BreakKnees or JobKind.Vandalize or JobKind.Torture or JobKind.Kill=>Gesture.Strike,
+                _=>Gesture.Talk
+            };
+            bool engaged=holdup || armed && !a.Travelling && a.Destination>=0 && sim.Challenger[a.Destination]>=0 && a.Stance!=Stance.HoldFire;
             bool shooting=engaged && f.Shots>0 && f.NextShot>sim.Clock.Ticks;
             float remaining=(f.NextShot-sim.Clock.Ticks)*sim.Clock.Step;
             bool low=sim.InCover(i) && (!shooting || remaining<sim.Tactics.Interval*sim.Clock.Step*.53f);
@@ -177,12 +186,16 @@ namespace Rossi.Gameplay
             }
             hands.Rest=weights[0];
             hands.Aim=Lerp(hands.Aim,engaged?1:0,blend);
-            hands.Weapon.gameObject.SetActive(engaged || hands.Aim>.1f || a.Order==Order.Takeover);
+            hands.Weapon.gameObject.SetActive(engaged || hands.Aim>.1f || armed && a.Order==Order.Takeover);
             hands.Low=weights[3];
             hands.Target=shooting?new Vector3(f.Aim.X,1.23f,f.Aim.Z):root.position+root.forward*4+Vector3.up*1.35f;
             hands.Kick=Max(0,hands.Kick-dt*7);
         }
 
         internal void Recoil()=>hands.Kick=1;
+
+        // The job being done at the door right now, or null while walking and between jobs.
+        private static JobKind? Working(DistrictSimulation sim,int i)=>
+            sim.Jobs!=null && sim.Tasks[i].Active && sim.Tasks[i].Started>0?sim.Tasks[i].Kind:null;
     }
 }

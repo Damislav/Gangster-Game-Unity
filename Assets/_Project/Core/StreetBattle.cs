@@ -210,7 +210,7 @@ namespace MafiaSim.Core
         {
             for(int i=0;i<Crew.Length;i++)
             {
-                if(!Ready(i,s) || Fighters[i].NextShot>Clock.Ticks)continue;
+                if(!Ready(i,s) || !Armed(i) || Fighters[i].NextShot>Clock.Ticks)continue;
                 ref var a=ref Crew[i];
                 ref var gun=ref Fighters[i];
                 int pick=-1;

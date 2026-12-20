@@ -12,11 +12,18 @@ namespace Rossi.UI
     {
         private static readonly string[] titles = { "Palatino Linotype", "Book Antiqua", "Georgia", "Times New Roman" };
         private static readonly string[] copy = { "Cambria", "Constantia", "Georgia", "Times New Roman" };
+        private const string Mark = " (Rossi)";      // tells our own runtime fonts from the engine's
         private static FontDefinition title, text;
 
         // Statics survive play mode when domain reload is off, but the font assets they point to do not.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Forget() => title = text = default;
+        private static void Forget()
+        {
+            title = text = default;
+            // Unsaved assets outlive play mode. Old copies share the same system font and garble the letter spacing.
+            foreach (var old in Resources.FindObjectsOfTypeAll<FontAsset>())
+                if (old.name.EndsWith(Mark)) Object.DestroyImmediate(old);
+        }
 
         /// <summary>Give the tree its text font and every "deco" label the title font.</summary>
         internal static void Dress(VisualElement city)
@@ -33,7 +40,7 @@ namespace Rossi.UI
             {
                 var asset = FontAsset.CreateFontAsset(family, style, 90);
                 if (!asset) continue;
-                asset.name = family + " " + style;
+                asset.name = family + " " + style + Mark;
                 asset.hideFlags = HideFlags.DontSave;
                 return FontDefinition.FromSDFFont(asset);
             }

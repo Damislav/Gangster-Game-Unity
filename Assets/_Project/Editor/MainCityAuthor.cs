@@ -181,6 +181,7 @@ namespace Rossi.Editor
             Railway(city);
             Horizon(city);
             Businesses(director, city);
+            Shops(director, city);
             Life(director, city);
             Evening(director);
             EditorUtility.SetDirty(director);
@@ -196,7 +197,7 @@ namespace Rossi.Editor
         private static void SlimRings(LittleItaly director)
         {
             const int Steps = 72;
-            const float Inner = .52f, Outer = .60f, Height = .022f;
+            const float Inner = .40f, Outer = .435f, Height = .022f;
             string path = Root + "Art/Selection ring.asset";
             var band = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (!band) AssetDatabase.CreateAsset(band = new Mesh { name = "Selection ring" }, path);

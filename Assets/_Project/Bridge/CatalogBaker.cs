@@ -9,8 +9,9 @@ namespace Rossi.Bridge
         /// <summary>Reads all values once. Scene objects are never accessed by the simulation tick.</summary>
         /// <param name="config">Scenario values from the Inspector.</param>
         /// <param name="fronts">Businesses in stable site order.</param>
+        /// <param name="shops">Independent shops. They join the district only when the charter has an underworld catalog.</param>
         /// <param name="phones">Street telephones. Without any, the scenario runs without witnesses and ambulances.</param>
-        public static DistrictSimulation Open(GameConfigSO config, Front[] fronts, UnityEngine.Transform[] phones = null)
+        public static DistrictSimulation Open(GameConfigSO config, Front[] fronts, UnityEngine.Transform[] phones = null, ShopFront[] shops = null)
         {
             int frequency = config.frequency;
             var rules = new Rules
@@ -43,7 +44,7 @@ namespace Rossi.Bridge
                 {
                     Name=person.name, Nickname=person.nickname, Role=person.role, Traits=person.traits,
                     Abilities=person.abilities, BirthYear=person.born, Loyalty=person.loyalty, Health=person.health,
-                    Pace=person.pace, Location=new Point(start.X,start.Z+(i-config.crew.Length*.5f)*1.12f),
+                    Muscle=Skill(person.muscle), Charm=Skill(person.charm), Nerve=Skill(person.nerve), Pace=person.pace, Location=new Point(start.X,start.Z+(i-config.crew.Length*.5f)*1.12f),
                     Home=home, Destination=-1, Order=Order.Move, ParentIds=System.Array.Empty<int>()
                 };
             }
@@ -61,8 +62,31 @@ namespace Rossi.Bridge
                 Fee=config.takeoverFee,Heat=config.takeoverHeat,Required=config.territoryGoal
             });
             if (phones is { Length: > 0 }) simulation.EnableEmergency(Services(config, phones));
+            if (config.underworld && shops is { Length: > 0 }) simulation.EnableJobs(Underworld(config, shops));
             simulation.Clock.SetSpeed(config.initialSpeed);
             return simulation;
+        }
+
+        // Profiles saved before skills existed hold zero, which means average.
+        private static int Skill(int value) => value < 1 ? 5 : value;
+
+        private static JobRules Underworld(GameConfigSO config, ShopFront[] shops)
+        {
+            var book = config.underworld;
+            int Ticks(float seconds) => UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(seconds * config.frequency));
+            var jobs = new JobDef[book.jobs.Length];
+            foreach (var job in book.jobs)
+                jobs[(int)job.kind] = new JobDef(job.tier, job.skill, Ticks(job.seconds), job.chance, job.heat, job.witness, job.fear, job.price, job.payout,
+                    job.closedSeconds > 0 ? Ticks(job.closedSeconds) : 0, job.respect, job.tension, job.needsGun, job.needsBomb, job.needsPetrol);
+            return new JobRules
+            {
+                Jobs = jobs, Managers = book.managers, StartingGuns = book.startingGuns, SmugglerGuns = book.smugglerGuns, RestockTicks = Ticks(book.restockSeconds), PlanTicks = Ticks(book.rivalSeconds),
+                Shops = System.Array.ConvertAll(shops, s => new ShopDef(s.shop.kind, s.shop.shopName, s.shop.keeper, new Point(s.door.position.x, s.door.position.z), s.shop.nerve, s.shop.fee)),
+                CollectionCycles = book.collectionCycles, FearDecay = book.fearDecay, ManagerNerve = book.managerNerve, ManagerFee = book.managerFee,
+                RansomTicks = Ticks(book.ransomSeconds), HealTicks = Ticks(book.healSeconds), MournTicks = Ticks(book.mournSeconds), BribeTicks = Ticks(book.bribeSeconds),
+                FuseTicks = Ticks(book.fuseSeconds), BlastRadius = book.blastRadius, BlastDamage = book.blastDamage, SkillPercent = book.skillPercent,
+                HelperPercent = book.helperPercent, GuardPercent = book.guardPercent, WoundDamage = book.woundDamage, Seed = (uint)UnityEngine.Random.Range(1, int.MaxValue)
+            };
         }
 
         private static EmergencyRules Services(GameConfigSO config, UnityEngine.Transform[] phones)

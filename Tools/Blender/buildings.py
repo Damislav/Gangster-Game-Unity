@@ -24,6 +24,15 @@ LOTS = {
     "Corner C": dict(width=7, floors=6, seed=23, style="key", shop="BANCA STABILE", way=3, corner=True, escape=False, has_awning=False, blade="BANK"),
     "Infill A": dict(width=5.7, floors=3, seed=31, style="flat", shop="LAUNDRY", way=2, cols=3),
     "Infill B": dict(width=5.7, floors=4, seed=32, style="hood", shop="MACELLERIA", way=0, cols=3),
+    # Independent shops that can be extorted, robbed or burnt. Each has its own sign, so the street names the target.
+    "Shop Tailor": dict(width=7, floors=5, seed=51, style="key", shop="SARTORIA CONTI", way=3, tower=True),
+    "Shop Barber": dict(width=7, floors=4, seed=52, style="arch", shop="BARBIERE", way=1, blade="BARBER", has_awning=False),
+    "Shop Bakery": dict(width=7, floors=4, seed=53, style="hood", shop="PANETTERIA GALLO", way=2),
+    "Shop Cigars": dict(width=7, floors=5, seed=54, style="flat", shop="HAVANA CIGARS", way=0, blade="CIGARS", has_awning=False),
+    "Shop Butcher": dict(width=5.7, floors=3, seed=55, style="flat", shop="MACELLERIA", way=0, cols=3),
+    "Shop Pharmacy": dict(width=5.7, floors=4, seed=56, style="key", shop="FARMACIA", way=1, cols=3),
+    "Shop Hardware": dict(width=5.7, floors=3, seed=57, style="hood", shop="FERRAMENTA", way=3, cols=3),
+    "Shop Cafe": dict(width=5.7, floors=4, seed=58, style="arch", shop="CAFFE NAPOLI", way=2, cols=3),
 }
 
 PROPERTIES = {
@@ -122,7 +131,7 @@ def lower(name, spec, width=15.0):
     m.fbox(front, f, 0, 3.42, .06, (width, .86, .3), .025)
     m.fbox("Cornice", f, 0, 3.92, .18, (width + .1, .14, .52), .02)
     m.fbox("Cornice", f, 0, 2.95, .1, (width, .1, .36), .02)
-    m.text("NeonRed" if kind == "Speakeasy" else "Gilt", f, sign, 0, 3.42, .52, .035, .21, fit=width * .78)
+    m.text("NeonRed" if kind == "Speakeasy" else "Gilt", f, sign, 0, 3.42, .42, .03, .21, fit=width * .78)
     piers = [-7.35, -4.35, -1.15, 1.15, 4.35, 7.35]
     for u in piers:
         m.fbox(front, f, u, 1.45, .07, (.3, 2.9, .34), .025)
@@ -159,10 +168,10 @@ def lower(name, spec, width=15.0):
                 x = s * (2.0 + i * 1.32)
                 m.box("Timber", V(x, .72, -.62), (1.2, .12, .9), tilt)
                 m.box("TimberDark", V(x, .34, -.62), (1.1, .60, .7))
-                for gx in range(8):
-                    for gz in range(5):
-                        p = V(x, .80, -.62) + tilt @ V(-.5 + gx * .142, rng.uniform(0, .04), -.36 + gz * .17)
-                        m.ball(GOODS[i], p, (.145, .14, .145), 7, 5)
+                for gx in range(12):                    # fruit the size of fruit, about nine centimetres
+                    for gz in range(9):
+                        p = V(x, .80, -.62) + tilt @ V(-.5 + gx * .091, rng.uniform(0, .035), -.37 + gz * .092)
+                        m.ball(GOODS[i], p, (.092, .088, .092), 6, 4)
     if way is not None:
         for s in (-1, 1):
             awning(m, f, s * 4.25, 6.0, 2.98, 1.75, way, 0)
@@ -170,10 +179,10 @@ def lower(name, spec, width=15.0):
     elif kind == "Speakeasy":                           # marquee with running bulbs
         m.fbox("SignBoard", f, 0, 2.98, 1.0, (4.4, .3, 1.9), .03)
         for i in range(20):
-            m.ball("LampWarm", f.p(-2.1 + i * .221, 2.98, 1.97), (.085, .085, .085), 7, 4)
+            m.ball("LampWarm", f.p(-2.1 + i * .221, 2.98, 1.97), (.06, .06, .06), 7, 4)
         for s in (-1, 1):
             for i in range(8):
-                m.ball("LampWarm", f.p(s * 2.22, 2.98, .2 + i * .24), (.085, .085, .085), 7, 4)
+                m.ball("LampWarm", f.p(s * 2.22, 2.98, .2 + i * .24), (.06, .06, .06), 7, 4)
     elif kind in ("Compound", "Hospital", "Precinct"):  # stone porch with lanterns
         for s in (-1, 1):
             m.lathe("Limestone", f.p(s * 1.45, 0, .55), [(.24, 0), (.24, .22), (.17, .3), (.155, 2.55), (.22, 2.68), (.24, 2.85)], segments=18)

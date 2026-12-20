@@ -324,7 +324,7 @@ def storefront(m, f, u0, u1, lod, rng, name, way=0, has_awning=True, blade=None)
     m.fbox("Cornice", f, c, 3.9, .16, (w + .06, .2, .46), bev)
     m.fbox("Cornice", f, c, 2.95, .1, (w, .09, .34), bev)
     if name:
-        m.text("Gilt", f, name, c, 3.42, .44, .03, .19, fit=w * .84)
+        m.text("Gilt", f, name, c, 3.42, .36, .025, .19, fit=w * .84)
     piers = sorted([u0 + .14, u1 - .14, door - dw / 2 - .1, door + dw / 2 + .1])
     for u in piers:
         m.fbox("Shopfront", f, u, 1.45, .06, (.22, 2.9, .28), bev)
@@ -347,8 +347,8 @@ def storefront(m, f, u0, u1, lod, rng, name, way=0, has_awning=True, blade=None)
         if not lod:
             m.fbox("Cornice", f, mid, .28, .16, (ww * .82, .3, .03), .012)
             m.fbox("Timber", f, mid, .66, -.42, (ww, .05, .74))
-            for i in range(int(ww / .3)):
-                m.ball(rng.choice(GOODS), f.p(a + .18 + i * .3, .79, -.3 + rng.uniform(-.08, .08)), (.24, .22, .24), 8, 5)
+            for i in range(int(ww / .15)):
+                m.ball(rng.choice(GOODS), f.p(a + .1 + i * .15, .74, -.3 + rng.uniform(-.14, .14)), (.12, .11, .12), 7, 5)
     m.fbox("Shopfront", f, door, 1.05, -.72, (dw - .1, 2.1, .06), bev)
     m.fbox("ShopGlow", f, door, 1.45, -.68, (dw - .5, 1.1, .03))
     for s in (-1, 1):

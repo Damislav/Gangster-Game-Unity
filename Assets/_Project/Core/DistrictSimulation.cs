@@ -77,6 +77,7 @@ namespace MafiaSim.Core
         {
             if (Result != Outcome.Playing || (uint)member >= Crew.Length || Crew[member].Condition != Condition.Active)
                 return false;
+            if (job == Order.Job) return false;                     // jobs have their own checks in StartJob
             if (job == Order.Takeover) return Challenge(member,site);
             if (job != Order.Move && ((uint)site >= Catalog.Length || Buildings[site].Owner != Crew[member].Family))
                 return false;
@@ -96,8 +97,9 @@ namespace MafiaSim.Core
         private bool PayCaptain(int family)
         {
             ref var Ledger=ref Families[family];
-            if (Result != Outcome.Playing || Ledger.Clean < Rules.BribeCost || Ledger.Heat == 0) return false;
-            Ledger.Clean -= Rules.BribeCost;
+            if (Result != Outcome.Playing || (Jobs == null ? Ledger.Clean : Purse(family)) < Rules.BribeCost || Ledger.Heat == 0) return false;
+            if (Jobs == null) Ledger.Clean -= Rules.BribeCost;
+            else Spend(family, Rules.BribeCost);               // the captain does not ask where the envelope comes from
             Ledger.Heat = Math.Max(0, Ledger.Heat - Rules.BribeReduction);
             Ledger.Captain = Corruption.Bribed;
             Ledger.Police = Response.Quiet;
@@ -137,6 +139,7 @@ namespace MafiaSim.Core
                 Work(i);
             }
             if(War!=null) ResolveBlocks();
+            if(Jobs!=null) UpdateMarks();
             if(Emergency!=null) Services();
             for (int i = 0; i < Trucks.Length; i++) Drive(ref Trucks[i]);
             if (Clock.Ticks % Rules.Cycle == 0)
@@ -144,6 +147,7 @@ namespace MafiaSim.Core
                 for(int f=0;f<Families.Length;f++)
                     Families[f].Heat=Math.Max(0,Families[f].Heat-Rules.HeatDecay-CompoundDecay(f));
                 for (int i = 0; i < Catalog.Length; i++) Trade(i);
+                if(Jobs!=null) CollectProtection();
             }
             for(int f=0;f<Families.Length;f++) Police(f);
             if (Wins(0)) Result = Outcome.Established;
@@ -163,10 +167,11 @@ namespace MafiaSim.Core
             }
             if (actor.Travelling)
             {
-                actor.Location = actor.Location.Travel(actor.Goal, actor.Pace * Clock.Step);
+                actor.Location = actor.Location.Travel(Route(actor.Location, actor.Goal), actor.Pace * Clock.Step);
                 if (actor.Location.Distance(actor.Goal) > .001f) return;
                 actor.Travelling = false;
             }
+            if (actor.Order == Order.Job) { WorkJob(member); return; }
             if (actor.Order == Order.Move || actor.Order==Order.Takeover) return;
             ref var Ledger=ref Families[actor.Family];
             ref var shop = ref Buildings[actor.Destination];
@@ -223,6 +228,7 @@ namespace MafiaSim.Core
 
         private void Trade(int i)
         {
+            if (Shut(i)) return;                        // nobody trades in a wrecked shop
             var def = Catalog[i];
             ref var shop = ref Buildings[i];
             if (def.Kind == Site.Warehouse)
@@ -292,6 +298,7 @@ namespace MafiaSim.Core
                         if (actor.Family!=family || actor.Condition != Condition.Active || actor.Travelling || actor.Destination != target ||
                             actor.Order != Order.Operate) continue;
                         actor.Condition = Condition.Booked;
+                        LoseGun(i);
                         actor.Arrests++;
                         actor.ReleaseTick = now + Rules.SentenceTicks;
                         actor.Order = Order.Move;

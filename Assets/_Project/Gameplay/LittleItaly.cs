@@ -15,6 +15,7 @@ namespace Rossi.Gameplay
         [Header("District"), Tooltip("Editable rules, roster and time settings.")]
         public GameConfigSO charter;
         [Tooltip("Buildings in stable site ID order.")] public Front[] fronts;
+        [Tooltip("Independent shops and the smuggler. Job targets follow the businesses in this order.")] public ShopFront[] shops;
         [Tooltip("Assigned character models in roster order.")] public Transform[] models;
         [Tooltip("The selection rings beneath the crew.")] public GameObject[] rings;
         [Tooltip("Delivery vehicles in recipient order.")] public Transform[] vehicles;
@@ -29,6 +30,7 @@ namespace Rossi.Gameplay
         [Tooltip("Freight, police and ambulance.")] public StreetServices services;
         [Tooltip("Civilians.")] public Crowd crowd;
         [Tooltip("Meeting at the trattoria.")] public SitDownScene table;
+        [Tooltip("Keepers, explosions, fires and boarded windows.")] public JobStage stage;
         [Tooltip("Blood decals.")] public BloodMarks blood;
         [Tooltip("Hides buildings in front of the camera.")] public Cutaway cutaway;
         [Tooltip("Building outlines for the minimap.")] public CityPlan plan;
@@ -36,7 +38,7 @@ namespace Rossi.Gameplay
         [Tooltip("UI Toolkit command board.")] public PanelRenderer panel;
         [Tooltip("Pan speed relative to camera distance."),Min(.1f)] public float panSpeed=.58f;
         [Tooltip("Starting street focus.")] public Vector3 focus = new Vector3(0,0,-6);
-        [Tooltip("Distance at startup."), Range(12,155)] public float distance=55;
+        [Tooltip("Distance at startup."), Range(3,155)] public float distance=55;
         [Tooltip("Street orientation in degrees.")] public float yaw=-26;
         /// <summary>Current charter state for the view and test harness.</summary>
         public DistrictSimulation Sim {get; private set;}
@@ -44,6 +46,8 @@ namespace Rossi.Gameplay
         public int Member {get; private set;}
         /// <summary>Currently inspected site ID.</summary>
         public int Address {get; private set;}
+        /// <summary>Target of the next job: a site ID, or a shop after the last site.</summary>
+        public int Mark {get; private set;}
         /// <summary>Whether to show the income and police ledger.</summary>
         public bool Books {get; private set;}
         /// <summary>Zoom band label, shared with the map.</summary>
@@ -53,9 +57,15 @@ namespace Rossi.Gameplay
 
         private const int GroundLayer = 0;
         private const float StreetLens = 48;            // vertical field of view outside the sit-down
+        private const float EyeLens = 58;               // wider at eye level, like standing on the pavement
+        private const float EyeHeight = 1.45f;          // the close camera looks at faces instead of the ground
+        private const float EyeLevel = 14;              // metres of camera distance below which the view comes down to the street
+        private const float Nearest = 3.2f;
         private const float firstStrike = 14;           // seconds of heavy rain before the first thunder
         private const float kerb = 5.4f;                // distance from the street centre to the sidewalk
-        private float nextStrike;
+        private float nextStrike, shake, reach;
+        private readonly RaycastHit[] walls = new RaycastHit[16];
+        private static bool crossStreet;                // the block has a paved crossing in the middle
         private readonly Breakwater.Workshop art = new();
         private Breakwater.Downpour weather;
         private Breakwater.Soundstage soundtrack;
@@ -79,7 +89,8 @@ namespace Rossi.Gameplay
 
         private void Awake()
         {
-            Sim=CatalogBaker.Open(charter,fronts,phones);
+            crossStreet=shops is {Length:>0};
+            Sim=CatalogBaker.Open(charter,fronts,phones,shops);
             selected=new bool[models.Length];
             System.Array.Resize(ref models,Sim.Crew.Length);
             System.Array.Resize(ref rings,Sim.Crew.Length);
@@ -96,7 +107,7 @@ namespace Rossi.Gameplay
             motionRigs=new StreetPuppet[models.Length];
             for(int i=0;i<models.Length;i++)motionRigs[i]=new StreetPuppet(this,i,art,wardrobe);
             selected[0]=true;
-            Address=Sim.Find(Site.Distillery);
+            Mark=Address=Sim.Find(Site.Distillery);
             desiredDistance=distance;
             targetYaw=yaw;
             destination=focus;
@@ -119,6 +130,7 @@ namespace Rossi.Gameplay
             if(services)services.Open(this);
             if(crowd)crowd.Open(this,art,wardrobe);
             if(table)table.Open(this,art,wardrobe);
+            if(stage)stage.Open(this,art,wardrobe);
             if(!graphics)return;
             graphics.Changed+=UseGraphics;
             UseGraphics();
@@ -148,6 +160,7 @@ namespace Rossi.Gameplay
                 traffic.Drive(dt,dusk);
             }
             if(crowd)crowd.Walk(Sim,dt,distance<45);
+            if(stage)stage.Draw(dt);
         }
 
         private void OnEnable() => panel.RegisterUIReloadCallback(Bind);
@@ -227,7 +240,8 @@ namespace Rossi.Gameplay
             if(key.digit3Key.wasPressedThisFrame)Rate(4);
             if(key.digit4Key.wasPressedThisFrame)Rate(8);
             if(key.zKey.wasPressedThisFrame)Deploy(Formation.Cover);
-            if(key.jKey.wasPressedThisFrame)Deploy(Formation.Cover,Shelter.Car);
+            if(key.jKey.wasPressedThisFrame)hud.ToggleJobs();
+            if(key.uKey.wasPressedThisFrame)Deploy(Formation.Cover,Shelter.Car);
             if(key.kKey.wasPressedThisFrame)Deploy(Formation.Cover,Shelter.Crates);
             if(key.xKey.wasPressedThisFrame)Deploy(Formation.Line);
             if(key.vKey.wasPressedThisFrame)Deploy(Formation.Flank);
@@ -249,7 +263,7 @@ namespace Rossi.Gameplay
             float wheel=mouse.scroll.ReadValue().y;
             if(Abs(wheel)>.01f)
             {
-                desiredDistance=Clamp(desiredDistance*Pow(.84f,Sign(wheel)),7,155);
+                desiredDistance=Clamp(desiredDistance*Pow(.84f,Sign(wheel)),Nearest,155);
                 if(desiredDistance>40)streetFight=false;
             }
             bool right=mouse.rightButton.wasPressedThisFrame;
@@ -266,50 +280,117 @@ namespace Rossi.Gameplay
                         return;
                     }
                 }
-                if(Physics.Raycast(ray,out var hit,410,1<<GroundLayer))
-                {
-                    var shop=hit.collider.GetComponentInParent<Front>();
-                    if(shop)Choose(System.Array.IndexOf(fronts,shop));
-                }
+                Choose(Pointed(ray));
+                return;
+            }
+            // A right click on a house asks what to do there. On the street it is a walking order.
+            int doorway=Pointed(ray);
+            if(doorway>=0 && Sim.Jobs!=null)
+            {
+                Choose(doorway);
+                hud.ShowJobs();
                 return;
             }
             if(!new Plane(Vector3.up,Vector3.zero).Raycast(ray,out var depth))return;
             var target=ray.GetPoint(depth);
             for(int i=0;i<selected.Length;i++)if(selected[i])
-                Sim.Assign(i,Order.Move,-1,new Point(Clamp(target.x,-7.7f,7.7f),Clamp(target.z+(i-Member)*.73f,-45,45)));
-            Notify("Move order issued on Mulberry Street.");
+                Sim.Assign(i,Order.Move,-1,OnPavement(target,(i-Member)*.73f));
+            Notify("On the way.");
         }
+
+        // Address under the mouse, or -1. Shops come after the businesses.
+        private int Pointed(Ray ray)
+        {
+            if(!Physics.Raycast(ray,out var hit,410,1<<GroundLayer))return -1;
+            var front=hit.collider.GetComponentInParent<Front>();
+            if(front)return System.Array.IndexOf(fronts,front);
+            var shop=hit.collider.GetComponentInParent<ShopFront>();
+            return shop?fronts.Length+System.Array.IndexOf(shops,shop):-1;
+        }
+
+        // The crew walks on Mulberry Street and, where it exists, on the cross street.
+        private static Point OnPavement(Vector3 p,float spread)
+        {
+            bool side=crossStreet && Abs(p.x)>7.7f && Abs(p.z)<Abs(p.x);
+            return side?new Point(Clamp(p.x+spread,-30,30),Clamp(p.z,-7.2f,7.2f)):new Point(Clamp(p.x,-7.7f,7.7f),Clamp(p.z+spread,-45,45));
+        }
+
+        /// <summary>Walking height at a street position: roadway or raised sidewalk.</summary>
+        internal static float Pavement(float x,float z)=>Abs(x)<kerb || crossStreet && Abs(z)<kerb?.01f:.14f;
 
         private void PositionCamera(float dt)
         {
-            destination.x=Clamp(destination.x,-22,22);
+            float wide=crossStreet?30:22;
+            destination.x=Clamp(destination.x,-wide,wide);
             destination.z=Clamp(destination.z,-52,52);
             float blend=1-Exp(-dt*9);
             focus=Vector3.Lerp(focus,destination,blend);
             distance=Lerp(distance,desiredDistance,blend);
+            bool room=Talking || inspected>=0;         // interiors choose their own height
+            float level=room?0:InverseLerp(EyeLevel,5,distance);
+            if(level>0)KeepOutside();
             yaw=LerpAngle(yaw,targetYaw,blend);
             // Low near the street for a cinematic view, steep on the map for clear tactics.
-            var tilt=Lerp(Lerp(11,40,InverseLerp(8,34,distance)),74,InverseLerp(34,112,distance));
-            lens.fieldOfView=Talking&&table?table.Current.lens:StreetLens;
+            var tilt=Lerp(Lerp(4,40,InverseLerp(4,34,distance)),74,InverseLerp(34,112,distance));
+            lens.fieldOfView=Talking&&table?table.Current.lens:Lerp(StreetLens,EyeLens,level);
             if(Talking)tilt=table?table.Current.tilt:54;
             else if(streetFight)tilt=Max(tilt,62);
             var rotation=Quaternion.Euler(tilt,yaw,0);
-            lens.transform.SetPositionAndRotation(focus-rotation*Vector3.forward*distance,rotation);
-            if(graphics)graphics.Focus(distance,Talking?1:InverseLerp(17,9,distance)*.5f);
-            if(cutaway)cutaway.Clear(focus,lens.transform.position);
+            var aim=focus+Vector3.up*(EyeHeight*SmoothStep(0,1,level));
+            reach=level>0?Reach(aim,-(rotation*Vector3.forward),dt):distance;
+            shake=Max(0,shake-dt*1.6f);
+            float jolt=shake*shake*3;
+            rotation*=Quaternion.Euler(jolt*(PerlinNoise(Time.unscaledTime*23,0)-.5f),jolt*(PerlinNoise(0,Time.unscaledTime*23)-.5f),0);
+            lens.transform.SetPositionAndRotation(aim-rotation*Vector3.forward*reach,rotation);
+            // Background blur belongs to the sit-down. On an open street it makes people and cars look like toys.
+            if(graphics)graphics.Focus(distance,Talking?1:0);
+            if(cutaway)cutaway.Clear(focus,lens.transform.position,level<=0);
             Shader.SetGlobalFloat(mapBlend,InverseLerp(93,126,distance));
             for(int i=0;i<fronts.Length;i++)
             {
                 var front=fronts[i];
-                bool cut=i==inspected||(distance<32&&Vector3.Distance(focus,front.door.position)<8);
+                bool cut=i==inspected||(level<=0&&distance<32&&Vector3.Distance(focus,front.door.position)<8);
                 Vector3 local=front.transform.InverseTransformPoint(lens.transform.position);
-                if(local.y<front.sign.position.y+2&&Abs(local.x)<9&&local.z>-.7f&&local.z<13)cut=true;
+                if(level<=0&&local.y<front.sign.position.y+2&&Abs(local.x)<9&&local.z>-.7f&&local.z<13)cut=true;
                 if(cut&&distance>43)cut=false;
                 if(Talking&&table)cut=false;         // the meeting keeps its ceiling
                 if(front.roof.activeSelf==cut)front.roof.SetActive(!cut);
-                if(front.highlight.activeSelf!=(i==Address))front.highlight.SetActive(i==Address);
+                if(front.highlight.activeSelf!=(i==Mark))front.highlight.SetActive(i==Mark);
             }
         }
+
+        // At eye level the view stays on the streets. Houses are solid there.
+        private void KeepOutside()
+        {
+            const float Wall=7.4f;
+            if(Abs(destination.x)<=Wall || crossStreet && Abs(destination.z)<=Wall)return;
+            if(crossStreet && Abs(destination.z)<Abs(destination.x))destination.z=Sign(destination.z)*Wall;
+            else destination.x=Sign(destination.x)*Wall;
+        }
+
+        // Pull the close camera in front of walls and cars, at once when blocked and gently when free again.
+        private float Reach(Vector3 from,Vector3 direction,float dt)
+        {
+            float free=distance;
+            int found=Physics.SphereCastNonAlloc(from,.28f,direction,walls,distance,1<<GroundLayer,QueryTriggerInteraction.Ignore);
+            for(int i=0;i<found;i++)
+                if(walls[i].distance>0 && walls[i].collider.bounds.size.sqrMagnitude>6)free=Min(free,walls[i].distance);     // people are small enough to pass
+            free=Max(1.1f,free);
+            return free<reach?free:Lerp(reach,free,1-Exp(-dt*5));
+        }
+
+        /// <summary>Lamp strength that looks the same at any hour, because it follows the camera exposure.</summary>
+        internal float LampPower=>Pow(2,daylight?daylight.Exposure:6);
+
+        /// <summary>Explosion: sound and a short shake that fades with distance.</summary>
+        internal void Boom(Vector3 at)
+        {
+            soundtrack.Play(Breakwater.Soundstage.Cue.Explosion,at,.75f);
+            shake=Clamp01(60/Max(30,Vector3.Distance(lens.transform.position,at)));
+        }
+
+        /// <summary>One shot by a crew member at a point, for a killing at a door.</summary>
+        internal void Shoot(int member,Vector3 at)=>battle.Fire(member,motionRigs[member],at);
 
         /// <summary>Glide to a street position. Used by the minimap.</summary>
         public void LookAt(Vector3 point)
@@ -317,6 +398,13 @@ namespace Rossi.Gameplay
             streetFight=false;
             inspected=-1;
             destination=point;
+        }
+
+        /// <summary>Open or close the job board. Used by review tools.</summary>
+        internal void ShowJobs(bool open)
+        {
+            if(open)hud.ShowJobs();
+            else hud.Back();
         }
 
         /// <summary>Cut the camera to a street position. Used by review tools.</summary>
@@ -346,7 +434,7 @@ namespace Rossi.Gameplay
                 float offset=0;
                 for(int j=0;j<i;j++)
                     if(Sim.Crew[j].Location.Distance(point)<.38f)offset+=.79f;
-                var position=new Vector3(point.X,Abs(point.X)>kerb?.14f:.01f,point.Z+offset);
+                var position=new Vector3(point.X,Pavement(point.X,point.Z),point.Z+offset);
                 var model=models[i];
                 if(actor.Destination>=0&&actor.Order==Order.Operate&&!actor.Travelling&&Sim.Challenger[actor.Destination]<0)
                     position=fronts[actor.Destination].transform.TransformPoint(new Vector3(offset,.135f,3.8f));
@@ -357,6 +445,8 @@ namespace Rossi.Gameplay
                 }
                 else if(actor.Destination>=0 && Sim.Challenger[actor.Destination]<0)
                     model.rotation=Quaternion.RotateTowards(model.rotation,fronts[actor.Destination].transform.rotation*Quaternion.Euler(0,actor.Order==Order.Operate?0:180,0),dt*285);
+                else if(stage && actor.Order==Order.Job && Sim.Tasks[i].Started>0)
+                    model.rotation=Quaternion.RotateTowards(model.rotation,stage.Facing(Sim.Tasks[i].Kind==JobKind.Torture?actor.Home:Sim.Tasks[i].Mark),dt*285);
                 // Bail, hospital and recruits change the address at once. Nobody glides across the block.
                 model.position=(model.position-position).sqrMagnitude>64?position:Vector3.Lerp(model.position,position,smooth);
                 motionRigs[i].Update(Sim,i,dt*Time.timeScale);
@@ -406,7 +496,7 @@ namespace Rossi.Gameplay
             if(!additive)System.Array.Clear(selected,0,selected.Length);
             Member=index;
             selected[index]=true;
-            if(!additive && (!streetFight || distance<14))destination=models[index].position+Vector3.up;
+            if(!additive && (!streetFight || distance<14))destination=new Vector3(models[index].position.x,0,models[index].position.z);
             hud.Invalidate();
         }
 
@@ -417,8 +507,9 @@ namespace Rossi.Gameplay
         public void Choose(int index)
         {
             if(index<0)return;
-            Address=index;
-            if(inspected>=0&&inspected!=Address){inspected=-1;desiredDistance=55;}
+            Mark=index;
+            if(index<fronts.Length)Address=index;
+            if(inspected>=0&&inspected!=Mark){inspected=-1;desiredDistance=55;}
             hud.Invalidate();
         }
 
@@ -426,6 +517,14 @@ namespace Rossi.Gameplay
         public void Center(bool inspect)
         {
             streetFight=false;
+            if(Mark>=fronts.Length)
+            {
+                inspected=-1;
+                destination=shops[Mark-fronts.Length].door.position;
+                desiredDistance=30;
+                hud.Invalidate();
+                return;
+            }
             var site=fronts[Address];
             inspected=inspect&&inspected!=Address?Address:-1;
             destination=inspected>=0?site.transform.TransformPoint(new Vector3(0,0,5)):site.door.position;
@@ -440,11 +539,60 @@ namespace Rossi.Gameplay
         {
             if(order==Order.Takeover && Sim.Buildings[Address].Owner>0 && Sim.AtPeace(0,Sim.Buildings[Address].Owner))
             {Notify("The sit-down agreement protects this business.");return;}
-            bool accepted=false;
-            for(int i=0;i<selected.Length;i++)if(selected[i])accepted|=Sim.Assign(i,order,Address,default);
+            if(Mark!=Address){Notify("Independent shops are handled with jobs. Press J.");return;}
+            bool accepted=false,gunman=false;
+            for(int i=0;i<selected.Length;i++)if(selected[i]){gunman|=Sim.Armed(i);accepted|=Sim.Assign(i,order,Address,default);}
+            if(!accepted && order==Order.Takeover && !gunman){Notify("Nobody takes a business without a gun. Arm somebody first.");return;}
             Notify(!accepted && order==Order.Takeover?"Check funds, stance and target. Only one family can challenge at a time.":
                 !accepted?"This order needs an available soldier and a family business.":
                 Sim.Clock.Speed==0?"Order queued. Press Space or choose a speed to begin.":"Orders sent to the crew.");
+        }
+
+        // ---------------------------------------------------------------- jobs
+        /// <summary>Selected soldier who would lead a job: the best one who can, or else the best one who is free. -1 without anybody.</summary>
+        public int Candidate(JobKind kind)
+        {
+            int pick=-1,best=-1;
+            for(int i=0;i<selected.Length;i++)
+            {
+                if(!selected[i] || Sim.Crew[i].Condition!=Condition.Active)continue;
+                int score=Sim.Chance(i,kind,Mark,0)+(Sim.Check(i,kind,Mark)==Obstacle.None?1000:0);
+                if(score>best){best=score;pick=i;}
+            }
+            return pick;
+        }
+
+        /// <summary>Selected soldiers who would join the leader. Errands are done alone.</summary>
+        public int Helpers(JobKind kind)
+        {
+            if(Alone(kind))return 0;
+            int count=-1;
+            for(int i=0;i<selected.Length;i++)if(selected[i] && Sim.Crew[i].Condition==Condition.Active)count++;
+            return Max(0,count);
+        }
+
+        private bool Alone(JobKind kind)=>kind==JobKind.Bribe || Sim.Jobs.Jobs[(int)kind].Tier==JobTier.Supply;
+
+        /// <summary>Nickname of the leader, with the size of the group.</summary>
+        public string GroupName=>SelectedCount>1?Sim.Crew[Member].Nickname+" and "+(SelectedCount-1)+" more":Sim.Crew[Member].Nickname;
+
+        /// <summary>Send the active group on a job at the chosen address. The leader goes first, so the others may come without a gun.</summary>
+        public void GiveJob(JobKind kind)
+        {
+            int leader=Candidate(kind);
+            var obstacle=leader<0?Obstacle.Unavailable:Sim.StartJob(leader,kind,Mark);
+            if(obstacle!=Obstacle.None){Notify(CommandBoard.Reason(obstacle));return;}
+            if(!Alone(kind))
+                for(int i=0;i<selected.Length;i++)if(selected[i] && i!=leader)Sim.StartJob(i,kind,Mark);
+            Notify(Sim.Crew[leader].Nickname+" is on the way to "+Sim.PlaceName(Mark)+"."+(Sim.Clock.Speed==0?" Press Space to begin.":""));
+        }
+
+        /// <summary>Give the selected soldier a gun from the store, or take it back.</summary>
+        public void SwapGun()
+        {
+            bool give=!Sim.Armed(Member);
+            if(!Sim.GiveGun(Member,give))Notify(give?"The store is empty. Buy a gun at the cigar store.":"Not in the middle of a fight.");
+            else Notify(Sim.Crew[Member].Nickname+(give?" carries a gun now.":" returned the gun to the store."));
         }
 
         /// <summary>Number of soldiers in the active group.</summary>
@@ -486,7 +634,7 @@ namespace Rossi.Gameplay
         {
             for(int i=0;i<selected.Length;i++)if(selected[i])Sim.SetFormation(i,formation,shelter);
             Notify(formation switch {
-                Formation.Cover=>"Cover • J for cars, K for timber. Occupied positions use the nearest free slot.",
+                Formation.Cover=>"Cover • U for cars, K for timber. Occupied positions use the nearest free slot.",
                 Formation.Line=>"Line • faster fire, no cover.",
                 _=>"Flank • seek a clear angle around the obstacle. Exposed to return fire."
             });
@@ -534,8 +682,8 @@ namespace Rossi.Gameplay
         public void BattleView()
         {
             inspected=-1;
-            var p=fronts[Address].door.position;
-            destination=new Vector3(p.x*.55f,0,p.z);
+            var p=Mark<fronts.Length?fronts[Mark].door.position:shops[Mark-fronts.Length].door.position;
+            destination=Abs(p.x)<8?new Vector3(p.x*.55f,0,p.z):new Vector3(p.x,0,p.z*.55f);
             streetFight=true;
             desiredDistance=22;
             targetYaw=p.x>0?55:-55;

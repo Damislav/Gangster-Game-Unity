@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eacb573f111760a4da457a536b70a679, type: 3}
+  m_Name: Torture
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.JobSO
+  kind: 11
+  title: Torture
+  description: A captive tells us where the safe is and signs the shop over to our protection.
+  progress: Asking questions in the cellar
+  tier: 2
+  icon: chair
+  skill: 0
+  chance: 85
+  seconds: 12
+  heat: 28
+  witness: 15
+  tension: 25
+  needsGun: 0
+  needsBomb: 0
+  needsPetrol: 0
+  price: 0
+  fear: 60
+  payout: 140
+  closedSeconds: 0
+  respect: 2

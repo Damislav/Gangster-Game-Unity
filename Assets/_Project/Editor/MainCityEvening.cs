@@ -175,7 +175,11 @@ namespace Rossi.Editor
             split.shadows.Override(new Color(.46f, .50f, .55f));
             split.highlights.Override(new Color(.55f, .51f, .46f));
             split.balance.Override(-10);
-            Add<MotionBlur>().intensity.Override(.35f);
+            // Only people and cars smear a little. A strategy camera that blurs while it pans is tiring to read.
+            var smear = Add<MotionBlur>();
+            smear.intensity.Override(.2f);
+            smear.cameraMotionBlur.Override(false);
+            smear.maximumVelocity.Override(40);
             Add<Vignette>().intensity.Override(.24f);
             Add<FilmGrain>().intensity.Override(.16f);
             EditorUtility.SetDirty(film);

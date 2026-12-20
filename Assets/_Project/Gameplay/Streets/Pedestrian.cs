@@ -51,6 +51,9 @@ namespace Rossi.Gameplay
             graph.Play();
         }
 
+        /// <summary>What the hands do while standing.</summary>
+        internal Gesture Act { set => arms.Act = value; }
+
         /// <summary>Take a seat. The chair height is measured from the floor.</summary>
         internal void Sit(float height) => arms.Seat = height;
 

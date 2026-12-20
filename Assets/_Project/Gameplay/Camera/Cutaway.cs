@@ -26,7 +26,19 @@ namespace Rossi.Gameplay
         private int count;
 
         /// <summary>Clear the line between a street point and the camera.</summary>
-        public void Clear(Vector3 focus, Vector3 camera)
+        /// <param name="open">False at eye level, where the camera stays in front of the walls instead.</param>
+        public void Clear(Vector3 focus, Vector3 camera, bool open = true)
+        {
+            if (open) Find(focus, camera);
+            for (int i = count - 1; i >= 0; i--)
+            {
+                if (Time.unscaledTime < hidden[i].Until) continue;
+                Show(hidden[i].Parts, true);
+                hidden[i] = hidden[--count];
+            }
+        }
+
+        private void Find(Vector3 focus, Vector3 camera)
         {
             var from = focus + Vector3.up * eye;
             var axis = camera - from;
@@ -36,12 +48,6 @@ namespace Rossi.Gameplay
             // A cast ignores walls that already contain its start, so check the camera itself as well.
             found = Physics.OverlapSphereNonAlloc(camera, clearance, around);
             for (int i = 0; i < found; i++) Hide(around[i]);
-            for (int i = count - 1; i >= 0; i--)
-            {
-                if (Time.unscaledTime < hidden[i].Until) continue;
-                Show(hidden[i].Parts, true);
-                hidden[i] = hidden[--count];
-            }
         }
 
         private void Hide(Collider wall)
