@@ -1,0 +1,145 @@
+/* Giving orders: job bar, armed job, marks over targets, name card, menu at the mouse and witnesses. Reference size is 1600 x 900. */
+
+/* Job picker, in the place of the orders at the bottom */
+#city #jobBar { display: none; position: absolute; bottom: 16px; left: 50%; width: 900px; margin-left: -450px; padding: 10px 12px 8px 12px; }
+#city #jobBar .barHead { height: 54px; margin-bottom: 8px; }
+#barFace { width: 44px; height: 54px; -unity-background-scale-mode: scale-and-crop; border-width: 1px; border-color: var(--gold); }
+#city #jobBar .barWho { width: 118px; margin: 0 10px; }
+#city #jobBar .barWho .subtitle { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#city #barClose { width: 26px; min-height: 26px; height: 26px; padding: 0; margin: 0 0 0 8px; align-self: flex-start; }
+#city Button.style { flex-grow: 1; flex-basis: 0; height: 54px; margin: 0 3px; padding: 4px 10px; justify-content: flex-start; border-width: 0; border-bottom-width: 3px; border-radius: 0; background-color: rgba(255, 238, 205, 0.04); }
+#city Button.style .icon { width: 24px; height: 24px; margin-right: 9px; flex-shrink: 0; }
+#city .styleWords { flex-grow: 1; flex-basis: 0; }
+#city .styleWords Label { -unity-text-align: middle-left; white-space: nowrap; overflow: hidden; }
+#city .styleName { font-size: 15px; letter-spacing: 1px; }
+#city .stylePromise { font-size: 12px; color: var(--muted); }
+#city Button.style.legal { border-bottom-color: rgba(143, 191, 134, 0.45); }
+#city Button.style.nonviolent { border-bottom-color: rgba(111, 162, 207, 0.45); }
+#city Button.style.mildviolent { border-bottom-color: rgba(219, 169, 76, 0.45); }
+#city Button.style.extreme { border-bottom-color: rgba(226, 112, 90, 0.45); }
+#city Button.style.legal.open { border-bottom-color: #8fbf86; background-color: rgba(143, 191, 134, 0.20); }
+#city Button.style.nonviolent.open { border-bottom-color: #6fa2cf; background-color: rgba(111, 162, 207, 0.20); }
+#city Button.style.mildviolent.open { border-bottom-color: #dba94c; background-color: rgba(219, 169, 76, 0.20); }
+#city Button.style.extreme.open { border-bottom-color: #e2705a; background-color: rgba(226, 112, 90, 0.20); }
+#city #barCards { height: 126px; justify-content: center; }
+#city Button.card { width: 118px; height: 122px; margin: 0 3px; padding: 8px 4px 6px 4px; flex-direction: column; align-items: center; justify-content: flex-start; border-color: rgba(201, 164, 90, 0.22); }
+#city .medal { width: 52px; height: 52px; border-radius: 26px; border-width: 2px; align-items: center; justify-content: center; margin-bottom: 6px; background-color: rgba(0, 0, 0, 0.35); }
+#city .medal .icon { width: 28px; height: 28px; }
+#city .card.legal .medal { border-color: #8fbf86; }
+#city .card.nonviolent .medal { border-color: #6fa2cf; }
+#city .card.mildviolent .medal { border-color: #dba94c; }
+#city .card.extreme .medal { border-color: #e2705a; }
+#city Button.card:hover { border-color: var(--gold-bright); }
+#city .cardLabel { font-size: 15px; -unity-text-align: middle-center; white-space: nowrap; }
+#city .cardNote { font-size: 12px; color: var(--muted); -unity-text-align: middle-center; white-space: nowrap; }
+#city Button.card.blocked { background-color: rgba(255, 238, 205, 0.02); border-color: rgba(201, 164, 90, 0.10); }
+#city Button.card.blocked .medal { opacity: 0.45; }
+#city Button.card.blocked .cardLabel { color: rgba(242, 231, 207, 0.55); }
+#city Button.card.blocked .cardNote { color: #f39b86; }
+#city #jobBar .barFoot { height: 44px; margin-top: 6px; }
+#city #jobBar .barText { margin-right: 8px; overflow: hidden; height: 44px; }
+#city .barFacts { font-size: 13px; color: var(--gold-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#city .barFacts.bad { color: #f39b86; }
+#city .barStory { font-size: 13px; white-space: normal; }
+#city #jobBar .store { flex-direction: row; align-items: center; margin-right: 10px; }
+#city #jobBar .store .icon { width: 17px; height: 17px; margin-right: 4px; }
+#city #jobBar .store .figure { font-size: 15px; }
+#city #barBoard { min-height: 30px; padding: 2px 7px; margin: 0 0 0 4px; font-size: 13px; }
+
+/* The armed job, a low strip so the street stays free */
+#city #aimStrip { display: none; position: absolute; bottom: 16px; left: 50%; width: 760px; margin-left: -380px; padding: 7px 12px; border-color: var(--gold-bright); }
+#city #aimStrip .stripWho { margin-left: 12px; font-size: 13px; letter-spacing: 0; }
+#city #aimStrip .stripState { font-size: 14px; }
+#city .stripState.bad { color: #f39b86; }
+#city #stripCancel { min-height: 34px; margin-left: 12px; }
+
+/* Name card */
+#city #nameCard { display: none; position: absolute; left: 0; top: 0; width: 250px; padding: 7px 10px 8px 10px; }
+#city .cardName { font-size: 17px; color: var(--paper); }
+#city .cardRole { margin-bottom: 3px; letter-spacing: 0.3px; white-space: normal; }
+#city .cardState { font-size: 13px; color: #e3d8c1; white-space: normal; }
+#city .warning { margin-top: 6px; padding: 4px 6px; background-color: rgba(226, 112, 90, 0.2); border-left-width: 3px; border-left-color: var(--red); align-items: flex-start; }
+#city .warning .icon { width: 16px; height: 16px; margin: 1px 6px 0 0; flex-shrink: 0; -unity-background-image-tint-color: #ffc94f; }
+#city .warning Label { font-size: 13px; color: #ffe0d6; white-space: normal; }
+
+/* The armed job at the mouse */
+#city #aimChip { display: none; position: absolute; left: 0; top: 0; max-width: 280px; padding: 4px 9px 5px 9px; background-color: rgba(11, 12, 14, 0.92); border-width: 1px; border-color: var(--gold); border-radius: 3px; }
+#city .chipTitle { font-size: 14px; color: var(--gold-bright); }
+#city .chipText { font-size: 12px; color: var(--paper); white-space: normal; }
+#city #aimChip.good { border-color: #a9d79f; }
+#city #aimChip.good .chipTitle { color: #b8e3ae; }
+#city #aimChip.bad { border-color: var(--red); }
+#city #aimChip.bad .chipTitle { color: #f39b86; }
+
+/* Menu at the mouse */
+#city #menu { display: none; position: absolute; left: 0; top: 0; width: 272px; padding: 8px; }
+#city .menuHead { margin-bottom: 5px; padding: 0 2px 6px 2px; border-bottom-width: 1px; border-bottom-color: var(--gold-dim); }
+#city .menuHead .subtitle { font-size: 18px; }
+#city .menuHead .caption { white-space: normal; letter-spacing: 0.3px; }
+#city .menuState { font-size: 13px; color: #e3d8c1; white-space: normal; }
+#city Button.menuRow { flex-direction: row; height: 38px; margin: 1px 0; padding: 2px 8px; justify-content: flex-start; align-items: center; }
+#city Button.menuRow .icon { margin-right: 9px; flex-shrink: 0; }
+#city .menuWords { flex-grow: 1; flex-basis: 0; }
+#city .menuTitle { font-size: 15px; -unity-text-align: middle-left; }
+#city .menuNote { font-size: 12px; color: var(--muted); -unity-text-align: middle-left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#city .menuOdds { font-size: 15px; color: var(--gold-bright); margin-left: 6px; }
+#city Button.menuRow.sub { margin-left: 16px; height: 36px; }
+#city Button.menuRow.blocked .menuTitle { color: rgba(242, 231, 207, 0.55); }
+#city Button.menuRow.blocked .icon { -unity-background-image-tint-color: rgba(239, 209, 140, 0.4); }
+#city Button.menuRow.blocked .menuNote { color: #f39b86; }
+#city .menuReason { font-size: 13px; color: #e3d8c1; white-space: normal; margin: 6px 2px 0 2px; }
+#city .menuReason.bad { color: #f39b86; }
+
+/* Witnesses: a tab beside the heat and a list that hangs below it */
+#city #witnessTab { display: none; margin: 0; min-height: 59px; padding: 0 18px; border-radius: 0; border-top-width: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 1px; border-left-color: var(--gold-dim); background-color: rgba(0, 0, 0, 0); }
+#city #witnessTab:hover { background-color: var(--hover); }
+#city #witnessTab .icon { -unity-background-image-tint-color: #ffc94f; }
+#city #witnessTab .figure { color: #ffc94f; }
+#city #witnessList { display: none; position: absolute; top: 62px; left: 830px; width: 330px; padding: 8px 10px; }
+#city Button.witnessRow { flex-direction: row; height: 44px; margin: 0 0 3px 0; padding: 3px 8px; justify-content: flex-start; }
+#city Button.witnessRow .icon { margin-right: 9px; flex-shrink: 0; -unity-background-image-tint-color: #ffc94f; }
+#city .witnessName { font-size: 15px; -unity-text-align: middle-left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#city .witnessPlace { font-size: 12px; color: var(--muted); -unity-text-align: middle-left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#city .witnessMore { margin-top: 4px; white-space: normal; letter-spacing: 0.3px; }
+
+/* The alarm leaves room for the witness list, and in God mode it leaves the upper edge of the map free */
+#city #alarm.aside { left: 270px; margin-left: 0; }
+#city #alarm.low { top: auto; bottom: 16px; left: auto; right: 16px; width: 286px; margin-left: 0; flex-direction: column; align-items: stretch; }
+#city #alarm.low .large { display: none; }
+#city #alarm.low .grow { flex-grow: 0; flex-basis: auto; }
+#city #alarm.low #alarmAction { margin: 8px 0 0 0; }
+
+/* Marks that float over the city. The upper left corner of an anchor is the point, its children centre themselves on it.
+   The size only gives the text room before it wraps. Nothing is drawn and the mouse ignores it. */
+#marks { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+#city .anchor { position: absolute; left: 0; top: 0; width: 600px; height: 100px; }
+#city .oddsChip { position: absolute; translate: -50% -100%; padding: 1px 7px 2px 7px; background-color: rgba(11, 12, 14, 0.9); border-width: 1px; border-color: var(--gold-bright); border-radius: 10px; }
+#city .oddsChip:hover { background-color: var(--gold-bright); }
+#city .oddsText { font-size: 14px; color: var(--gold-bright); -unity-font-style: bold; }
+#city .oddsChip:hover .oddsText { color: #15120d; }
+#city .eyeMark { position: absolute; translate: 40% -100%; width: 26px; height: 26px; border-radius: 13px; align-items: center; justify-content: center; background-color: rgba(11, 12, 14, 0.88); border-width: 1px; border-color: #ffc94f; }
+#city .eyeMark .icon { width: 18px; height: 18px; -unity-background-image-tint-color: #ffc94f; }
+#city .edgeArrow { position: absolute; translate: -50% -50%; flex-direction: row; align-items: center; min-height: 32px; padding: 3px 12px 3px 6px; border-radius: 16px; border-color: var(--gold-bright); background-color: rgba(11, 12, 14, 0.92); }
+#city .edgePoint { width: 18px; height: 18px; margin-right: 7px; background-image: url("Icons/view.svg"); -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: var(--gold-bright); }
+#city .edgeText { font-size: 13px; white-space: nowrap; }
+#city .selectBox { position: absolute; left: 0; top: 0; border-width: 1px; border-color: var(--gold-bright); background-color: rgba(239, 209, 140, 0.08); }
+#city .focusFrame { position: absolute; left: 0; top: 0; }
+#city .corner { position: absolute; width: 8px; height: 8px; border-color: rgba(242, 231, 207, 0.85); }
+#city .corner.tl { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; }
+#city .corner.tr { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; }
+#city .corner.bl { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; }
+#city .corner.br { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
+#city .focusFrame.ours .corner { border-color: var(--gold-bright); }
+#city .focusFrame.good .corner { border-color: #b8e3ae; }
+#city .focusFrame.bad .corner { border-color: #f39b86; }
+#city .namePlate { position: absolute; translate: -50% -100%; font-size: 12px; padding: 1px 6px; color: var(--paper); white-space: nowrap; background-color: rgba(11, 12, 14, 0.78); border-bottom-width: 2px; border-bottom-color: var(--gold-bright); }
+#city .footprint { position: absolute; width: 26px; height: 26px; translate: -50% -50%; border-radius: 13px; border-width: 2px; border-color: var(--gold-bright); }
+#city .pulseRing { position: absolute; width: 40px; height: 40px; translate: -50% -50%; border-radius: 20px; border-width: 3px; border-color: var(--gold-bright); }
+#city .pulseText { position: absolute; translate: -50% -100%; top: -26px; padding: 2px 8px; font-size: 15px; color: var(--gold-bright); white-space: nowrap; background-color: rgba(11, 12, 14, 0.85); }
+#city .bubble { position: absolute; translate: -50% -100%; top: -6px; max-width: 240px; padding: 5px 9px; background-color: #f2e7cf; border-radius: 8px; }
+#city .bubbleText { font-size: 14px; color: #1b1610; white-space: normal; -unity-text-align: middle-center; }
+#city .bubbleTail { position: absolute; left: -5px; top: -12px; width: 10px; height: 10px; rotate: 45deg; background-color: #f2e7cf; }
+
+/* While a job is armed, addresses where it cannot be done fade back */
+#city #map.aiming Button { opacity: 0.45; }
+#city #map.aiming Button.target { opacity: 1; }

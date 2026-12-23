@@ -70,7 +70,7 @@ namespace MafiaSim.Core
         {
             ref var a=ref Crew[i];
             if(War==null || (uint)s>=Catalog.Length || Catalog[s].Input==Goods.None ||
-                Buildings[s].Owner==a.Family || AtPeace(a.Family,Buildings[s].Owner) || a.Stance==Stance.HoldFire || !Armed(i) ||
+                Buildings[s].Owner==a.Family || AtPeace(a.Family,Buildings[s].Owner) || a.Stance==Stance.HoldFire ||
                 (Challenger[s]>=0 && Challenger[s]!=a.Family))return false;
             if(Challenger[s]<0)
             {
@@ -107,7 +107,7 @@ namespace MafiaSim.Core
             {
                 ref var a=ref Crew[i];
                 if(a.Destination!=s || a.Travelling || a.Condition!=Condition.Active || a.Stance==Stance.HoldFire)continue;
-                if(attacking && a.Order==Order.Takeover)power+=a.Stance==Stance.Aggressive?3:2;
+                if(attacking && a.Order==Order.Takeover)power+=!Armed(i)?1:a.Stance==Stance.Aggressive?3:2;
                 if(!attacking && a.Order==Order.Guard)power+=!Armed(i)?1:a.Stance==Stance.Defensive?3:2;
                 if(!attacking && a.Order==Order.Operate)power++;
             }
@@ -131,6 +131,7 @@ namespace MafiaSim.Core
                     Firefight(s);
                     continue;
                 }
+                if(Tactics!=null)Secure(s);
                 bool raid=Jobs!=null && Raiding[s];
                 if(++Progress[s]<(raid?Jobs.Jobs[(int)JobKind.Raid].Ticks:War.Duration))continue;
                 if(raid)Loot(s,attacker);
@@ -154,6 +155,7 @@ namespace MafiaSim.Core
             {
                 ref var a=ref Crew[i];
                 if(a.Destination!=s)continue;
+                Calm(i);
                 if(a.Family==attacker && taken)
                 {
                     bool operate=!staffed && !a.Travelling;
@@ -179,6 +181,7 @@ namespace MafiaSim.Core
             Challenger[s]=-1;
             Progress[s]=0;
             if(Jobs!=null)Raiding[s]=false;
+            if(Tactics!=null)Regroup(s);
         }
 
         // Site where a witness is about to report this family's attack.
@@ -232,7 +235,7 @@ namespace MafiaSim.Core
                 for(int i=f*PlayerCount;i<(f+1)*PlayerCount;i++)
                 {
                     ref var a=ref Crew[i];
-                    if(a.Condition!=Condition.Active || a.Travelling || a.Order==Order.Takeover || a.Order==Order.Job)continue;
+                    if(a.Condition!=Condition.Active || a.Travelling || a.Order==Order.Takeover || a.Order==Order.Job || Foe(i)>=0)continue;
                     if(a.Order==Order.Operate && Buildings[a.Destination].Staff==1)continue;
                     if(talker>=0 && Intercept(i,talker)){talker=-1;continue;}
                     if(missing>=0){Assign(i,Order.Operate,missing,default);missing=-1;continue;}
@@ -246,6 +249,7 @@ namespace MafiaSim.Core
                     }
                     if(collect>=0){Assign(i,Order.Collect,collect,default);collect=-1;continue;}
                     if(busy || target<0 || sent>=(drive>=60?3:2) || Families[f].Heat>=Rules.RaidHeat)continue;
+                    if(sent==0 && !Armed(i))continue;          // a gunman goes first, others may follow with their fists
                     a.Stance=Stance.Aggressive;
                     SetFormation(i,sent==1?Formation.Flank:Formation.Cover);
                     if(Assign(i,Order.Takeover,target,default))sent++;

@@ -15,6 +15,7 @@ MonoBehaviour:
   kind: 1
   shopName: Caffe Napoli
   keeper: Mimi Esposito
+  trade: cafe owner
   look: 7
   nerve: 30
   fee: 15

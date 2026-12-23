@@ -38,7 +38,7 @@ namespace Rossi.UI
 
         private Button Card(int id, Texture2D photo)
         {
-            var card = cards[id] = new Button(() => game.Select(id, Keyboard.current?.shiftKey.isPressed == true)) { focusable = false };
+            var card = cards[id] = new Button(() => game.Portrait(id, Keyboard.current?.shiftKey.isPressed == true)) { focusable = false };
             card.AddToClassList("soldier");
             portraits[id] = Part(card, "portrait");
             portraits[id].style.backgroundImage = photo;
@@ -104,6 +104,7 @@ namespace Rossi.UI
         private string Duty(int i, in CharacterRecord person)
         {
             if (sim.Chasing(i) >= 0) return "Chasing a witness";
+            if (sim.Foe(i) >= 0) return (sim.UsesGun(i) ? "Shooting at " : "Fighting ") + sim.Crew[sim.Foe(i)].Nickname;
             if (person.Order == Order.Job) return Job(sim.Tasks[i]);
             if (person.Destination < 0) return person.Travelling ? "On the move" : person.Role;
             string place = sim.Catalog[person.Destination].Name;
@@ -116,14 +117,21 @@ namespace Rossi.UI
         private string Job(in JobTask task)
         {
             foreach (var job in game.charter.underworld.jobs)
-                if (job.kind == task.Kind) return task.Started > 0 ? job.progress : job.title + ", " + sim.PlaceName(task.Mark);
+                if (job.kind == task.Kind) return task.Kind == JobKind.Protect ? "Guarding " + sim.Crew[task.Who].Nickname : task.Started > 0 ? job.progress : job.title + ", " + Target(task);
             return "On a job";
         }
 
+        private string Target(in JobTask task) => task.Aim switch
+        {
+            Aim.Person => sim.Crew[task.Who].Nickname, Aim.Resident => sim.Residents[task.Who].Name, Aim.Truck => "a delivery", _ => sim.PlaceName(task.Mark)
+        };
+
         private string Absence(int i, in CharacterRecord person)
         {
+            if (person.Condition == Condition.Held) return sim.Cellar[i] < 0 ? "Taken prisoner!" : "In a cellar, " + Seconds(person.ReleaseTick) + "s to ransom";
             if (sim.Emergency != null && sim.Wounds[i] == Trauma.Bleeding) return "Bleeding, " + Seconds(sim.BleedOut[i]) + "s left";
             if (sim.Emergency != null && sim.Wounds[i] == Trauma.Aboard) return "In the ambulance";
+            if (sim.DeadInStreet(i)) return "Dead, waiting for the ambulance";      // nobody replaces the dead before the body is gone
             string wait = Seconds(person.ReleaseTick) + "s";
             if (person.Condition == Condition.Booked) return "Booked, " + wait;
             return (sim.Emergency != null && sim.Wounds[i] == Trauma.Dead ? "Arrives in " : "Hospital, ") + wait;
@@ -190,7 +198,8 @@ namespace Rossi.UI
 
         private string Post(in CharacterRecord person)
         {
-            if (person.Condition != Condition.Active) return person.Condition == Condition.Booked ? "IN CUSTODY" : "WOUNDED";
+            if (person.Condition != Condition.Active) return person.Condition == Condition.Booked ? "IN CUSTODY" : person.Condition == Condition.Held ? "PRISONER" : "WOUNDED";
+            if (sim.Foe(game.Member) >= 0) return sim.UsesGun(game.Member) ? "GUNFIGHT" : "FIST FIGHT";
             if (person.Travelling) return "ON THE MOVE";
             return !sim.InCover(game.Member) ? person.Role.ToUpperInvariant() : sim.Fighters[game.Member].Slot % 2 == 0 ? "BEHIND A CAR" : "BEHIND CRATES";
         }
@@ -208,126 +217,6 @@ namespace Rossi.UI
             guard.SetEnabled(here && owner == 0);
             collect.SetEnabled(here && owner == 0 && trade);
         }
-    }
-
-    /// <summary>Facts about the selected address.</summary>
-    internal sealed class AddressCard
-    {
-        private const int Rows = 7;
-        private readonly LittleItaly game;
-        private readonly DistrictSimulation sim;
-        private readonly Color[] colors;
-        private readonly Label kind, address;
-        private readonly VisualElement[] rows = new VisualElement[Rows];
-        private readonly Label[] names = new Label[Rows], values = new Label[Rows];
-        private readonly Button inspect;
-        private int used;
-
-        internal AddressCard(LittleItaly game, VisualElement root, Color[] colors, Func<string, Action, Button> on)
-        {
-            this.game = game;
-            this.colors = colors;
-            sim = game.Sim;
-            kind = root.Q<Label>("kind");
-            address = root.Q<Label>("address");
-            var facts = root.Q("facts");
-            for (int i = 0; i < Rows; i++)
-            {
-                rows[i] = new VisualElement();
-                rows[i].AddToClassList("fact");
-                rows[i].Add(names[i] = new Label());
-                rows[i].Add(values[i] = new Label());
-                names[i].AddToClassList("caption");
-                facts.Add(rows[i]);
-            }
-            inspect = on("inspect", () => game.Center(true));
-            on("locate", () => game.Center(false));
-        }
-
-        internal void Refresh()
-        {
-            used = 0;
-            inspect.SetEnabled(game.Mark == game.Address);
-            if (game.Mark != game.Address) { Independent(); Trim(); return; }
-            var place = sim.Catalog[game.Address];
-            var books = sim.Buildings[game.Address];
-            address.text = place.Name;
-            kind.text = books.Owner < 0 ? "CITY SERVICE" : sim.War.Names[books.Owner].ToUpperInvariant() + (place.Suspicion > 0 ? ", ILLEGAL" : ", LEGAL FRONT");
-            kind.style.color = books.Owner < 0 ? Color.white : colors[books.Owner];
-            switch (place.Kind)
-            {
-                case Site.Precinct:
-                    Fact("Captain", sim.Ledger.Captain.ToString());
-                    Fact("Raid", sim.Ledger.Police == Response.Quiet ? "None planned" : sim.Ledger.Police.ToString());
-                    if (sim.Emergency != null) Fact("Patrol car", Duty(sim.Patrol.State));
-                    break;
-                case Site.Hospital:
-                    if (sim.Emergency != null) Fact("Ambulance", Duty(sim.Ambulance.State));
-                    Fact("Recovery", sim.War.Recovery / sim.Rules.Frequency + " seconds");
-                    break;
-                case Site.Compound:
-                    Fact("Home", game.charter.compound[Mathf.Clamp(sim.Ledger.CompoundTier, 1, game.charter.compound.Length) - 1].title);
-                    Fact("Guards", books.Protection.ToString());
-                    break;
-                case Site.Warehouse:
-                    Fact("Freight", books.OutputStock + " of " + place.StockLimit);
-                    Fact("Deliveries", sim.Deliveries.ToString());
-                    break;
-                default:
-                    Trade(place, books);
-                    break;
-            }
-            Trim();
-        }
-
-        private void Trim()
-        {
-            for (int i = 0; i < Rows; i++) rows[i].style.display = i < used ? DisplayStyle.Flex : DisplayStyle.None;
-        }
-
-        private void Independent()
-        {
-            ref var mark = ref sim.Marks[game.Mark];
-            address.text = mark.Name;
-            bool smuggler = mark.Kind == MarkKind.Smuggler;
-            kind.text = smuggler ? "UNDER THE COUNTER" : mark.Protector < 0 ? "INDEPENDENT SHOP" : "PROTECTED BY " + sim.War.Names[mark.Protector].ToUpperInvariant();
-            kind.style.color = mark.Protector < 0 ? Color.white : colors[mark.Protector];
-            Fact("Keeper", mark.Keeper);
-            if (smuggler)
-            {
-                Fact("Guns for sale", mark.Stock + ", $" + sim.PriceOf(JobKind.BuyGun, game.Mark) + " each");
-                Fact("Bomb", "$" + sim.PriceOf(JobKind.BuyBomb, game.Mark));
-                Fact("Petrol", "$" + sim.PriceOf(JobKind.BuyPetrol, game.Mark));
-                return;
-            }
-            Fact("Fear of us", sim.Fear(game.Mark, 0) + ", pays at " + sim.FearNeeded(game.Mark, 0));
-            Fact("Protection", "$" + mark.Fee + " per collection");
-            Fact("Condition", Condition(mark));
-        }
-
-        private string Condition(in Mark mark) => mark.Bomber >= 0 ? "A clock is ticking" : mark.BurningUntil > sim.Clock.Ticks ? "On fire" : mark.State switch
-        {
-            KeeperState.Held => mark.Holder == 0 ? "In our cellar" : "Keeper missing", KeeperState.Dead => "Keeper dead", KeeperState.Hurt => "Keeper hurt",
-            _ => sim.Shut(game.Mark) ? "Boarded up" : mark.QuietUntil > sim.Clock.Ticks ? "On our payroll" : "Open"
-        };
-
-        private void Trade(in BuildingArchetypeDef place, in BuildingInstance books)
-        {
-            Fact(place.Input.ToString(), books.InputStock + " of " + place.StockLimit);
-            Fact(place.Output == Goods.None ? "Sales" : "Barrels", (place.Output == Goods.None ? books.Sales : books.OutputStock).ToString());
-            Fact("Till", "$" + books.Till);
-            Fact("Staff and guards", books.Staff + " and " + books.Protection);
-            if (sim.Jobs != null && books.Owner > 0) Fact(sim.Marks[game.Address].Keeper, "Fear " + sim.Fear(game.Address, 0) + " of " + sim.FearNeeded(game.Address, 0));
-            if (sim.Challenger[game.Address] >= 0) Fact("Attack against defence", sim.Strength(game.Address, true) + " against " + sim.Strength(game.Address, false));
-        }
-
-        private void Fact(string name, string value)
-        {
-            names[used].text = name;
-            values[used++].text = value;
-        }
-
-        private static string Duty(CallState state) => state switch { CallState.Idle => "Ready", CallState.Responding => "On a call", CallState.Working => "On the scene", _ => "Returning" };
     }
 
     /// <summary>The street wire in the corner and the alarm for events that need an answer now.</summary>
@@ -376,6 +265,7 @@ namespace Rossi.UI
                 if (last != sim.News || last != wired) Print(last);
                 if (last == sim.News) wired = last;
             }
+            alarm.EnableInClassList("low", game.OnMap);
             alarm.style.display = street && Urgent() ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
@@ -412,12 +302,42 @@ namespace Rossi.UI
                     int site = s;
                     return Raise("guard", false, sim.Catalog[s].Name + " is under attack", sim.War.Names[sim.Challenger[s]] + " soldiers are at the door.", "Defend", "G", () => game.Defend(site));
                 }
+            if (Hunted() || Prisoner()) return true;
             if (sim.Emergency != null && sim.Patrol.State is CallState.Responding or CallState.Working && sim.Patrol.Target >= 0 && Ours(sim.Patrol.Target))
                 return Raise("police", true, sim.Patrol.State == CallState.Working ? "Police are on the scene" : "A patrol car is on its way",
                     sim.Patrol.Suspect == 0 ? "Get our people away from " + sim.PlaceName(sim.Patrol.Target) + " before they are seen." :
                         "Officers will end the fight at " + sim.PlaceName(sim.Patrol.Target) + " and book one attacker.", null, null, null);
             if (sim.Ledger.Police != Response.Quiet)
                 return Raise("police", true, "The precinct is planning a raid", "The captain can make the report disappear.", "Open ledger", "L", game.ToggleLedger);
+            return false;
+        }
+
+        // Somebody is on his way to one of our people.
+        private bool Hunted()
+        {
+            for (int i = sim.PlayerCount; sim.Jobs != null && i < sim.Crew.Length; i++)
+            {
+                ref var task = ref sim.Tasks[i];
+                if (!task.Active || task.Aim != Aim.Person || task.Who >= sim.PlayerCount || sim.Crew[i].Condition != Condition.Active) continue;
+                int victim = task.Who;
+                string name = sim.Crew[victim].Nickname;
+                return Raise("skull", false, sim.War.Names[sim.Crew[i].Family] + " is after " + name, task.Kind switch
+                {
+                    JobKind.Kill => "They want " + name + " dead.", JobKind.Kidnap => "They want to take " + name + " away.", _ => "They want to teach " + name + " a lesson."
+                } + " Send friends, or get off the street.", "Go there", null, () => { game.Select(victim, false); game.Land(game.models[victim].position, 24); });
+            }
+            return false;
+        }
+
+        private bool Prisoner()
+        {
+            for (int i = 0; sim.Jobs != null && i < sim.PlayerCount; i++)
+            {
+                if (sim.Crew[i].Condition != Condition.Held || sim.Cellar[i] < 0) continue;
+                int cellar = sim.Cellar[i];
+                return Raise("unlock", false, sim.Crew[i].Nickname + " is a prisoner", "Locked in the cellar of " + sim.Catalog[cellar].Name + ". The family pays the ransom when time runs out.",
+                    "Break in", null, () => game.Offer(-1, -1, cellar));
+            }
             return false;
         }
 
@@ -438,6 +358,7 @@ namespace Rossi.UI
             action.style.display = reply == null ? DisplayStyle.None : DisplayStyle.Flex;
             actionText.text = answer;
             key.text = shortcut;
+            key.style.display = shortcut == null ? DisplayStyle.None : DisplayStyle.Flex;
             return true;
         }
     }

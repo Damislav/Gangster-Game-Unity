@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Six sticks and an alarm clock. One use.
   progress: Holding a breath
   tier: 3
+  style: 1
   icon: bomb
   skill: 1
   chance: 100

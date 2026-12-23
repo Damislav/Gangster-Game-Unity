@@ -10,21 +10,36 @@
 
 * **You run a crew by giving jobs.** Pick a soldier, point at a person or a building, choose a job. Jobs are the heart of the game. Economy, police, rivals and UI exist to make jobs matter.
 * **Controls and look: Empire of Sin.** Overhead camera that glides from the whole district down to eye level, crew portraits on the left, context actions at the bottom, enterable buildings, rich 1930s streets.
-* **Fighting: real time, never turn-based.** Soldiers fight live on the street like in *Gangsters: Organized Crime*. The player can pause or change speed (`Pause / 1x / 2x / 4x / 8x`) but there are no turns, action points or separate battle screens.
+* **Orders take three clicks at most: person, job, target.** Click a portrait, click a job, click a place, a person or a truck. Every possible target shows its odds, every impossible one says why. The other way round works too: point at somebody, choose Talk, Attack or Leave alone. Nobody should need a big screen to give an order.
+* **Easy hands.** Box select, generous clicking, names on hover for every person, and a camera that only moves when the player asks for it.
+* **Zoom out and the city becomes a map of power (God mode).** One smooth move with the wheel or `M`, inspired by Empire of Sin and Victoria 3: every family's ground in its own colour, borders, names, soldiers and trucks. The map is a place to play, not only to look: drag a portrait onto a building, a rival or a truck and choose the job.
+* **Fighting: real time, never turn-based.** Soldiers fight live on the street like in *Gangsters: Organized Crime*. They hide, lean out, change cover, rush or simply stand and shoot, depending on stance, health and nerve. **A soldier without a gun uses fists.** The player can pause or change speed (`Pause / 1x / 2x / 4x / 8x`) but there are no turns, action points or separate battle screens.
 * **Every crew member has the same job board, split by danger:**
 
 | Tier | Jobs | Police heat | Needs |
 | :--- | :--- | :--- | :--- |
-| **Basic** | Threaten, beat up, smash the place, extort, bribe | Low | Bare hands. Bribes need money |
-| **Serious** | Raid, break knees, kidnap | Medium | A gun for raids and kidnapping, muscle for knees |
+| **Basic** | Threaten, beat up, smash the place, extort, bribe, guard a friend | Low | Bare hands. Bribes need money |
+| **Serious** | Raid, break knees, kidnap, ambush a delivery, free a prisoner | Medium | A gun, except for knees, which need muscle. One gunman is enough for a group |
 | **Extreme** | Kill, bomb, torch, torture | Highest, the whole city hears | Gun, bomb or petrol. Torture needs a captive |
 | **Supplies** | Buy a gun, buy a bomb, buy petrol, rob the armoury | Depends on the source | Money, or the courage to rob the police |
 
+* **Jobs are aimed at a place, a person or a truck.** Threaten, beat up, break knees, kidnap and kill also work on a named rival, who turns around and fights. Families remember the face and come for revenge.
 * **Equipment decides what is possible.** Guns, bombs, petrol and cash are physical stock of a family. A job without its equipment cannot start, and the UI must say what is missing.
 * **Guns are treasure.** No legal shop sells them. They come only from illegal sources: a smuggler with a small, slowly refilled stock, or the police armoury. A soldier who is killed or arrested can lose his gun. Never hand out free guns and never make every soldier armed by default.
 * **Fear is the currency of the street.** Violence makes shopkeepers afraid, afraid shopkeepers pay protection, and fear fades if nobody comes by. Violence also makes witnesses and heat.
+* **Everybody is somebody.** Every person in every building has a name, a home and a trade. Whoever you threaten, kidnap or kill is that person, and stays hurt, missing or dead. Nobody is replaced by a copy.
+* **Witnesses do not disappear.** A person who saw a crime remembers it for as long as they live, and an open case makes the police harder on the family. Buy them, frighten them or silence them, and mind who sees that.
+* **Death has a ceremony.** Somebody calls, the ambulance takes its time, comes with lamps and siren, the bearers lift the body and a chalk outline stays on the pavement.
 * **Rivals play by the same rules.** They take the same jobs, buy from the same smuggler and go to the same jail.
 * **One true scale, 1 unit = 1 metre.** People are about 1.8 m and every door, car, fruit crate and lamp must be right beside them. The same city must work for a later third-person mode, so never enlarge props to make them readable from above, and never use tilt-shift blur or a long lens that makes the street look like a miniature.
+
+### Later, not now: more map layers
+
+The territory map will get switchable layers: **building value, police heat, crime rate, economy (income and goods), fear and protection, police presence**. They are planned and not built. Keep the door open: `TerritoryMap` colours addresses and has no rules of its own, so each layer should be one more source of a colour per address, read from the simulation, with its own legend.
+
+### Later, not now: wall modes
+
+Buildings in view stay whole; nothing is cut or turned black. Later the player chooses how walls behave, like in The Sims: whole walls, walls cut away, or foundations only. `Cutaway.HouseView` is the door for it.
 
 Before building any feature, ask: *does this give the player a better job, a harder choice about a job, or a bigger consequence of a job?* If not, it waits.
 

@@ -84,11 +84,11 @@ namespace Rossi.UI
                 bool shop = i >= sim.Catalog.Length;
                 int owner = shop ? sim.Marks[i].Protector : sim.Buildings[i].Owner;
                 lots[i].style.backgroundColor = owner < 0 ? new Color(.78f, .75f, .68f) : colors[owner];
-                lots[i].EnableInClassList("chosen", game.Mark == i);
-                var door = shop ? sim.Marks[i].Door : sim.Catalog[i].Door;
-                // The marker sits on the shop, not on the sidewalk in front of it.
-                bool corner = Mathf.Abs(door.X) > 8;
-                Put(lots[i], door.X + (corner ? 0 : door.X < 0 ? -5 : 5), door.Z + (!corner ? 0 : door.Z < 0 ? -5 : 5), 6, true);
+                bool chosen = game.Picked && game.Mark == i;
+                lots[i].EnableInClassList("chosen", chosen);
+                var walls = game.Walls(i);
+                // Ordinary houses only get a marker once somebody collects there.
+                Put(lots[i], walls.center.x, walls.center.z, 6, chosen || owner >= 0 || !shop || sim.Marks[i].Kind != MarkKind.Tenement);
             }
         }
 

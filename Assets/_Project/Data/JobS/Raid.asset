@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Walk in with guns and take the cash. Guards will shoot back. A rival's store may hold a gun.
   progress: Emptying the safe
   tier: 1
+  style: 2
   icon: gun
   skill: 2
   chance: 72

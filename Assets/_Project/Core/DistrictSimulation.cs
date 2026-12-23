@@ -113,8 +113,9 @@ namespace MafiaSim.Core
             if (Result != Outcome.Playing || (uint)member >= Crew.Length ||
                 Crew[member].Condition != Condition.Booked) return false;
             ref var Ledger=ref Families[Crew[member].Family];
-            if(Ledger.Clean<Rules.Bail)return false;
-            Ledger.Clean -= Rules.Bail;
+            int bail = BailFor(member);
+            if(Ledger.Clean<bail)return false;
+            Ledger.Clean -= bail;
             Release(ref Crew[member]);
             News = "Bail posted. Your soldier is back on the street.";
             return true;
@@ -138,16 +139,19 @@ namespace MafiaSim.Core
                 }
                 Work(i);
             }
+            if(Jobs!=null) UpdateContracts();
             if(War!=null) ResolveBlocks();
             if(Jobs!=null) UpdateMarks();
+            if(Residents!=null) LiveOn();
             if(Emergency!=null) Services();
             for (int i = 0; i < Trucks.Length; i++) Drive(ref Trucks[i]);
             if (Clock.Ticks % Rules.Cycle == 0)
             {
                 for(int f=0;f<Families.Length;f++)
-                    Families[f].Heat=Math.Max(0,Families[f].Heat-Rules.HeatDecay-CompoundDecay(f));
+                    Families[f].Heat=Math.Max(0,Families[f].Heat-Cooling(f));
                 for (int i = 0; i < Catalog.Length; i++) Trade(i);
                 if(Jobs!=null) CollectProtection();
+                if(Residents!=null) Gossip();
             }
             for(int f=0;f<Families.Length;f++) Police(f);
             if (Wins(0)) Result = Outcome.Established;
@@ -162,12 +166,13 @@ namespace MafiaSim.Core
             ref var actor=ref Crew[member];
             if (actor.Condition != Condition.Active)
             {
-                if (Clock.Ticks >= actor.ReleaseTick) Release(ref actor);
+                if (Clock.Ticks >= actor.ReleaseTick && actor.Condition != Condition.Held) Release(ref actor);      // prisoners wait for ransom or rescue
                 return;
             }
+            if (Foe(member) >= 0) return;               // a street fight comes before any errand
             if (actor.Travelling)
             {
-                actor.Location = actor.Location.Travel(Route(actor.Location, actor.Goal), actor.Pace * Clock.Step);
+                actor.Location = actor.Location.Travel(Around(actor.Location, Route(actor.Location, actor.Goal)), actor.Pace * Clock.Step);
                 if (actor.Location.Distance(actor.Goal) > .001f) return;
                 actor.Travelling = false;
             }
@@ -195,35 +200,6 @@ namespace MafiaSim.Core
         {
             Point door = Catalog[id].Door;
             return new Point(door.X * .26f, door.Z);
-        }
-
-        private void Drive(ref Shipment truck)
-        {
-            ref var source = ref Buildings[truck.Source];
-            ref var recipient = ref Buildings[truck.Destination];
-            var depot = truck.LoadingBay;
-            var shop = Curb(truck.Destination);
-            bool outbound = truck.Load != 0;
-            Point next = outbound ? shop : depot;
-            // Each lane runs along the avenue. Trucks cross to the unloading bay only at the destination.
-            if (Math.Abs(next.Z - truck.Location.Z) > .001f) next = new Point(truck.Location.X, next.Z);
-            truck.Location = truck.Location.Travel(next, Rules.TruckSpeed * Clock.Step);
-            if (truck.Location.Distance(outbound ? shop : depot) > .001f) return;
-            if (outbound)
-            {
-                recipient.InputStock += truck.Load;
-                truck.Load = 0;
-                truck.Cargo = Goods.None;
-                truck.Trips++;
-                Deliveries++;
-                return;
-            }
-            int room = Catalog[truck.Destination].StockLimit - recipient.InputStock;
-            // A single assigned truck per recipient guarantees that no two loads reserve the same space.
-            truck.Load = Math.Min(room, Math.Min(source.OutputStock, Rules.TruckCapacity));
-            if (truck.Load == 0) return;
-            source.OutputStock -= truck.Load;
-            truck.Cargo = Catalog[truck.Destination].Input;
         }
 
         private void Trade(int i)
@@ -300,7 +276,7 @@ namespace MafiaSim.Core
                         actor.Condition = Condition.Booked;
                         LoseGun(i);
                         actor.Arrests++;
-                        actor.ReleaseTick = now + Rules.SentenceTicks;
+                        actor.ReleaseTick = now + Sentence(family);
                         actor.Order = Order.Move;
                         actor.Destination = -1;
                         int jail = Find(Site.Precinct);

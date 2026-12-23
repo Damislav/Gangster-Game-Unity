@@ -28,6 +28,9 @@ namespace Rossi.Gameplay
         /// <summary>Assign the projector prefab from the authoring tool.</summary>
         public void Wire(DecalProjector prefab) => mark = prefab;
 
+        /// <summary>The projector prefab. Chalk outlines copy it, so they render exactly like the blood on the same ground.</summary>
+        internal DecalProjector Template => mark;
+
         private void Awake()
         {
             marks = new DecalProjector[capacity];
@@ -65,7 +68,8 @@ namespace Rossi.Gameplay
                 ground.y = Mathf.Abs(point.x) > 5.4f ? .135f : 0;
                 Stamp(ground, Vector3.down, Vector3.Cross(Vector3.down, along), splashWidth * Random.Range(.75f, 1.25f), Random.Range(2, 4), false);
             }
-            if (!Physics.Raycast(point, direction, out var wall, wallReach) || Mathf.Abs(wall.normal.y) > .4f) return;
+            // Only houses catch blood. Anything with a body of its own is a person, and a stamp would paint the whole face red.
+            if (!Physics.Raycast(point, direction, out var wall, wallReach) || wall.rigidbody || Mathf.Abs(wall.normal.y) > .4f) return;
             Stamp(wall.point, -wall.normal, Vector3.up, splashWidth * 1.2f, 2, false);
         }
 

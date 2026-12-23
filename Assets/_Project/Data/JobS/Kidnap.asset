@@ -15,8 +15,10 @@ MonoBehaviour:
   kind: 7
   title: Kidnap
   description: Take the keeper to our cellar. The relatives pay a ransom, or you make them talk first.
+  onPerson: Take him alive and walk him to our cellar. His family pays, unless they come for him first.
   progress: Forcing the keeper out
   tier: 1
+  style: 3
   icon: mask
   skill: 2
   chance: 66

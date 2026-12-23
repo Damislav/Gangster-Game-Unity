@@ -84,6 +84,17 @@ MonoBehaviour:
     charm: 3
     nerve: 8
     portrait: {fileID: 2800000, guid: de031258b5c569f488e38f9961c53336, type: 2}
+  rivals:
+  - Carlo Vitale
+  - Santo Grasso
+  - Gemma Vitale
+  - Renzo Falco
+  - Tullio Neri
+  - Fausto Moretti
+  - Ugo Barone
+  - Bianca Moretti
+  - Leo Sartori
+  - Ezio Monti
   stillFamily: Vitale
   diningFamily: Moretti
   stillAggression: 80
@@ -108,24 +119,27 @@ MonoBehaviour:
   - {r: 0.82, g: 0.84, b: 0.87, a: 1}
   clothMotion: 1
   hairMotion: 1
-  motion:
-  - {fileID: 7400000, guid: d556ab52e17604958b19876c5f242758, type: 3}
-  - {fileID: 7400002, guid: b66f8acee7ee641368d5576908507a23, type: 3}
-  - {fileID: 7400000, guid: b66f8acee7ee641368d5576908507a23, type: 3}
-  - {fileID: 7400002, guid: c79d18b7598993246a99ebc7c22b5f0d, type: 3}
-  - {fileID: 7400000, guid: a93a4e65ce9cf4f9696d7a46ad73d299, type: 3}
+  motion: {fileID: 11400000, guid: af65c27affa66b446b1ba48fec3f4ca0, type: 2}
   muzzleVelocity: 305
   dispersion: 0.063
   shotSeconds: 1.35
   shotDamage: 17
   coverReduction: 55
+  moveSeconds: 3.2
+  burstShots: 3
+  dashPace: 4.4
+  advancePace: 1.5
+  hurtPercent: 45
+  punchSeconds: 0.75
+  punchDamage: 6
+  punchReach: 1.25
   peaceSeconds: 90
   tribute: 60
   gift: 35
   cycle: 8
   washPercent: 80
-  truckCapacity: 4
-  truckSpeed: 5
+  truckCapacity: 14
+  truckSpeed: 8
   decay: 3
   threshold: 65
   witness: 6
@@ -144,7 +158,7 @@ MonoBehaviour:
   reportHeat: 14
   patrolSpeed: 10
   arrestSeconds: 3
-  bleedSeconds: 60
+  bleedSeconds: 90
   ambulanceSpeed: 10
   stretcherSeconds: 4
   recruitSeconds: 45
@@ -162,6 +176,7 @@ MonoBehaviour:
   - Nina Valenti
   - Aurelio Riva
   underworld: {fileID: 11400000, guid: 2a8a0f9ccb63ece4ba5834de14d57bfe, type: 2}
+  neighbourhood: {fileID: 11400000, guid: 5e9a4ae824e77ca41b99ebf839d598bd, type: 2}
   compound:
   - title: Rowhouse
     cost: 0

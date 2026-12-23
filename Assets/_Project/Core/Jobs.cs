@@ -39,31 +39,45 @@ namespace MafiaSim.Core
                 Marks[s] = new Mark
                 {
                     Kind = MarkKind.Business, Name = Catalog[s].Name, Door = Catalog[s].Door, Nerve = rules.ManagerNerve, Fee = rules.ManagerFee,
-                    Keeper = rules.Managers != null && s < rules.Managers.Length ? rules.Managers[s] : "The manager", Protector = -1, Holder = -1, Bomber = -1
+                    Keeper = Person(rules.Managers != null && s < rules.Managers.Length ? rules.Managers[s] : "The manager", out string trade), Trade = trade, Protector = -1, Holder = -1, Bomber = -1
                 };
             for (int k = 0; k < rules.Shops.Length; k++)
             {
                 var shop = rules.Shops[k];
                 Marks[Catalog.Length + k] = new Mark
                 {
-                    Kind = shop.Kind, Name = shop.Name, Keeper = shop.Keeper, Door = shop.Door, Nerve = shop.Nerve, Fee = shop.Fee,
-                    Protector = -1, Holder = -1, Bomber = -1, Stock = shop.Kind == MarkKind.Smuggler ? rules.SmugglerGuns : 0
+                    Kind = shop.Kind, Name = shop.Name, Keeper = Person(shop.Keeper, out string trade), Trade = trade, Door = shop.Door, Nerve = shop.Nerve, Fee = shop.Fee,
+                    Protector = shop.Protector, Holder = -1, Bomber = -1, Stock = shop.Kind == MarkKind.Smuggler ? rules.SmugglerGuns : 0
                 };
             }
             fear = new int[Marks.Length * 3];
+            // Whoever pays at the start has a reason to, but the fear fades unless somebody comes by.
+            for (int m = Catalog.Length; m < Marks.Length; m++)
+                if (Marks[m].Protector >= 0) fear[m * 3 + Marks[m].Protector] = Math.Min(100, Marks[m].Nerve + HabitFear);
             Tasks = new JobTask[Crew.Length];
             Reports = new JobReport[Remembered];
             Raiding = new bool[Catalog.Length];
             armed = new bool[Crew.Length];
             fatal = new bool[Crew.Length];
+            OpenContracts();
             Stores = new Armoury[Families.Length];
             for (int f = 0; f < Families.Length; f++)
             {
                 Stores[f].Guns = rules.StartingGuns[f];
                 ArmBest(f);
             }
-            if (Emergency != null) Witnesses = new Witness[Marks.Length];
-            News = "Guns are scarce. Only armed soldiers can raid, kill or take a business.";
+            if (Emergency != null) Witnesses = NoWitnesses(Marks.Length);
+            News = "Guns are scarce. Without one a soldier fights with bare fists.";
+        }
+
+        private const int HabitFear = 20;           // fear above the nerve of an address that already pays when the game starts
+
+        // Catalogs write "Alfonso Rizzo, distiller". The trade is optional.
+        private static string Person(string text, out string trade)
+        {
+            int comma = text == null ? -1 : text.IndexOf(',');
+            trade = comma < 0 ? null : text.Substring(comma + 1).Trim();
+            return comma < 0 ? text : text.Substring(0, comma).Trim();
         }
 
         // ---------------------------------------------------------------- questions
@@ -101,7 +115,9 @@ namespace MafiaSim.Core
         // Which jobs make sense at which address, before asking about people or equipment.
         private bool Fits(JobKind kind, int mark)
         {
+            if (kind == JobKind.Talk) return true;                                      // everybody has two ears
             if (kind is JobKind.BuyGun or JobKind.BuyBomb or JobKind.BuyPetrol) return Marks[mark].Kind == MarkKind.Smuggler;
+            if (kind is JobKind.Protect or JobKind.Ambush) return false;                // these follow a person or a truck
             if (Marks[mark].Kind == MarkKind.Smuggler) return false;
             if (mark >= Catalog.Length) return kind != JobKind.RobArmoury;
             return Catalog[mark].Kind switch
@@ -118,7 +134,7 @@ namespace MafiaSim.Core
             if (Jobs == null || Result != Outcome.Playing || (uint)member >= Crew.Length || (uint)mark >= Marks.Length || Crew[member].Condition != Condition.Active)
                 return Obstacle.Unavailable;
             int family = Crew[member].Family;
-            if (!Fits(kind, mark)) return Obstacle.WrongPlace;
+            if (kind == JobKind.Rescue ? Captive(mark, family) < 0 : !Fits(kind, mark)) return Obstacle.WrongPlace;
             var place = Standing(kind, mark, family);
             if (place != Obstacle.None) return place;
             var job = Jobs.Jobs[(int)kind];
@@ -136,13 +152,16 @@ namespace MafiaSim.Core
         {
             ref var target = ref Marks[mark];
             int owner = Holding(mark);
+            if (kind == JobKind.Rescue) return Contested(mark) ? Obstacle.Contested : Obstacle.None;     // a truce does not open a cellar
+            if (kind == JobKind.Talk) return target.State is KeeperState.Held or KeeperState.Dead || KeeperAway(mark) ? Obstacle.NobodyThere : Obstacle.None;
             if (owner == family) return Obstacle.OwnBusiness;
             if (owner >= 0 && AtPeace(family, owner) || target.Protector >= 0 && target.Protector != family && AtPeace(family, target.Protector)) return Obstacle.Truce;
-            if (kind == JobKind.Torture) return target.State == KeeperState.Held && target.Holder == family ? Obstacle.None : Obstacle.NeedsCaptive;
+            if (kind == JobKind.Torture) 
+                return target.State == KeeperState.Held && target.Holder == family && (Residents == null || Residents[keepers[mark]].Place == Whereabouts.Cellar) ? Obstacle.None : Obstacle.NeedsCaptive;
             if (Contested(mark) && !(kind == JobKind.Raid && Challenger[mark] == family)) return Obstacle.Contested;
             if (mark < Catalog.Length && Catalog[mark].Kind == Site.Precinct) return Obstacle.None;
             bool person = kind is JobKind.Threaten or JobKind.BeatUp or JobKind.BreakKnees or JobKind.Kidnap or JobKind.Extort or JobKind.Bribe || kind == JobKind.Kill && Soldier(mark) < 0;
-            if (person && target.State is KeeperState.Held or KeeperState.Dead) return Obstacle.NobodyThere;
+            if (person && (target.State is KeeperState.Held or KeeperState.Dead || KeeperAway(mark))) return Obstacle.NobodyThere;
             bool building = kind is JobKind.Vandalize or JobKind.Raid or JobKind.Torch or JobKind.Bomb or JobKind.Extort;
             if (building && Shut(mark)) return Obstacle.Closed;
             if (kind == JobKind.Extort && target.Protector == family) return Obstacle.AlreadyPays;
@@ -164,11 +183,15 @@ namespace MafiaSim.Core
         }
 
         private bool Same(int member, JobKind kind, int mark, int family) =>
-            Tasks[member].Active && Tasks[member].Kind == kind && Tasks[member].Mark == mark && Crew[member].Family == family;
+            Tasks[member].Active && Tasks[member].Aim == Aim.Address && Tasks[member].Kind == kind && Tasks[member].Mark == mark && Crew[member].Family == family;
 
         private bool GunmanOn(JobKind kind, int mark, int family)
         {
-            if (kind == JobKind.Raid && Holding(mark) >= 0) return false;      // everyone in a firefight needs a weapon
+            if (kind == JobKind.Raid && Holding(mark) >= 0)         // one gunman leads a raid, the others may bring their fists
+            {
+                for (int i = 0; i < Crew.Length; i++) if (Crew[i].Family == family && Crew[i].Order == Order.Takeover && Crew[i].Destination == mark && armed[i]) return true;
+                return false;
+            }
             for (int i = 0; i < Crew.Length; i++) if (Same(i, kind, mark, family) && armed[i]) return true;
             return false;
         }
@@ -256,6 +279,7 @@ namespace MafiaSim.Core
         {
             ref var task = ref Tasks[member];
             if (!task.Active) { Crew[member].Order = Order.Move; return; }
+            if (task.Aim != Aim.Address) return;                    // people and trucks move, so UpdateContracts follows them
             int now = (int)Clock.Ticks;
             if (task.Started == 0)
             {
@@ -283,11 +307,16 @@ namespace MafiaSim.Core
             AddHeat(family, success ? job.Heat : job.Heat / 2);
             Provoke(family, mark, job.Tension);
             // A keeper on the payroll keeps the neighbours quiet. A bomb raises the alarm when it goes off.
-            if (kind != JobKind.Bomb && Marks[mark].QuietUntil <= Clock.Ticks && Roll(job.Witness)) Alarm(mark, family);
-            Reports[Reported++ % Remembered] = new JobReport { Kind = kind, Mark = mark, Member = member, Success = success, Tick = (int)Clock.Ticks };
+            bool seen = kind != JobKind.Bomb && Marks[mark].QuietUntil <= Clock.Ticks && Roll(job.Witness);
+            int keeper = KeeperOf(mark);
+            string words = Answer(kind, success, family, Fear(mark, family), keeper);
+            Reports[Reported++ % Remembered] = new JobReport { Kind = kind, Mark = mark, Member = member, Success = success, Tick = (int)Clock.Ticks, Words = words };
             Dismiss(kind, mark, family);
             if (success) Succeed(member, family, kind, mark, job);
             else Fail(member, family, kind, mark);
+            if (kind == JobKind.Talk && family == 0) News = Marks[mark].Keeper + ": " + words;
+            // Last, so the news of a witness is not covered by the news of the job.
+            if (seen) Alarm(mark, family, member, kind, keeper, Marks[mark].Door);
         }
 
         // Everyone on this job is free again.
@@ -306,8 +335,15 @@ namespace MafiaSim.Core
         private void Fail(int member, int family, JobKind kind, int mark)
         {
             ref var target = ref Marks[mark];
+            if (kind == JobKind.Talk) return;                       // a refused conversation costs nothing
             fear[mark * 3 + family] = Math.Max(0, Fear(mark, family) - 6);
             string who = Crew[member].Nickname;
+            if (kind == JobKind.Rescue && Catalog[mark].Kind == Site.Precinct)
+            {
+                Book(member);
+                if (family == 0) News = who + " was caught at the cells and can stay there now.";
+                return;
+            }
             if (kind == JobKind.RobArmoury)
             {
                 Book(member);
@@ -324,18 +360,20 @@ namespace MafiaSim.Core
             ref var target = ref Marks[mark];
             Families[family].Respect += job.Respect;
             Frighten(mark, family, job.Fear);
+            if (kind is JobKind.Threaten or JobKind.BeatUp or JobKind.BreakKnees) FrightenKeeper(mark, family, job.Fear);
             if (job.CloseTicks > 0 && kind != JobKind.Bomb) target.ClosedUntil = (int)Clock.Ticks + job.CloseTicks;
             switch (kind)
             {
                 case JobKind.Threaten: Tell(family, mark, target.Keeper + " understood the message.", "Somebody threatened " + target.Keeper + "."); break;
-                case JobKind.BeatUp: Injure(ref target); Tell(family, mark, target.Keeper + " took a beating and will think twice.", target.Keeper + " was beaten up."); break;
+                case JobKind.BeatUp: Injure(ref target); HurtKeeper(mark, KeeperDamage, false); Tell(family, mark, target.Keeper + " took a beating and will think twice.", target.Keeper + " was beaten up."); break;
                 case JobKind.Vandalize: Tell(family, mark, target.Name + " is full of broken glass.", target.Name + " was smashed up."); break;
                 case JobKind.Extort: target.Protector = family; Tell(family, mark, target.Name + " now pays us $" + target.Fee + " for protection.", target.Name + " pays somebody else now."); break;
                 case JobKind.Bribe: BuySilence(family, mark); break;
                 case JobKind.Raid: Rob(family, mark, job.Payout); break;
-                case JobKind.BreakKnees: Injure(ref target); Tell(family, mark, target.Keeper + " will not walk for a while.", target.Keeper + " is in plaster up to the hips."); break;
+                case JobKind.BreakKnees: Injure(ref target); HurtKeeper(mark, KeeperDamage, true); Tell(family, mark, target.Keeper + " will not walk for a while.", target.Keeper + " is in plaster up to the hips."); break;
                 case JobKind.Kidnap: Take(member, family, mark); break;
-                case JobKind.Kill: Murder(family, mark); break;
+                case JobKind.Kill: Murder(member, family, mark); break;
+                case JobKind.Rescue: BreakOut(family, mark); break;
                 case JobKind.Bomb: Plant(member, family, mark); break;
                 case JobKind.Torch: Burn(family, mark, job.CloseTicks); break;
                 case JobKind.Torture: Break(family, mark, job.Payout); break;
@@ -361,6 +399,7 @@ namespace MafiaSim.Core
                 return;
             }
             Marks[mark].QuietUntil = (int)Clock.Ticks + Jobs.BribeTicks;
+            FrightenKeeper(mark, family, 0);                        // an envelope also buys what the keeper saw
             Tell(family, mark, Marks[mark].Keeper + " is on the payroll and will see nothing.", null);
         }
 
@@ -396,18 +435,19 @@ namespace MafiaSim.Core
             target.State = KeeperState.Held;
             target.Holder = family;
             target.BackTick = (int)Clock.Ticks + Jobs.RansomTicks;
-            var home = Catalog[Crew[member].Home].Door;
-            Assign(member, Order.Move, -1, home);
+            if (Residents != null) Seize(keepers[mark], member);
+            else SendHome(member);
             Tell(family, mark, target.Keeper + " is in our cellar. The relatives are counting money.", target.Keeper + " has vanished.");
         }
 
-        private void Murder(int family, int mark)
+        private void Murder(int member, int family, int mark)
         {
             ref var target = ref Marks[mark];
             int soldier = Soldier(mark);
             if (soldier >= 0)
             {
                 string name = Crew[soldier].Nickname;
+                Swear(Crew[soldier].Family, member);
                 Crew[soldier].Health = 0;
                 if (!Collapse(soldier)) Hospital(soldier);
                 else
@@ -419,12 +459,12 @@ namespace MafiaSim.Core
                 else if (Holding(mark) == 0) News = name + " was shot at " + target.Name + ".";
                 return;
             }
-            target.State = KeeperState.Dead;
-            target.BackTick = target.ClosedUntil = (int)Clock.Ticks + Jobs.MournTicks;
-            target.Protector = -1;
+            string victim = target.Keeper;
+            if (Residents != null) Slay(keepers[mark]);             // that very person dies, not only the shop
+            MournKeeper(mark);
             // Word travels. Every other keeper on the street hears who did it.
             for (int m = 0; m < Marks.Length; m++) if (m != mark) Frighten(m, family, 8);
-            Tell(family, mark, target.Keeper + " is dead. The whole street knows who we are.", target.Keeper + " was murdered.");
+            Tell(family, mark, victim + " is dead. The whole street knows who we are.", victim + " was murdered.");
         }
 
         private void Plant(int member, int family, int mark)
@@ -456,8 +496,13 @@ namespace MafiaSim.Core
             if (mark < Catalog.Length) Buildings[mark].Till = Buildings[mark].InputStock = Buildings[mark].OutputStock = 0;
             for (int i = 0; i < Crew.Length; i++)
                 if (Crew[i].Condition == Condition.Active && Crew[i].Location.Distance(target.Door) < Jobs.BlastRadius) Hurt(i, Jobs.BlastDamage);
-            if (target.State == KeeperState.Fine) Injure(ref target);
-            Alarm(mark, family);
+            if (target.State == KeeperState.Fine)
+            {
+                Injure(ref target);
+                HurtKeeper(mark, Jobs.BlastDamage, false);
+            }
+            if (town != null) Scare(target.Door, town.Hearing);
+            Alarm(mark, family, -1, JobKind.Bomb, KeeperOf(mark), target.Door);
             Tell(family, mark, target.Name + " blew up. They heard it in Brooklyn.", "A bomb tore through " + target.Name + "!");
         }
 
@@ -476,6 +521,7 @@ namespace MafiaSim.Core
             ref var target = ref Marks[mark];
             Families[family].Dirty += payout;
             Free(ref target, KeeperState.Hurt);
+            Unchain(KeeperOf(mark));
             target.Protector = family;
             Tell(family, mark, target.Keeper + " gave up the safe, $" + payout + ", and signed the papers.", target.Keeper + " came back in pieces.");
         }
@@ -539,7 +585,13 @@ namespace MafiaSim.Core
                 ref var target = ref Marks[m];
                 if (target.Bomber >= 0 && now >= target.FuseTick) Explode(m);
                 if (target.State == KeeperState.Fine || now < target.BackTick) continue;
-                if (target.State == KeeperState.Held) Ransom(m, ref target);
+                if (target.State == KeeperState.Held)
+                {
+                    // Nobody pays before the cellar door is closed.
+                    if (Residents != null && Residents[keepers[m]].Place != Whereabouts.Cellar) target.BackTick = now + Rules.Frequency;
+                    else Ransom(m, ref target);
+                }
+                else if (target.State == KeeperState.Dead && Residents != null) Inherit(m);
                 else target.State = KeeperState.Fine;
             }
             int smuggler = Smuggler;
@@ -551,6 +603,7 @@ namespace MafiaSim.Core
             int family = target.Holder, sum = Jobs.Jobs[(int)JobKind.Kidnap].Payout;
             Families[family].Dirty += sum;
             Free(ref target, KeeperState.Hurt);
+            Unchain(KeeperOf(mark));
             Tell(family, mark, "The ransom came in, $" + sum + ". " + target.Keeper + " is home again.", target.Keeper + " is back. Somebody paid.");
         }
 
@@ -584,13 +637,20 @@ namespace MafiaSim.Core
         private void PlanJobs(int family)
         {
             ArmBest(family);
+            // Beaten soldiers see a doctor before they work again.
+            for (int i = family * PlayerCount; i < (family + 1) * PlayerCount; i++)
+                if (Crew[i].Health * 100 < maxHealth[i] * Jobs.BeatenHealth && foe[i] < 0 && Crew[i].Condition == Condition.Active && Spare(i)) Treat(i);
             int member = Idle(family);
             if (member < 0) return;
             int drive = War.Aggression[family], guns = Stores[family].Guns;
             for (int i = family * PlayerCount; i < (family + 1) * PlayerCount; i++) if (armed[i]) guns++;
             int smuggler = Smuggler;
             if (smuggler >= 0 && guns < 4 && Purse(family) > Jobs.Jobs[(int)JobKind.BuyGun].Price + War.Fee && StartJob(member, JobKind.BuyGun, smuggler) == Obstacle.None) return;
+            if (FreeOurOwn(family)) return;
+            if (SilenceWitness(family, member)) return;
             if (Families[family].Heat >= Rules.RaidHeat - 10) return;          // lie low
+            if (Avenge(family)) return;
+            if (drive >= 60 && RobDelivery(family)) return;
             if (drive >= 60 && Strike(member, family, smuggler)) return;
             int target = BestShop(family);
             if (target < 0) return;
@@ -612,10 +672,10 @@ namespace MafiaSim.Core
             return false;
         }
 
-        private int Idle(int family)
+        private int Idle(int family, bool gun = false)
         {
             for (int i = (family + 1) * PlayerCount - 1; i >= family * PlayerCount; i--)
-                if (Crew[i].Condition == Condition.Active && !Crew[i].Travelling && Chasing(i) < 0 && Spare(i)) return i;
+                if (Crew[i].Condition == Condition.Active && !Crew[i].Travelling && Chasing(i) < 0 && foe[i] < 0 && (!gun || armed[i]) && Spare(i)) return i;
             return -1;
         }
 
@@ -623,6 +683,7 @@ namespace MafiaSim.Core
         private bool Spare(int member)
         {
             int site = Crew[member].Destination;
+            if (Leading(member)) return false;
             return Crew[member].Order switch
             {
                 Order.Move => true,
@@ -638,7 +699,7 @@ namespace MafiaSim.Core
             int best = -1, easiest = int.MaxValue;
             for (int m = Catalog.Length; m < Marks.Length; m++)
             {
-                if (Marks[m].Kind != MarkKind.Shop || Marks[m].Protector == family || Shut(m) || Marks[m].State is KeeperState.Dead or KeeperState.Held) continue;
+                if (Marks[m].Kind == MarkKind.Smuggler || Marks[m].Protector == family || Shut(m) || Marks[m].State is KeeperState.Dead or KeeperState.Held) continue;
                 if (Marks[m].Protector >= 0 && AtPeace(family, Marks[m].Protector)) continue;
                 int work = FearNeeded(m, family) - Fear(m, family) + (int)Marks[m].Door.Distance(Catalog[Crew[family * PlayerCount].Home].Door) / 4;
                 if (work < easiest) { easiest = work; best = m; }
@@ -652,12 +713,16 @@ namespace MafiaSim.Core
         private static bool OnMulberry(Point p) => Math.Abs(p.X) < Corner;
 
         // Shops on the cross street are reached round the corner, never through the houses.
-        private static Point Route(Point from, Point to)
+        private Point Route(Point from, Point to)
         {
+            if (town != null) return GridRoute(from, to);
             bool straight = OnMulberry(from) && OnMulberry(to) || Math.Abs(from.Z) < Corner && Math.Abs(to.Z) < Corner;
             if (straight) return to;
             var side = OnMulberry(from) ? to : from;
-            return new Point(side.X < 0 ? -Walkway : Walkway, side.Z);
+            return Last(from, new Point(side.X < 0 ? -Walkway : Walkway, side.Z), to);
         }
+
+        // Standing on the corner of the walkway already: the last steps go straight to a door set back from the street.
+        private static Point Last(Point from, Point corner, Point to) => from.Distance(corner) < .05f ? to : corner;
     }
 }

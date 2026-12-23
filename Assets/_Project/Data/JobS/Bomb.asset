@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Plant the cigar box and get clear. It wrecks the business and hurts everybody nearby, friends included.
   progress: Setting the clock
   tier: 2
+  style: 3
   icon: bomb
   skill: 2
   chance: 82

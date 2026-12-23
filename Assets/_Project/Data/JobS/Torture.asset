@@ -17,6 +17,7 @@ MonoBehaviour:
   description: A captive tells us where the safe is and signs the shop over to our protection.
   progress: Asking questions in the cellar
   tier: 2
+  style: 3
   icon: chair
   skill: 0
   chance: 85

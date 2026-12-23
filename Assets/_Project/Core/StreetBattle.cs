@@ -10,6 +10,17 @@ namespace MafiaSim.Core
     {
         public int Interval, Damage, CoverPercent, PeaceTicks, Tribute, Gift;
         public float Velocity=305, Dispersion=.063f;
+        /// <summary>Average ticks between two changes of position. Zero keeps everybody at the first place.</summary>
+        public int MoveTicks;
+        /// <summary>Quick shots before a pause behind cover.</summary>
+        public int BurstShots=3;
+        /// <summary>Running and walking speed inside a fight, in metres per second.</summary>
+        public float DashPace=4.2f, AdvancePace=1.6f;
+        /// <summary>Fists: ticks between blows, damage before muscle, and reach in metres.</summary>
+        public int PunchTicks=15, PunchDamage=6;
+        public float PunchReach=1.05f;
+        /// <summary>Health in percent below which a soldier is slow and careful ones look for cover.</summary>
+        public int HurtPercent=45;
     }
 
     public struct Fighter
@@ -21,6 +32,14 @@ namespace MafiaSim.Core
         public System.Numerics.Vector3 End,Impact,Impulse;
         public Contact Contact,Wound;
         public int Victim;
+        /// <summary>Movement inside the fight and the place it leads to.</summary>
+        public Footwork Feet;
+        public Point Post;
+        /// <summary>Whether the soldier left cover on purpose.</summary>
+        public bool Open;
+        public int Burst, LastShot, NextMove;
+        /// <summary>Blows thrown so far, and the tick of the last blow received.</summary>
+        public int Punches, NextPunch, Grabbed;
     }
 
     public struct Relations
@@ -39,7 +58,8 @@ namespace MafiaSim.Core
         private void OpenTable()
         {
             if(Tactics.Interval<1 || Tactics.Damage<1 || Tactics.CoverPercent<0 || Tactics.CoverPercent>90 ||
-                Tactics.PeaceTicks<1 || Tactics.Tribute<1 || Tactics.Gift<1)throw new ArgumentException("Invalid tactical rules");
+                Tactics.PeaceTicks<1 || Tactics.Tribute<1 || Tactics.Gift<1 || Tactics.MoveTicks<0 || Tactics.BurstShots<1 ||
+                Tactics.PunchTicks<1 || Tactics.PunchDamage<0 || !(Tactics.PunchReach>0) || !(Tactics.DashPace>0) || !(Tactics.AdvancePace>0))throw new ArgumentException("Invalid tactical rules");
             StreetCover();
             Fighters=new Fighter[Crew.Length];
             hits=new int[Crew.Length];
@@ -146,13 +166,9 @@ namespace MafiaSim.Core
                 // Three car and two crate positions. Overflow uses the opposite side.
                 slot=parity<0?attempt:parity==0?(attempt<3?2*attempt:2*(attempt-3)+1):
                     (attempt<2?2*attempt+1:2*(attempt-2));
-                bool free=true;
-                for(int j=0;j<Crew.Length;j++)
-                    if(i!=j && Crew[j].Destination==a.Destination && Crew[j].Family==a.Family &&
-                        Crew[j].Order==a.Order && Fighters[j].Formation==f.Formation && Fighters[j].Slot==slot)
-                    {free=false;break;}
-                if(free)break;
+                if(SlotFree(i,slot))break;
             }
+            Calm(i);
             f.Slot=slot;
             a.Goal=Position(a.Destination,attack,f.Formation,slot);
             a.Travelling=a.Location.Distance(a.Goal)>.01f;
@@ -166,7 +182,7 @@ namespace MafiaSim.Core
             if(Crew[i].Order==Order.Guard || Crew[i].Order==Order.Takeover)Deploy(i);
         }
 
-        public bool InCover(int i)=>!Crew[i].Travelling && Fighters[i].Formation==Formation.Cover &&
+        public bool InCover(int i)=>!Crew[i].Travelling && Fighters[i].Formation==Formation.Cover && !Fighters[i].Open && Fighters[i].Feet==Footwork.Hold &&
             (Crew[i].Order==Order.Guard || Crew[i].Order==Order.Takeover);
 
         private bool Ready(int i,int s)
@@ -210,36 +226,34 @@ namespace MafiaSim.Core
         {
             for(int i=0;i<Crew.Length;i++)
             {
-                if(!Ready(i,s) || !Armed(i) || Fighters[i].NextShot>Clock.Ticks)continue;
+                if(!Ready(i,s))continue;
+                if(!Armed(i)){Brawl(i,Nearest(i,s));continue;}
+                Maneuver(i,s);
+                if(Fighters[i].NextShot>Clock.Ticks || Fighters[i].Feet==Footwork.Dash)continue;
                 ref var a=ref Crew[i];
                 ref var gun=ref Fighters[i];
                 int pick=-1;
                 float best=float.MaxValue;
                 for(int j=0;j<Crew.Length;j++)
                 {
-                    if(Crew[j].Family==a.Family || !Ready(j,s))continue;
+                    if(Crew[j].Family==a.Family || !Target(j,s))continue;
                     float score=a.Location.Distance(Crew[j].Location)+Crew[j].Health*.035f;
                     if(InCover(j) && gun.Formation!=Formation.Flank)score+=3;
+                    if(Ducked(j))score+=4;
                     if(score<best){best=score;pick=j;}
                 }
                 if(pick<0)continue;
                 gun.Aim=Crew[pick].Location;
                 gun.Shots++;
                 int delay=a.Order==Order.Operate?155:a.Stance==Stance.Aggressive?78:100;
-                gun.NextShot=(int)Clock.Ticks+Math.Max(1,Tactics.Interval*delay/100);
+                gun.LastShot=(int)Clock.Ticks;
+                gun.NextShot=(int)Clock.Ticks+NextShotDelay(i,Math.Max(1,Tactics.Interval*delay/100));
                 if(gun.Formation==Formation.Line && a.Order!=Order.Operate)
                     gun.NextShot-=Math.Max(0,Tactics.Interval/5);
                 Shoot(s,i,pick);
                 if(Emergency!=null)HearShots(s);
             }
-            for(int i=0;i<Crew.Length;i++)
-            {
-                if(hits[i]==0)continue;
-                Crew[i].Health=Math.Max(0,Crew[i].Health-hits[i]);
-                Fighters[i].HitTick=(int)Clock.Ticks;
-                hits[i]=0;
-                if(Crew[i].Health==0 && !Collapse(i))Hospital(i);
-            }
+            ApplyHits();
         }
     }
 }

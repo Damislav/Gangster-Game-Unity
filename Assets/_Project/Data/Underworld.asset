@@ -29,15 +29,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f1af0fe08c46e2a4c999e587849cccfd, type: 2}
   - {fileID: 11400000, guid: cd3e9c2863e3444478e34abcdf4b6b6a, type: 2}
   - {fileID: 11400000, guid: 65db8ef967ebad7448815a512529dd47, type: 2}
+  - {fileID: 11400000, guid: 76bab3334838f44449449854a3d8a084, type: 2}
+  - {fileID: 11400000, guid: 844ff1408d6b28a459dd156628707123, type: 2}
+  - {fileID: 11400000, guid: 926ed9d321739f246a4bc3a481b37607, type: 2}
+  - {fileID: 11400000, guid: 4b319f03321d4a9fa9d226817c52c157, type: 2}
   managers:
-  - The housekeeper
-  - The distiller
-  - Mr. Amato
-  - Dolly Marsh
-  - Chef Bruno
-  - The dispatcher
-  - The desk sergeant
-  - Sister Clare
+  - Assunta Greco, housekeeper
+  - Alfonso Rizzo, distiller
+  - Carlo Amato, grocer
+  - Dolly Marsh, hostess
+  - Bruno Ferrante, chef
+  - Walter Klein, dispatcher
+  - Thomas Doyle, desk sergeant
+  - Clare Moynihan, nursing sister
   managerLooks: 0c0000000b000000060000000a000000090000000d0000000800000007000000i
   startingGuns: 020000000300000002000000i
   smugglerGuns: 2
@@ -51,6 +55,18 @@ MonoBehaviour:
   healSeconds: 30
   mournSeconds: 80
   bribeSeconds: 120
+  personRansom: 160
+  grudgeSeconds: 90
+  kneeSeconds: 45
+  surpriseSeconds: 0.7
+  surrenderPercent: 65
+  beatenHealth: 50
+  retreatPercent: 30
+  rallyReach: 11
+  gunReach: 8.5
+  ambushReach: 3
+  cargoValue: 7
+  cargoGunPercent: 18
   fuseSeconds: 6
   blastRadius: 7
   blastDamage: 70

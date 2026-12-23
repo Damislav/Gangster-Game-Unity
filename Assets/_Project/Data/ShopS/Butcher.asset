@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 1
   shopName: Macelleria
-  keeper: Big Enzo
+  keeper: Enzo Basile
+  trade: butcher
   look: 9
   nerve: 65
   fee: 26

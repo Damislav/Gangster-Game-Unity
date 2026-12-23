@@ -15,6 +15,7 @@ MonoBehaviour:
   kind: 1
   shopName: Conti Tailoring
   keeper: Aldo Conti
+  trade: tailor
   look: 8
   nerve: 45
   fee: 20

@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6584a042965b0664c8efa4cd1a45b732, type: 3}
+  m_Name: Motion set
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.MotionSO
+  idle: {fileID: 7400000, guid: d556ab52e17604958b19876c5f242758, type: 3}
+  crouch: {fileID: 7400002, guid: c79d18b7598993246a99ebc7c22b5f0d, type: 3}
+  aim: {fileID: 7400000, guid: a93a4e65ce9cf4f9696d7a46ad73d299, type: 3}
+  walk:
+    clip: {fileID: 7400000, guid: b902ceed1016f504cb9949d5c7fd36f2, type: 3}
+    speed: 1.5
+    leftFoot: 0.25
+  run:
+    clip: {fileID: 7400000, guid: c63f72fd084b58f48aee5221a4429f51, type: 2}
+    speed: 3.4
+    leftFoot: 0
+  back:
+    clip: {fileID: 7400000, guid: cd3dc152a8698d94890a6312ab347ba1, type: 3}
+    speed: 1.41
+    leftFoot: 0.82
+  left:
+    clip: {fileID: 7400006, guid: e566a601721485e46863d1027d4d6d4e, type: 3}
+    speed: 1.13
+    leftFoot: 0.68
+  right:
+    clip: {fileID: 7400008, guid: e566a601721485e46863d1027d4d6d4e, type: 3}
+    speed: 1.06
+    leftFoot: 0.28
+  trot: {x: 2.1, y: 2.9}
+  cross:
+    clip: {fileID: 7400002, guid: 3c69204264c184db688c572c53c15b00, type: 3}
+    start: 0.67
+    contact: 1.21
+    end: 1.85
+    rate: 1.5
+    distance: 0.98
+  hook:
+    clip: {fileID: 7400002, guid: 687c90bad30a015408181d40c120d2c6, type: 3}
+    start: 0.6
+    contact: 1.12
+    end: 1.8
+    rate: 1.5
+    distance: 0.88
+  low:
+    clip: {fileID: 7400016, guid: 257e8e72f74ea4ad6b5e51374ad4b96f, type: 3}
+    start: 0
+    contact: 0.27
+    end: 0.66
+    rate: 0.8
+    distance: 0.92
+  kick:
+    clip: {fileID: 7400000, guid: f70fd2ffcd9c0874681d332c9e94c772, type: 3}
+    start: 0.35
+    contact: 0.9
+    end: 1.33
+    rate: 1.25
+    distance: 0.8
+  bat:
+    clip: {fileID: 7400000, guid: 6b6754727a425b241bd179af348a5153, type: 2}
+    start: 0.5
+    contact: 1.37
+    end: 2.1
+    rate: 1.35
+    distance: 1.05
+  ground: {fileID: 7400002, guid: 257e8e72f74ea4ad6b5e51374ad4b96f, type: 3}
+  groundTimes: {x: 1.6, y: 1, z: 0.3}
+  beat: 0.82
+  falls: {x: 0.38, y: 0.68}

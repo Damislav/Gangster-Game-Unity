@@ -14,6 +14,25 @@ namespace MafiaSim.Core
             Centre=centre; Size=size; Material=material;
         }
 
+        /// <summary>Whether a street position lies inside the footprint, grown by a margin.</summary>
+        public bool Contains(Point p,float margin)=>Math.Abs(p.X-Centre.X)<Size.X*.5f+margin && Math.Abs(p.Z-Centre.Z)<Size.Z*.5f+margin;
+
+        /// <summary>Whether a straight walk crosses the footprint, grown by a margin.</summary>
+        public bool Crosses(Point from,Point to,float margin,out float enter)
+        {
+            enter=0;
+            float leave=1;
+            return Clip(from.X,to.X-from.X,Centre.X-Size.X*.5f-margin,Centre.X+Size.X*.5f+margin,ref enter,ref leave)
+                && Clip(from.Z,to.Z-from.Z,Centre.Z-Size.Z*.5f-margin,Centre.Z+Size.Z*.5f+margin,ref enter,ref leave);
+        }
+
+        /// <summary>One of four corners in walking order, moved away from the footprint.</summary>
+        public Point Corner(int index,float margin)
+        {
+            float x=Size.X*.5f+margin,z=Size.Z*.5f+margin;
+            return new Point(Centre.X+(index is 0 or 3?-x:x),Centre.Z+(index<2?-z:z));
+        }
+
         // Clip the whole swept segment, including rounds that cross an object in one step.
         public bool Sweep(Vector3 origin,Vector3 delta,out float enter)
         {
@@ -64,13 +83,27 @@ namespace MafiaSim.Core
             return ((x>>22^x)&65535)/32767.5f-1;
         }
 
+        // Cover that can stop a bullet fired away from any contested business.
+        private Barrier[] CoverNear(Point at)
+        {
+            for(int s=0;s<Obstacles.Length;s++)
+                if(Obstacles[s]!=null && Catalog[s].Door.Distance(at)<14)return Obstacles[s];
+            return Array.Empty<Barrier>();
+        }
+
+        // In a street fight only the people who take part can be hit.
+        private bool InFireLine(int j,int s,int source,int intended)=>s>=0?Target(j,s):
+            j==intended || foe[j]==source && Crew[j].Condition==Condition.Active;
+
+        private float Silhouette(int member)=>Ducked(member)?1.02f:InCover(member)?1.42f:1.84f;
+
         private void Shoot(int s,int source,int intended)
         {
             ref var gun=ref Fighters[source];
             var from=Crew[source].Location;
             var to=Crew[intended].Location;
             bool low=InCover(intended);
-            int seed=source*7919+gun.Shots*317+intended*17;
+            int seed=source*7919+gun.Shots*317+intended*17+(Maneuvers?(int)Clock.Ticks*29:0);
             float spread=Tactics.Dispersion*(Crew[source].Stance==Stance.Aggressive?1.32f:1);
             var origin=new Vector3(from.X,1.52f,from.Z);
             var aim=new Vector3(to.X,low?1.14f:1.32f,to.Z);
@@ -81,6 +114,7 @@ namespace MafiaSim.Core
             var pos=origin;
             float energy=1;
             int passed=0;
+            var barriers=s>=0?Obstacles[s]:CoverNear(from);
             gun.Contact=Contact.Miss;
             gun.Victim=-1;
             // Resolve the short street flight in 2 ms substeps within the firing tick.
@@ -91,7 +125,6 @@ namespace MafiaSim.Core
                 float first=2;
                 int hit=-1,objectId=-1;
                 Contact surface=Contact.Miss;
-                var barriers=Obstacles[s];
                 for(int k=0;k<barriers.Length;k++)
                 {
                     if((passed & (1<<k))!=0)continue;
@@ -100,9 +133,9 @@ namespace MafiaSim.Core
                 }
                 for(int j=0;j<Crew.Length;j++)
                 {
-                    if(j==source || !Ready(j,s))continue;
+                    if(j==source || !InFireLine(j,s,source,intended))continue;
                     var p=Crew[j].Location;
-                    float top=InCover(j)?1.42f:1.84f;
+                    float top=Silhouette(j);
                     var body=new Barrier(new Vector3(p.X,top*.5f,p.Z),new Vector3(.43f,top,.43f),Contact.Torso);
                     if(body.Sweep(pos,delta,out float t) && t<first)
                     {

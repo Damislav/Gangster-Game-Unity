@@ -15,8 +15,10 @@ MonoBehaviour:
   kind: 6
   title: Break knees
   description: A bat and a message nobody misunderstands.
+  onPerson: Beat him down and make sure he stays in hospital for a long time.
   progress: Swinging a bat
   tier: 1
+  style: 2
   icon: bat
   skill: 0
   chance: 78

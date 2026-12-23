@@ -15,6 +15,7 @@ MonoBehaviour:
   kind: 2
   shopName: Havana Cigars
   keeper: Lefty Cohen
+  trade: tobacconist
   look: 14
   nerve: 70
   fee: 0

@@ -12,9 +12,13 @@ namespace Rossi.UI
     {
         private static readonly string[,] controls =
         {
-            { "Move the camera", "W A S D" }, { "Turn", "Q  E" }, { "Zoom from street to map", "Mouse wheel" }, { "Pause, or choose a speed", "Space, 1 to 4" },
-            { "Choose a soldier", "Left click, Shift adds" }, { "Walk there, or open the jobs at a shop", "Right click" }, { "Take over, or run a business", "T,  F" }, { "Guard, or collect the till", "G,  C" },
-            { "Job board", "J" }, { "Cover, line, flank", "Z,  X,  V" }, { "Shelter behind cars, or crates", "U,  K" }, { "Stop a witness", "R" }, { "Send the wounded to hospital", "H" },
+            { "Give a job: portrait, job, then a marked target", "Three left clicks" }, { "Keep the job for the next target", "Shift + click" },
+            { "Cancel the job, close a menu", "Right click, Esc" }, { "Talk, threaten or attack anybody, jobs for a place", "Right click on it" },
+            { "Choose a soldier, add or remove one", "Left click, Shift" }, { "Choose several soldiers", "Drag a box" }, { "Everybody, or the next one", "Ctrl+A,  Tab" },
+            { "Fly to a soldier", "Double click portrait" }, { "Walk there in a loose group", "Right click on the street" }, { "Witnesses against us", "Eye beside the heat" },
+            { "Move the camera, turn", "W A S D,  Q E" }, { "Zoom, God mode", "Mouse wheel,  M" }, { "Pause, or choose a speed", "Space, 1 to 4" },
+            { "Job bar, or the full board", "J,  Shift+J" }, { "Take over, or run a business", "T,  F" }, { "Guard, or collect the till", "G,  C" },
+            { "Cover, line, flank", "Z,  X,  V" }, { "Shelter behind cars, or crates", "U,  K" }, { "Stop a running witness", "R" }, { "Send the wounded to hospital", "H" },
             { "Watch the fight", "B" }, { "Sit-down, or ledger", "P,  L" }, { "Police file", "I" }
         };
 
@@ -183,7 +187,7 @@ namespace Rossi.UI
             facts[4].text = person.Health + " of 100";
             facts[5].text = person.Loyalty + " of 100";
             facts[6].text = person.Arrests.ToString();
-            stamp.text = person.Condition switch { Condition.Booked => "IN CUSTODY", Condition.Recovering => "HOSPITAL", _ => person.Arrests > 0 ? "KNOWN" : "AT LARGE" };
+            stamp.text = person.Condition switch { Condition.Booked => "IN CUSTODY", Condition.Recovering => "HOSPITAL", Condition.Held => "MISSING", _ => person.Arrests > 0 ? "KNOWN" : "AT LARGE" };
         }
     }
 }

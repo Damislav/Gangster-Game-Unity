@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -31,6 +32,10 @@ namespace Rossi.Gameplay
         private const float StopLine = 8.6f;        // metres from the crossing centre to the stop line
         private const float Corner = 5.2f;          // radius of a right turn
         private const float Look = 22;              // metres a driver watches ahead
+        private const float Aside = .6f;            // metres toward the kerb when a truck or siren passes. More would touch the parked cars
+
+        private readonly List<Vector3> convoyAt = new(16), convoyWay = new(16);     // service vehicles of this frame
+        private float[] aside;
 
         private Vector3[] direction;
         private float[] length;
@@ -49,6 +54,12 @@ namespace Rossi.Gameplay
             lanes = streets; cars = pool; signals = plan;
         }
 
+        // The close camera must not look at the inside of a passing car.
+        internal void List(NearVehicles list)
+        {
+            foreach (var car in cars) list.Add(car.transform);
+        }
+
         private void Awake()
         {
             int n = cars.Length;
@@ -60,6 +71,7 @@ namespace Rossi.Gameplay
                 length[i] = axis.magnitude;
                 direction[i] = axis / length[i];
             }
+            aside = new float[n];
             lane = new int[n]; turnLane = new int[n];
             along = new float[n]; speed = new float[n]; blocked = new float[n];
             turnStart = new float[n]; turnDone = new float[n]; turnExit = new float[n];
@@ -94,6 +106,47 @@ namespace Rossi.Gameplay
             for (int i = 0; i < active; i++) Users.Add(cars[i].transform.position, cars[i].Length * .5f);
         }
 
+        /// <summary>Forget the service vehicles of the last frame.</summary>
+        internal void ClearConvoy()
+        {
+            convoyAt.Clear();
+            convoyWay.Clear();
+        }
+
+        /// <summary>Tell the drivers where a truck, the patrol car or the ambulance is, so they make room for it.</summary>
+        internal void Meet(Vector3 position, Vector3 forward)
+        {
+            convoyAt.Add(position);
+            convoyWay.Add(forward);
+        }
+
+        /// <summary>Whether an ambient car drives or waits in front of or beside a service vehicle in the same lane.</summary>
+        internal bool InFront(Vector3 position, Vector3 forward)
+        {
+            for (int i = 0; i < active; i++)
+            {
+                var car = cars[i].transform;
+                if (Vector3.Dot(car.forward, forward) < .8f) continue;
+                var gap = car.position - position;
+                float ahead = Vector3.Dot(gap, forward), right = Vector3.Dot(gap, Vector3.Cross(Vector3.up, forward));
+                if (ahead > -6 && ahead < 15 && right > -1.6f && right < 1.8f) return true;
+            }
+            return false;
+        }
+
+        // A service vehicle comes from behind or is passing right now.
+        private bool Overtaken(Vector3 here, Vector3 forward)
+        {
+            for (int k = 0; k < convoyAt.Count; k++)
+            {
+                if (Vector3.Dot(convoyWay[k], forward) < .8f) continue;
+                var gap = here - convoyAt[k];
+                float ahead = Vector3.Dot(gap, forward), right = Vector3.Dot(gap, Vector3.Cross(Vector3.up, forward));
+                if (ahead > -5.5f && ahead < 17 && right > -1 && right < 3) return true;
+            }
+            return false;
+        }
+
         /// <summary>Move every car.</summary>
         public void Drive(float dt, bool headlamps)
         {
@@ -111,6 +164,9 @@ namespace Rossi.Gameplay
             int road = lane[i];
             var forward = direction[road];
             var here = lanes[road].start + forward * along[i];
+            var right = Vector3.Cross(Vector3.up, forward);
+            aside[i] = Mathf.MoveTowards(aside[i], Overtaken(here, forward) ? Aside : 0, Mathf.Min(speed[i] * .2f + .05f, .8f) * dt);
+            here += right * aside[i];
             float half = cars[i].Length * .5f;
             float room = Users.Gap(here, forward, half, Look) - gap;
             if (blocked[i] > 9) room = Mathf.Max(room, 3);              // creep out of a rare standoff
@@ -120,7 +176,7 @@ namespace Rossi.Gameplay
             along[i] += step;
             blocked[i] = speed[i] < .2f ? blocked[i] + dt : 0;
             if (along[i] >= length[road]) Enter(i, OpenLane(Random.Range(0, lanes.Length)));
-            else Place(i, lanes[lane[i]].start + direction[lane[i]] * along[i], direction[lane[i]], step, dt);
+            else Place(i, lanes[lane[i]].start + direction[lane[i]] * along[i] + right * aside[i], direction[lane[i]], step, dt);
         }
 
         // Distance to the stop line when the light is red, or the search distance when the car may go.
@@ -153,7 +209,7 @@ namespace Rossi.Gameplay
 
         private void TryTurn(int i, float room)
         {
-            if (turnLane[i] >= 0 || room < Corner) return;
+            if (turnLane[i] >= 0 || room < Corner || aside[i] > .05f) return;
             int road = lane[i];
             var right = Vector3.Cross(Vector3.up, direction[road]);
             for (int k = 0; k < lanes.Length; k++)
@@ -202,7 +258,7 @@ namespace Rossi.Gameplay
         private void Enter(int i, int road)
         {
             lane[i] = road;
-            along[i] = 0;
+            along[i] = aside[i] = 0;
             turnLane[i] = -1;
             blocked[i] = 0;
         }

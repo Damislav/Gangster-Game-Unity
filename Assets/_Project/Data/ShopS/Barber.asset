@@ -15,6 +15,7 @@ MonoBehaviour:
   kind: 1
   shopName: Barber Shop
   keeper: Pippo Serra
+  trade: barber
   look: 3
   nerve: 35
   fee: 16

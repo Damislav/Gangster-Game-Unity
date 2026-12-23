@@ -33,7 +33,7 @@ Transform:
   m_Children:
   - {fileID: 1950612085715716693}
   - {fileID: 6997472555322933229}
-  - {fileID: 705295683587051622}
+  - {fileID: 4492412775728692191}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &7417599237220767699
@@ -78,9 +78,9 @@ MonoBehaviour:
   length: 4.7
   headlamps:
   - {fileID: 291638106255186191}
-  - {fileID: 4424260699340944668}
+  - {fileID: 8438908743027515140}
   beacon: {fileID: 0}
---- !u!1 &5224630940708729331
+--- !u!1 &4689017895690887333
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -88,9 +88,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 705295683587051622}
-  - component: {fileID: 4424260699340944668}
-  - component: {fileID: 1569659791070232124}
+  - component: {fileID: 4492412775728692191}
+  - component: {fileID: 8438908743027515140}
+  - component: {fileID: 2035405110017627314}
   m_Layer: 0
   m_Name: Headlamp
   m_TagString: Untagged
@@ -98,13 +98,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &705295683587051622
+--- !u!4 &4492412775728692191
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5224630940708729331}
+  m_GameObject: {fileID: 4689017895690887333}
   serializedVersion: 2
   m_LocalRotation: {x: 0.061039243, y: 0.017419854, z: -0.001065444, w: 0.9979828}
   m_LocalPosition: {x: 0.55, y: 0.93, z: 2.15}
@@ -113,13 +113,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 285067726797224397}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &4424260699340944668
+--- !u!108 &8438908743027515140
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5224630940708729331}
+  m_GameObject: {fileID: 4689017895690887333}
   m_Enabled: 0
   serializedVersion: 13
   m_Type: 0
@@ -178,13 +178,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 0
---- !u!114 &1569659791070232124
+--- !u!114 &2035405110017627314
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5224630940708729331}
+  m_GameObject: {fileID: 4689017895690887333}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a68c43fe1f2a47cfa234b5eeaa98012, type: 3}

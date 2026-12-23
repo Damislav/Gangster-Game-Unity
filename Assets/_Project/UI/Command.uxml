@@ -2,8 +2,11 @@
   <Style src="tokens.uss" />
   <Style src="hud.uss" />
   <Style src="sheets.uss" />
+  <Style src="orders.uss" />
   <ui:VisualElement name="city" picking-mode="Ignore">
     <ui:VisualElement name="map" picking-mode="Ignore" />
+    <!-- Odds over possible targets, name plates, the selection box and speech bubbles -->
+    <ui:VisualElement name="marks" picking-mode="Ignore" />
 
     <!-- Top bar -->
     <ui:VisualElement name="top" class="surface row">
@@ -23,6 +26,10 @@
           <ui:VisualElement class="gauge"><ui:VisualElement name="heatFill" class="level red" /></ui:VisualElement>
         </ui:VisualElement>
       </ui:VisualElement>
+      <ui:Button name="witnessTab" class="stat">
+        <ui:VisualElement class="icon witness" picking-mode="Ignore" />
+        <ui:VisualElement picking-mode="Ignore"><ui:Label text="WITNESSES" class="caption" picking-mode="Ignore" /><ui:Label name="witnessCount" class="figure" picking-mode="Ignore" /></ui:VisualElement>
+      </ui:Button>
       <ui:VisualElement class="grow" />
       <ui:VisualElement class="clock">
         <ui:Label text="3 JUNE 1931" class="caption" />
@@ -37,6 +44,14 @@
       </ui:VisualElement>
       <ui:Button name="openBooks" class="square"><ui:VisualElement class="icon ledger" picking-mode="Ignore" /></ui:Button>
       <ui:Button name="openSettings" class="square"><ui:VisualElement class="icon gear" picking-mode="Ignore" /></ui:Button>
+    </ui:VisualElement>
+
+    <!-- Balance of power, shown on the territory map -->
+    <ui:VisualElement name="empire" class="surface">
+      <ui:Label text="WHO RUNS LITTLE ITALY" class="deco heading" />
+      <ui:VisualElement name="shares" />
+      <ui:VisualElement name="shareNames" class="row between" />
+      <ui:Label text="GOD MODE. Click a portrait, a job, then a target. Or drag a portrait onto a place, a rival or a truck." class="caption hint" />
     </ui:VisualElement>
 
     <!-- Street alarm: a witness, a patrol car or an attack on the family -->
@@ -64,6 +79,7 @@
       <ui:VisualElement name="chart" class="surface">
         <ui:VisualElement name="plan" />
         <ui:Label name="band" class="caption" />
+        <ui:Button name="openMap"><ui:VisualElement class="icon map" picking-mode="Ignore" /><ui:Label name="mapText" text="God mode" picking-mode="Ignore" /><ui:Label text="M" class="key" picking-mode="Ignore" /></ui:Button>
       </ui:VisualElement>
       <ui:VisualElement name="books" class="surface">
         <ui:VisualElement class="row between"><ui:Label text="MIDNIGHT DEBT" class="deco heading" /><ui:Label name="progress" class="figure small" /></ui:VisualElement>
@@ -71,10 +87,16 @@
         <ui:Label name="task" class="copy" />
       </ui:VisualElement>
       <ui:VisualElement name="site" class="surface">
-        <ui:Label name="kind" class="caption" />
+        <ui:VisualElement class="row between"><ui:Label name="kind" class="caption grow" /><ui:Button name="closeSite" text="X" /></ui:VisualElement>
         <ui:Label name="address" class="deco subtitle" />
+        <ui:Label name="postal" class="caption postal" />
         <ui:VisualElement name="facts" />
+        <ui:VisualElement name="people">
+          <ui:Label name="peopleTitle" text="PEOPLE HERE" class="deco heading" />
+          <ui:VisualElement name="tenants" />
+        </ui:VisualElement>
         <ui:VisualElement class="row">
+          <ui:Button name="siteJobs" text="Jobs here" class="grow primary" />
           <ui:Button name="inspect" text="Look inside" class="grow" />
           <ui:Button name="locate" text="Go there" class="grow" />
         </ui:VisualElement>
@@ -123,6 +145,35 @@
       </ui:VisualElement>
     </ui:VisualElement>
 
+    <!-- Job picker: four categories, and the jobs of the open one as cards. It takes the place of the orders. -->
+    <ui:VisualElement name="jobBar" class="surface">
+      <ui:VisualElement class="row barHead">
+        <ui:VisualElement name="barFace" />
+        <ui:VisualElement class="barWho"><ui:Label name="barName" class="deco subtitle" /><ui:Label name="barHint" class="caption" /></ui:VisualElement>
+        <ui:VisualElement name="barStyles" class="row grow" />
+        <ui:Button name="barClose" text="X" />
+      </ui:VisualElement>
+      <ui:VisualElement name="barCards" class="row" />
+      <ui:VisualElement class="row barFoot">
+        <ui:VisualElement class="grow barText"><ui:Label name="barFacts" class="barFacts" /><ui:Label name="barStory" class="copy barStory" /></ui:VisualElement>
+        <ui:VisualElement class="store"><ui:VisualElement class="icon gun" /><ui:Label name="barGuns" class="figure small" /></ui:VisualElement>
+        <ui:VisualElement class="store"><ui:VisualElement class="icon bomb" /><ui:Label name="barBombs" class="figure small" /></ui:VisualElement>
+        <ui:VisualElement class="store"><ui:VisualElement class="icon petrol" /><ui:Label name="barPetrol" class="figure small" /></ui:VisualElement>
+        <ui:VisualElement class="store"><ui:VisualElement class="icon cash" /><ui:Label name="barMoney" class="figure small" /></ui:VisualElement>
+        <ui:Button name="barBoard"><ui:Label text="All jobs" picking-mode="Ignore" /><ui:Label text="Shift J" class="key" picking-mode="Ignore" /></ui:Button>
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- The armed job, while the player chooses its target -->
+    <ui:VisualElement name="aimStrip" class="surface row">
+      <ui:VisualElement name="stripIcon" class="icon large" />
+      <ui:VisualElement class="grow">
+        <ui:VisualElement class="row"><ui:Label name="stripTitle" class="deco subtitle" /><ui:Label name="stripWho" class="caption stripWho" /></ui:VisualElement>
+        <ui:Label name="stripState" class="copy stripState" />
+      </ui:VisualElement>
+      <ui:Button name="stripCancel"><ui:Label text="Cancel" picking-mode="Ignore" /><ui:Label text="Esc" class="key" picking-mode="Ignore" /></ui:Button>
+    </ui:VisualElement>
+
     <!-- Job board: what the selected soldiers can do at the selected address -->
     <ui:VisualElement name="jobs" class="surface">
       <ui:VisualElement class="row jobHead">
@@ -137,6 +188,39 @@
       </ui:VisualElement>
       <ui:VisualElement name="jobColumns" />
       <ui:Label name="jobStory" class="copy" />
+    </ui:VisualElement>
+
+    <!-- Witnesses against the family, under the tab in the top bar -->
+    <ui:VisualElement name="witnessList" class="surface">
+      <ui:Label text="WITNESSES AGAINST US" class="deco heading" />
+      <ui:VisualElement name="witnessRows" />
+      <ui:Label name="witnessMore" class="caption witnessMore" />
+    </ui:VisualElement>
+
+    <!-- The name of the person under the mouse -->
+    <ui:VisualElement name="nameCard" class="surface" picking-mode="Ignore">
+      <ui:Label name="cardName" class="deco cardName" picking-mode="Ignore" />
+      <ui:Label name="cardRole" class="caption cardRole" picking-mode="Ignore" />
+      <ui:Label name="cardState" class="cardState" picking-mode="Ignore" />
+      <ui:VisualElement name="cardWarning" class="row warning" picking-mode="Ignore"><ui:VisualElement class="icon witness" picking-mode="Ignore" /><ui:Label name="cardStory" class="grow" picking-mode="Ignore" /></ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- The armed job at the mouse -->
+    <ui:VisualElement name="aimChip" picking-mode="Ignore">
+      <ui:Label name="chipTitle" class="chipTitle" picking-mode="Ignore" />
+      <ui:Label name="chipText" class="chipText" picking-mode="Ignore" />
+    </ui:VisualElement>
+
+    <!-- What to do with the person, the place or the truck under the mouse -->
+    <ui:VisualElement name="menu" class="surface">
+      <ui:VisualElement class="menuHead">
+        <ui:Label name="menuName" class="deco subtitle" />
+        <ui:Label name="menuRole" class="caption" />
+        <ui:Label name="menuState" class="menuState" />
+        <ui:VisualElement name="menuWarning" class="row warning"><ui:VisualElement class="icon witness" /><ui:Label name="menuStory" class="grow" /></ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="menuRows" />
+      <ui:Label name="menuReason" class="menuReason" />
     </ui:VisualElement>
 
     <!-- Controls card -->

@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Petrol through the door. All stock burns and the place stays closed.
   progress: Pouring petrol
   tier: 2
+  style: 3
   icon: flame
   skill: 2
   chance: 80

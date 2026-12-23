@@ -15,6 +15,7 @@ MonoBehaviour:
   kind: 1
   shopName: Ferramenta
   keeper: Gus Ricci
+  trade: ironmonger
   look: 11
   nerve: 55
   fee: 20

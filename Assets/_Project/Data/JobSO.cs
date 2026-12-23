@@ -3,6 +3,19 @@ using UnityEngine;
 
 namespace Rossi.Data
 {
+    /// <summary>How the player finds a job in the picker. The danger tier of the simulation stays separate.</summary>
+    public enum JobStyle
+    {
+        /// <summary>Nothing a policeman could object to.</summary>
+        Legal,
+        /// <summary>Against the law, but nobody gets hurt.</summary>
+        NonViolent,
+        /// <summary>Fists, bats and broken glass.</summary>
+        MildViolent,
+        /// <summary>Guns, captives, fire and bombs.</summary>
+        Extreme
+    }
+
     /// <summary>One job a soldier can be given, with its risk, its cost and the equipment it needs.</summary>
     [CreateAssetMenu(menuName = "Rossi/Job")]
     public sealed class JobSO : ScriptableObject
@@ -10,8 +23,10 @@ namespace Rossi.Data
         [Header("Job"), Tooltip("Which rule in the simulation this entry tunes.")] public JobKind kind;
         [Tooltip("Short name on the job board.")] public string title;
         [Tooltip("What happens, in one or two sentences."), TextArea(2, 4)] public string description;
+        [Tooltip("What happens when the job is aimed at a soldier instead of an address. Empty for jobs that need an address."), TextArea(2, 4)] public string onPerson;
         [Tooltip("Shown while the soldier works, followed by the address.")] public string progress;
-        [Tooltip("Column on the job board.")] public JobTier tier;
+        [Tooltip("Danger tier in the rules of the simulation.")] public JobTier tier;
+        [Tooltip("Category in the job picker.")] public JobStyle style;
         [Tooltip("Class name of the icon in tokens.uss.")] public string icon;
         [Header("Odds"), Tooltip("Skill that improves the odds.")] public Skill skill;
         [Tooltip("Success in percent for an average soldier. 100 never fails."), Range(0, 100)] public int chance = 80;

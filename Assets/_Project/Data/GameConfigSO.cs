@@ -43,6 +43,8 @@ namespace Rossi.Data
         [Tooltip("Fixed simulation steps per second."), Range(5,60)] public int frequency=20;
         [Tooltip("Speed when the scene opens. Use 0, 1, 2, 4 or 8.")] public int initialSpeed=0;
         [Tooltip("Starting members of the Rossi family.")] public CrewProfile[] crew;
+        [Tooltip("Names of the rival soldiers, first the distillery family and then the restaurant family. The first word is the name used on the street. The third soldier of every family wears a dress.")]
+        public string[] rivals={"Carlo Vitale","Santo Grasso","Gemma Vitale","Renzo Falco","Tullio Neri","Fausto Moretti","Ugo Barone","Bianca Moretti","Leo Sartori","Ezio Monti"};
         [Header("Territory"), Tooltip("Distillery family")] public string stillFamily="Vitale";
         [Tooltip("Restaurant family")] public string diningFamily="Moretti";
         [Range(0,100),Tooltip("Attack frequency and risk tolerance")] public int stillAggression=80;
@@ -58,12 +60,20 @@ namespace Rossi.Data
         [Tooltip("Hair shades")] public Color[] hair={new(.78f,.69f,.62f),new(.92f,.72f,.59f),new(.9f,.74f,.72f),new(.82f,.84f,.87f)};
         [Range(0,1.5f)] public float clothMotion=1;
         [Range(0,1.5f)] public float hairMotion=1;
-        [Tooltip("Idle, walk, run, crouch, aim")] public AnimationClip[] motion;
+        [Tooltip("Clips for standing, walking, fighting and falling, with their measurements.")] public MotionSO motion;
         [Header("Ballistics"),Range(100,650)] public float muzzleVelocity=305;
         [Range(.01f,.16f)] public float dispersion=.063f;
         [Header("Firefight"),Tooltip("Base seconds between shots"),Min(.1f)] public float shotSeconds=1.35f;
         [Tooltip("Base damage per shot"),Range(1,100)] public int shotDamage=17;
         [Tooltip("Damage blocked by cover in percent"),Range(0,90)] public int coverReduction=55;
+        [Tooltip("Average seconds before a fighter looks for another position. Zero keeps everybody at the first place."),Min(0)] public float moveSeconds=3.2f;
+        [Tooltip("Quick shots before a pause behind cover."),Range(1,6)] public int burstShots=3;
+        [Tooltip("Running speed between two positions in metres per second."),Min(.5f)] public float dashPace=4.4f;
+        [Tooltip("Walking speed with a raised gun."),Min(.2f)] public float advancePace=1.5f;
+        [Tooltip("Health in percent below which fighters slow down and careful ones stay behind cover."),Range(0,100)] public int hurtPercent=45;
+        [Header("Fists"),Tooltip("Seconds between two blows."),Min(.1f)] public float punchSeconds=.75f;
+        [Tooltip("Damage of a blow. Half of the soldier's muscle is added."),Range(0,60)] public int punchDamage=6;
+        [Tooltip("Reach in metres."),Min(.4f)] public float punchReach = 1.25f;
         [Header("Sit-down"),Tooltip("Truce length in seconds. Alliances last twice as long."),Min(1)] public int peaceSeconds=90;
         [Tooltip("Payment before adding tension"),Min(1)] public int tribute=60;
         [Tooltip("Cost to ease tensions"),Min(1)] public int gift=35;
@@ -95,6 +105,7 @@ namespace Rossi.Data
         [Tooltip("Seconds until a replacement arrives after a death."),Min(1)] public int recruitSeconds=45;
         [Tooltip("Names for replacements.")] public string[] recruits={"Sal Greco","Rita Conti","Carmine Russo","Pia Lombardi","Gino Ferraro","Dante Marino","Rocco Bellini","Tess Amato","Luca Serra","Bruno Costa","Nina Valenti","Aurelio Riva"};
         [Header("Underworld"),Tooltip("Jobs, weapons and protection. Without it every soldier is armed and jobs are off.")] public UnderworldSO underworld;
+        [Tooltip("Named people of the district. Empty means the default neighbourhood.")] public NeighbourhoodSO neighbourhood;
         [Header("Compound"),Tooltip("Levels of the family compound. The first is the starting level.")] public CompoundLevel[] compound=
         {
             new(){title="Rowhouse",cost=0,recoveryPercent=100},

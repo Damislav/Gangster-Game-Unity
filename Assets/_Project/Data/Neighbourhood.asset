@@ -1,0 +1,407 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14375ec27742f0d4692d68b36b8d2b27, type: 3}
+  m_Name: Neighbourhood
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.NeighbourhoodSO
+  women:
+  - Rosa
+  - Maria
+  - Giuseppina
+  - Concetta
+  - Filomena
+  - Carmela
+  - Assunta
+  - Angelina
+  - Lucia
+  - Teresa
+  - Anna
+  - Caterina
+  - Antonietta
+  - Francesca
+  - Rosaria
+  - Vincenza
+  - Grazia
+  - Nunzia
+  - Immacolata
+  - Annunziata
+  - Elvira
+  - Pasqualina
+  - Raffaela
+  - Serafina
+  - Agata
+  - Margherita
+  - Lina
+  - Bianca
+  - Elena
+  - Gemma
+  - Ida
+  - Olga
+  - Pia
+  - Stella
+  - Tina
+  - Vittoria
+  - Dolly
+  - Mimi
+  - Clare
+  - Bridget
+  - Mary
+  - Margaret
+  - Nora
+  - Kathleen
+  - Eileen
+  - Sadie
+  - Rachel
+  - Esther
+  - Sarah
+  - Rivka
+  - Leah
+  - Ruth
+  - Hannah
+  - Sophie
+  - Anna
+  - Helen
+  - Agnes
+  - Irene
+  - Wanda
+  - Jadwiga
+  - Stasia
+  - Frieda
+  - Gertrude
+  - Hilda
+  - Elsie
+  - Ida
+  - Lottie
+  - Mildred
+  - Dorothy
+  - Edna
+  - Florence
+  - Viola
+  - Josephine
+  - Louise
+  - Adele
+  - Clara
+  men:
+  - Giuseppe
+  - Giovanni
+  - Antonio
+  - Salvatore
+  - Vincenzo
+  - Francesco
+  - Luigi
+  - Pasquale
+  - Domenico
+  - Gennaro
+  - Carmine
+  - Raffaele
+  - Angelo
+  - Michele
+  - Pietro
+  - Carlo
+  - Alfonso
+  - Rocco
+  - Nicola
+  - Saverio
+  - Gaetano
+  - Filippo
+  - Bartolomeo
+  - Ottavio
+  - Umberto
+  - Emilio
+  - Aldo
+  - Enzo
+  - Livio
+  - Bruno
+  - Mario
+  - Sergio
+  - Tommaso
+  - Paolo
+  - Benito
+  - Arturo
+  - Cosimo
+  - Ignazio
+  - Leonardo
+  - Matteo
+  - Ercole
+  - Fortunato
+  - Patrick
+  - Michael
+  - Thomas
+  - John
+  - James
+  - Dennis
+  - Cornelius
+  - Francis
+  - Eamon
+  - Morris
+  - Isidore
+  - Abraham
+  - Samuel
+  - Max
+  - Benjamin
+  - Jacob
+  - Herman
+  - Louis
+  - Nathan
+  - Stanislaw
+  - Kazimierz
+  - Jozef
+  - Tadeusz
+  - Wladyslaw
+  - Henryk
+  - Otto
+  - Wilhelm
+  - Friedrich
+  - Karl
+  - Ernst
+  - Walter
+  - Harold
+  - Frank
+  - Joseph
+  - Charles
+  - Albert
+  - Edward
+  - George
+  - Henry
+  - Arthur
+  surnames:
+  - Bianchi
+  - Rossetti
+  - Esposito
+  - Romano
+  - Colombo
+  - Ricci
+  - Marino
+  - Greco
+  - Bruno
+  - Gallo
+  - Conti
+  - De Luca
+  - Mancini
+  - Costa
+  - Giordano
+  - Rizzo
+  - Lombardi
+  - Moretti
+  - Barbieri
+  - Fontana
+  - Santoro
+  - Mariani
+  - Rinaldi
+  - Caruso
+  - Ferrara
+  - Galli
+  - Martini
+  - Leone
+  - Longo
+  - Gentile
+  - Martinelli
+  - Vitale
+  - Serra
+  - Coppola
+  - De Santis
+  - D'Angelo
+  - Marchetti
+  - Parisi
+  - Villa
+  - Conte
+  - Ferraro
+  - Ferri
+  - Fabbri
+  - Bianco
+  - Marini
+  - Grasso
+  - Valentini
+  - Messina
+  - Sala
+  - De Angelis
+  - Gatti
+  - Pellegrini
+  - Palumbo
+  - Sanna
+  - Farina
+  - Rizzi
+  - Monti
+  - Cattaneo
+  - Morelli
+  - Amato
+  - Silvestri
+  - Mazza
+  - Testa
+  - Grassi
+  - Pellegrino
+  - Carbone
+  - Giuliani
+  - Benedetti
+  - Barone
+  - Rossini
+  - Caputo
+  - Orlando
+  - Basile
+  - Esposti
+  - Iannone
+  - Russo
+  - Sorrentino
+  - Napolitano
+  - Scala
+  - Guerra
+  - Palermo
+  - Cuomo
+  - Lucchese
+  - Tedesco
+  - Abate
+  - Pagano
+  - Vela
+  - Fusco
+  - Cirillo
+  - Albanese
+  - Agostini
+  - Di Stefano
+  - Ruggiero
+  - La Rosa
+  - Messina
+  - O'Brien
+  - Murphy
+  - Kelly
+  - Sullivan
+  - Doyle
+  - McCarthy
+  - Brennan
+  - Gallagher
+  - Flanagan
+  - Moynihan
+  - Quinn
+  - Duffy
+  - Cohen
+  - Levine
+  - Goldberg
+  - Shapiro
+  - Rosen
+  - Weiss
+  - Abramowitz
+  - Katz
+  - Friedman
+  - Kaplan
+  - Marsh
+  - Kowalski
+  - Nowak
+  - Wisniewski
+  - Zielinski
+  - Kaminski
+  - Lewandowski
+  - Schmidt
+  - Muller
+  - Becker
+  - Hoffmann
+  - Klein
+  - Wagner
+  - Krause
+  womenTrades:
+  - seamstress
+  - laundress
+  - housewife
+  - flower seller
+  - midwife
+  - shop girl
+  - garment worker
+  - cook
+  - telephone operator
+  - dressmaker
+  - widow
+  - housewife
+  menTrades:
+  - dock worker
+  - iceman
+  - cobbler
+  - bricklayer
+  - pushcart vendor
+  - carpenter
+  - plumber
+  - printer
+  - waiter
+  - musician
+  - tailor's cutter
+  - rag picker
+  - barrel maker
+  - night watchman
+  - truck driver
+  - stonemason
+  - baker's hand
+  - news vendor
+  - shoeshine man
+  - retired
+  year: 1931
+  oldestBirth: 1864
+  youngestBirth: 1912
+  staff:
+  - site: 1
+    trade: shop assistant
+  - site: 3
+    trade: barman
+  - site: 3
+    trade: coat check
+  - site: 7
+    trade: waiter
+  - site: 7
+    trade: dishwasher
+  - site: 2
+    trade: still hand
+  - site: 4
+    trade: loader
+  tenants: {x: 2, y: 4}
+  grid: {x: 44, y: 53.3}
+  avenues:
+  - Centre Street
+  - Baxter Street
+  - Mulberry Street
+  - Mott Street
+  - Elizabeth Street
+  crossStreets:
+  - Canal Street
+  - Hester Street
+  - Grand Street
+  - Broome Street
+  - Kenmare Street
+  smallestFront: 4
+  bodies: 30
+  centralPercent: 67
+  walkLine: 6.42
+  pace: {x: 1.15, y: 1.6}
+  flight: 3.7
+  limp: 0.55
+  crossPercent: 42
+  strollSeconds: {x: 80, y: 240}
+  restSeconds: 60
+  panicSeconds: 12
+  hearing: 26
+  beatingDamage: 55
+  downSeconds: 8
+  healSeconds: 60
+  wardSeconds: 120
+  ransom: 60
+  ransomSeconds: 50
+  runPercent: 45
+  swingPercent: 30
+  swingDamage: 10
+  reach: {x: 1.1, y: 0.85, z: 1.8, w: 5}
+  knockSeconds: 45
+  startFear: 15
+  blindFear: 70
+  murderFear: 12
+  eyesight: 34
+  gossipPercent: 3
+  rumourSeconds: 60
+  heatPercent: 15
+  sentencePercent: 15
+  bailPercent: 20
+  mostCases: 5
+  silencePercent: 20
+  silenceKillPercent: 10

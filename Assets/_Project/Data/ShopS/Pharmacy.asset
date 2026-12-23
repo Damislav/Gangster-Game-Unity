@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 1
   shopName: Farmacia
-  keeper: Dr. Vela
+  keeper: Livio Vela
+  trade: pharmacist
   look: 6
   nerve: 40
   fee: 22

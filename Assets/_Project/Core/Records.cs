@@ -11,7 +11,7 @@ namespace MafiaSim.Core
     /// <summary>How a soldier responds to a threat.</summary>
     public enum Stance { Defensive, Aggressive, HoldFire }
     /// <summary>Member's availability to receive new orders.</summary>
-    public enum Condition { Active, Booked, Recovering }
+    public enum Condition { Active, Booked, Recovering, Held }
     /// <summary>Available relationships with a police official.</summary>
     public enum Corruption { Hostile, Neutral, Bribed, Intimidated, Owned }
     /// <summary>Stages of a neighborhood police response.</summary>
@@ -92,6 +92,8 @@ namespace MafiaSim.Core
         public int Source, Destination, Load, Trips;
         public Point Location, LoadingBay;
         public Goods Cargo;
+        /// <summary>Tick until which the truck is stopped by an ambush.</summary>
+        public int HaltTick;
     }
 
     /// <summary>One district ledger per family.</summary>

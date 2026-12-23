@@ -17,6 +17,7 @@ MonoBehaviour:
   description: A frightened keeper starts to pay protection money to the family.
   progress: Talking about protection
   tier: 0
+  style: 1
   icon: collect
   skill: 1
   chance: 92

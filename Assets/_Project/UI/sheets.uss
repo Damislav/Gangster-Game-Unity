@@ -38,7 +38,7 @@
 #headshot { width: 206px; height: 250px; margin-right: 22px; border-width: 7px; border-bottom-width: 20px; border-color: #f7f1e2; -unity-background-scale-mode: scale-and-crop; rotate: -1.5deg; }
 #city #stamp { position: absolute; right: 34px; bottom: 62px; font-size: 25px; letter-spacing: 3px; color: rgba(150, 34, 26, 0.82); border-width: 3px; border-color: rgba(150, 34, 26, 0.72); padding: 3px 13px; rotate: -8deg; }
 #city #fileClose, #city #helpClose { align-self: flex-start; margin-top: 18px; padding-left: 20px; padding-right: 20px; }
-#help { width: 620px; }
+#help { width: 720px; }
 
 /* Sit-down */
 #city #talks { display: none; position: absolute; right: 40px; top: 50%; translate: 0 -50%; width: 440px; padding: 24px 28px; }

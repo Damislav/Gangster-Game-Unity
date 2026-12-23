@@ -15,6 +15,7 @@ MonoBehaviour:
   kind: 1
   shopName: Gallo Bakery
   keeper: Rosa Gallo
+  trade: baker
   look: 12
   nerve: 50
   fee: 22

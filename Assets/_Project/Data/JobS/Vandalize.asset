@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Break the windows and the stock. The place stays closed for a while.
   progress: Smashing the windows
   tier: 0
+  style: 2
   icon: smash
   skill: 0
   chance: 88

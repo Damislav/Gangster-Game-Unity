@@ -15,8 +15,10 @@ MonoBehaviour:
   kind: 0
   title: Threaten
   description: A quiet word about how easily shops burn. Adds a little fear.
+  onPerson: A quiet word. A frightened soldier leaves his post and goes home. A brave one swings.
   progress: Having a quiet word
   tier: 0
+  style: 1
   icon: threat
   skill: 1
   chance: 88

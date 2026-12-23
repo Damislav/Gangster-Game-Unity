@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Money for silence. At the precinct the captain takes the envelope and forgets a report.
   progress: Passing an envelope
   tier: 0
+  style: 1
   icon: cash
   skill: 1
   chance: 100

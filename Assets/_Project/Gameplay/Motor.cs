@@ -37,10 +37,20 @@ namespace Rossi.Gameplay
                 if (lamp.enabled != on) lamp.enabled = on;
         }
 
-        /// <summary>Flash the emergency lamp while a call is active.</summary>
-        public void Emergency(bool on, float time)
+        /// <summary>
+        /// Flash the emergency lamp while a call is active. With <paramref name="alternate"/> the two headlamps flash in turn as well,
+        /// so the vehicle reads as an emergency from every side, by day and by night.
+        /// </summary>
+        public void Emergency(bool on, float time, bool alternate = false)
         {
-            if (beacon) beacon.enabled = on && Mathf.Repeat(time * 2.2f, 1) < .5f;
+            float phase = Mathf.Repeat(time * 2.2f, 1);
+            if (beacon) beacon.enabled = on && phase < .5f;
+            if (!on || !alternate) return;
+            for (int i = 0; i < headlamps.Length; i++)
+            {
+                bool lit = (phase < .5f) == (i % 2 == 0);
+                if (headlamps[i].enabled != lit) headlamps[i].enabled = lit;
+            }
         }
     }
 }

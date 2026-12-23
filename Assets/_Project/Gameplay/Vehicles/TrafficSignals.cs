@@ -1,3 +1,4 @@
+using MafiaSim.Core;
 using UnityEngine;
 
 namespace Rossi.Gameplay
@@ -15,6 +16,19 @@ namespace Rossi.Gameplay
         private readonly Material[] lens = new Material[4];
         private float time;
         private int shown = -1;
+        private DistrictSimulation clock;           // trucks, police and medics stop for the simulation's lights, so the lamps show those
+
+        /// <summary>
+        /// Show the simulation's traffic lights instead of a clock of their own. The simulation's plan then sets green and pause,
+        /// and lamps, ambient cars and simulated vehicles agree at every game speed.
+        /// </summary>
+        public void Follow(DistrictSimulation simulation)
+        {
+            clock = simulation != null && simulation.Streets != null ? simulation : null;
+            if (clock == null) return;
+            green = clock.Streets.Green;
+            pause = clock.Streets.Pause;
+        }
 
         private float Cycle => 2 * (green + pause);
         /// <summary>Cars and people moving north or south may go.</summary>
@@ -56,7 +70,7 @@ namespace Rossi.Gameplay
 
         private void Update()
         {
-            time = Mathf.Repeat(time + Time.deltaTime, Cycle);
+            time = clock != null ? (float)clock.LightClock : Mathf.Repeat(time + Time.deltaTime, Cycle);
             int state = AvenueGreen ? 0 : StreetGreen ? 1 : 2;
             if (state == shown) return;
             shown = state;

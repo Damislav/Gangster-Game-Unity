@@ -22,6 +22,7 @@ namespace Rossi.Gameplay
         [Tooltip("Cars on the road should wait behind this service.")] public bool onRoad;
 
         [NonSerialized] internal float Along, Speed, Wait;
+        [NonSerialized] internal float Held;
         [NonSerialized] internal bool Served, Away = true;
     }
 
@@ -36,6 +37,13 @@ namespace Rossi.Gameplay
         /// <summary>Assign services from the authoring tool.</summary>
         public void Wire(RailLine[] services) => lines = services;
 
+        // Only services on the road. The elevated trains never meet the camera.
+        internal void List(NearVehicles list)
+        {
+            foreach (var line in lines)
+                if (line.onRoad) foreach (var car in line.cars) list.Add(car);
+        }
+
         private void Awake()
         {
             foreach (var line in lines)
@@ -48,9 +56,24 @@ namespace Rossi.Gameplay
         /// <summary>Report road services as obstacles.</summary>
         public void Announce(RoadUsers users)
         {
+            road = users;
             foreach (var line in lines)
                 if (line.onRoad && !line.Away)
                     foreach (var car in line.cars) users.Add(car.position, line.spacing * .5f);
+        }
+
+        private RoadUsers road;                     // everybody on the roadway, one frame old
+        private const float Sight = 16, Patience = 8, Gap = 2;      // metres watched, seconds waited, metres kept
+
+        // A streetcar brakes for whoever stands or crosses in front of it, and creeps on when nobody moves.
+        private float Clear(RailLine line, float dt)
+        {
+            if (!line.onRoad || road == null) return float.MaxValue;
+            var forward = (line.end - line.start).normalized;
+            float room = road.Gap(line.cars[0].position, forward, line.spacing * .5f, Sight) - Gap;
+            if (room >= Sight - Gap - .01f) { line.Held = 0; return float.MaxValue; }
+            line.Held = line.Speed < .1f ? line.Held + dt : line.Held;
+            return line.Held > Patience ? 1.5f : Mathf.Max(0, room);
         }
 
         private void Update()
@@ -80,6 +103,8 @@ namespace Rossi.Gameplay
             bool stopping = line.stop >= 0 && !line.Served;
             float room = stopping ? line.stop - line.Along : float.MaxValue;
             float target = stopping ? Mathf.Min(line.cruise, Mathf.Sqrt(2 * line.ease * Mathf.Max(0, room)) + .05f) : line.cruise;
+            float clear = Clear(line, dt);
+            if (clear < Sight) target = Mathf.Min(target, Mathf.Sqrt(2 * line.ease * 3 * clear));
             line.Speed = Mathf.MoveTowards(line.Speed, target, line.ease * (target < line.Speed ? 6 : 1) * dt);
             line.Along += line.Speed * dt;
             if (stopping && room < .12f)

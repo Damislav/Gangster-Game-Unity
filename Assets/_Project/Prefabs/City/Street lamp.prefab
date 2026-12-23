@@ -249,6 +249,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2479953850413339828}
   - component: {fileID: 4886312053125554864}
+  - component: {fileID: 3176096469626612479}
   m_Layer: 0
   m_Name: Street lamp
   m_TagString: Untagged
@@ -293,6 +294,19 @@ LODGroup:
     - renderer: {fileID: 138450807445833809}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
+--- !u!114 &3176096469626612479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7679221257408481943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd9e9676fbcc2c241b5cd2ac7bcb7614, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Gameplay.LensClearance
+  margin: 1.4
 --- !u!1001 &1597218654163719381
 PrefabInstance:
   m_ObjectHideFlags: 0

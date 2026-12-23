@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eacb573f111760a4da457a536b70a679, type: 3}
+  m_Name: Rescue
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.JobSO
+  kind: 16
+  title: Rescue
+  description: Get our people out of a police cell or a rival cellar. Guards make it harder, and a failure at the precinct means a cell for you too.
+  onPerson: 
+  progress: Breaking the lock
+  tier: 1
+  style: 3
+  icon: unlock
+  skill: 2
+  chance: 62
+  seconds: 7
+  heat: 18
+  witness: 60
+  tension: 15
+  needsGun: 1
+  needsBomb: 0
+  needsPetrol: 0
+  price: 0
+  fear: 0
+  payout: 0
+  closedSeconds: 0
+  respect: 4

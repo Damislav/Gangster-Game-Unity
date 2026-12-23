@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Two cans, enough for one fire.
   progress: Loading two cans
   tier: 3
+  style: 0
   icon: petrol
   skill: 1
   chance: 100

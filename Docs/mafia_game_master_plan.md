@@ -108,9 +108,12 @@ Even though Phase 1 is strictly **top-down / isometric tactical control**, build
 | | Smash the place | Closes the shop for a while | Nothing |
 | | Extort | An afraid shop starts to pay protection | Enough fear |
 | | Bribe | Buys silence. At the precinct the captain forgets a report | Money |
+| | Bodyguard | Follows a friend and takes on any attacker | Nothing |
 | **Serious** (medium heat) | Raid | Takes the cash at gunpoint | Gun |
 | | Break knees | Great fear, the keeper is out for a while | Muscle |
-| | Kidnap | Takes the keeper for ransom or questioning | Gun |
+| | Kidnap | Takes the keeper or a rival for ransom or questioning | Gun |
+| | Ambush | Two or three men stop a rival delivery and take the load | Gun |
+| | Rescue | Opens a rival cellar or the precinct cells and frees our people | Gun |
 | **Extreme** (highest heat) | Kill | Removes a person for good | Gun |
 | | Bomb | Destroys a business, the whole street panics | Bomb |
 | | Torch | Burns the place down slowly | Petrol |
@@ -124,7 +127,34 @@ Even though Phase 1 is strictly **top-down / isometric tactical control**, build
 * **Consequences:** every loud job can create a witness who runs to a telephone. Stopping the witness is a choice of its own.
 * **Rivals use the same jobs, the same smuggler and the same odds.**
 * **All numbers** live in `Data/Jobs`, `Data/Shops` and `Data/Underworld.asset`.
-* **Next jobs to add:** ambush a delivery, rescue a prisoner, hit a named rival, intimidate a juror, guard a person.
+* **Aim:** a place, a person or a truck. Threaten, beat up, break knees, kidnap and kill work on named rivals, and the outcome is decided by a real fight instead of one roll. Only threats are decided by a roll.
+* **Groups:** one gunman is enough for a raid, a kidnapping or an ambush. The others help with fists.
+* **Revenge:** a family swears to get the soldier who hurt its people, and sends men after that soldier for a while.
+* **Next jobs to add:** intimidate a juror (with the courthouse), collect from all shops on one round.
+
+### 4.0b Territory map (Zoom-Out)
+The wheel or `M` lifts the camera without a cut until the street becomes a map: family ground in colour, borders, names, share bar, soldiers, trucks and contested places. Every job can be given there by dragging a portrait or with a right click.
+
+### 4.0c Orders, people and witnesses
+* **Three clicks:** portrait, job, target, on the street and on the map. Possible targets show their odds, impossible ones their reason. Right click on anybody: Talk, Threaten, Attack or Leave alone.
+* **Residents:** about 460 named people with a home, an age and a trade. Threats, beatings, kidnappings and murders happen to that person and stay.
+* **Witnesses:** they remember until they are paid, frightened or dead. Open cases slow the decay of heat and make arrests more expensive. Later they testify at trials.
+* **Job picker:** the jobs of a soldier are grouped as Legal, Non violent, Mild violent and Extreme (`JobSO.style`). A second click on the portrait or a click on empty ground puts the picker away.
+* **Every building can be clicked:** the whole building gets a gold frame on the street and on the map, and a card shows owner, protection, fear, the people inside and the jobs there. 24 tenements around the district are playable addresses.
+* **Next for people:** relatives who take revenge, jobs learned from gossip, witness protection.
+* **Later: wall modes like The Sims.** Buildings stay whole for now. A setting will let the player choose whole walls, cut-away walls or foundations only (`Cutaway.HouseView`).
+
+### Map layers
+**Planned layers, not built yet.** The map will switch between layers, each with its own legend:
+
+| Layer | Shows |
+| :--- | :--- |
+| Building value | What each address is worth and earns |
+| Heat | Where the police look for us |
+| Crime rate | Where jobs, shots and witnesses happened lately |
+| Economy | Income, goods and supply routes |
+| Fear and protection | Who pays whom and how afraid they are |
+| Police presence | Patrols, bribed captains and dead telephones |
 
 ### 4.1 Real-Time Economy & Building Goods Graph
 Every hand-placed building on the NYC map is backed by a `BuildingInstance` tied to a JSON-defined `BuildingArchetype`:
@@ -211,7 +241,8 @@ sequenceDiagram
 
 ### Key Gameplay & Engineering Details
 * **Always real time.** Fights are never turn-based and never move to a separate battle map. The player gives stances, cover and targets while the clock runs, or pauses to think.
-* **Only armed soldiers shoot.** An unarmed soldier fights with his fists or runs. Losing a gun in a fight hurts more than losing money.
+* **Only armed soldiers shoot.** An unarmed soldier rushes in and uses fists, or runs when badly hurt. Losing a gun in a fight hurts more than losing money.
+* **Men move in a fight.** They hide, lean out to shoot, change cover, flank, rush or stand in the open and fire. Stance, health and nerve decide which. Nobody stays behind one car until the end.
 * **Health Simulation States:** Every character tracks `BloodVolume`, `Pain/Shock`, `OrganTrauma`, and `LimbIntegrity`. Downed characters enter `Incapacitated` (ragdolled, bleeding out over 30–90 real seconds). If paramedics reach them in time and stabilize them, **PuppetMaster** smoothly blends the body onto a stretcher / recovery pose.
 * **Witness → Telephone Pole Mechanic:** Civilians who hear gunfire or see a corpse enter `Flee & Report` and pathfind to the nearest active street telephone pole or indoor phone. Stopping, bribing, or eliminating a witness mid-sprint keeps District Heat low and delays police arrival.
 * **Gore & Trauma Visuals:**
@@ -276,7 +307,8 @@ Because you plan to execute heavily with **GPT-6.3 Astra** (including Persistent
 * Implement HDRP blood decals, arterial spray, and modular limb dismemberment.
 
 ### Phase 3: Rival AI, Compounds & Civic Depth (Weeks 14–19)
-* Rivals compete for shops and guns with the same jobs. Add ambushes, rescues and hits on named people.
+* Rivals compete for shops and guns with the same jobs, including ambushes, rescues, revenge and hits on named people.
+* Add the map layers from section 4.0b once heat, value and income differ by street.
 * Activate **2–3 Symmetric Rival Families** with distinct Utility AI personalities (*Reckless*, *Merchant*, *Opportunist*).
 * Implement Compound Tiers 1–3, defensive upgrades, relocation convoys, and compound siege gameplay.
 * Bring **Lawyers/Courthouse**, **Radio Station/Newspaper**, and **Church** online with full systemic hooks.

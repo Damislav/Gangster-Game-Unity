@@ -16,31 +16,68 @@ Otvori `Assets/_Project/Scenes/MainCity.unity` i pritisni Play. To je glavna sce
 
 ## Poslovi
 
-Poslovi su srce igre. Odaberi vojnika, klikni desnom tipkom na trgovinu ili zgradu i izaberi posao. Istu ploču otvara tipka **J** ili gumb **Jobs**. Uz svaki posao pišu izgledi, policijska pažnja i potrebna oprema. Ako posao nije moguć, piše i razlog.
+Poslovi su srce igre. Svaka naredba traje najviše tri klika:
+
+1. Klikni **portret** vojnika. Iznad donje trake otvori se birač poslova s četiri kartice: **Legal**, **Non violent**, **Mild violent** i **Extreme**. Prijeđi mišem ili klikni karticu i ispod se pokažu karte poslova te vrste. Otvara ga i tipka **J**. Drugi klik na isti portret ili klik na praznu ulicu sklanja odabir i birač, pa ekran ostaje čist.
+2. Klikni **posao**. Svaki mogući cilj na ulici i na karti dobiva oznaku s izgledima.
+3. Klikni **cilj**: mjesto, osobu ili kamion. Ako cilj ne može, uz pokazivač piše zašto. Desni klik ili Esc prekida odabir, a Shift i klik zadržava posao za sljedeći cilj.
+
+Može i obrnuto: desni klik na osobu nudi **Talk**, **Threaten**, **Attack** i **Leave alone**, a desni klik na mjesto poslove za to mjesto. Cijelu ploču sa svim podacima otvara **Shift+J**.
 
 | Razina | Poslovi | Policijska pažnja | Oprema |
 | --- | --- | --- | --- |
-| Basic | Prijetnja, premlaćivanje, razbijanje lokala, iznuda, mito | Mala | Ništa, za mito novac |
-| Serious | Pljačka, lomljenje koljena, otmica | Srednja | Pištolj za pljačku i otmicu |
+| Basic | Prijetnja, premlaćivanje, razbijanje lokala, iznuda, mito, tjelesna zaštita | Mala | Ništa, za mito novac |
+| Serious | Pljačka, lomljenje koljena, otmica, zasjeda kamionu, oslobađanje zatvorenika | Srednja | Pištolj za sve osim lomljenja koljena. Grupi je dovoljan jedan naoružan član |
 | Extreme | Ubojstvo, bomba, palež, mučenje | Najveća | Pištolj, bomba ili benzin. Mučenje traži zarobljenika |
 | Supplies | Kupnja pištolja, bombe i benzina, pljačka policijske oružarnice | Ovisi o poslu | Novac ili hrabrost |
 
 1. Nasiljem povećavaš strah vlasnika trgovine. Kad je dovoljno velik, posao **Extort** ga natjera da plaća zaštitu. Strah s vremenom opada, pa ga treba obnavljati.
 2. Pištolji su rijetki. Na početku ih imaju samo Vito i Nico. Prodavač u **Havana Cigars** ima dva komada i polako dobiva nove, a kupuju i suparnici. Pištolj stoji 240 dolara, bomba 140, a benzin 25.
-3. Bez pištolja vojnik ne može pljačkati, ubiti ni preuzeti lokal. Oružje dodjeljuješ i vraćaš gumbom na kartici vojnika.
+3. Bez pištolja vojnik ne može sam pljačkati, oteti ni ubiti. U borbi se tada tuče šakama. Oružje dodjeljuješ i vraćaš gumbom na kartici vojnika.
 4. Više odabranih vojnika radi isti posao zajedno i ima bolje izglede.
 5. Vojnikove osobine Muscle, Charm i Nerve mijenjaju izglede. Nico je najbolji za nasilje, a Lucia za razgovor.
 6. Glasan posao stvara svjedoka. Zaustavi ga tipkom R prije nego što nazove policiju. Nekoliko ekstremnih poslova zaredom lako podigne pažnju na 100 %, a to je kraj igre.
 
 Suparnici rade iste poslove po istim pravilima.
 
+### Poslovi protiv ljudi i kamiona
+
+Desni klik na suparničkog vojnika, svog čovjeka, prolaznika ili kamion nudi samo poslove koji tu imaju smisla.
+
+1. **Prijetnja, premlaćivanje, lomljenje koljena, otmica i ubojstvo** rade se i nad suparnikom. Vojnik ga prati kamo god išao. Napadnuti uzvraća, a pomažu mu prijatelji u blizini. Izgledi na ploči su procjena, a ishod odlučuje prava borba.
+2. **Otetog** treba dovesti do vlastite kuće. Njegova obitelj plaća otkupninu ili šalje ljude da ga oslobode. Ako otmičar putem padne, zarobljenik bježi.
+3. **Rescue** oslobađa naše ljude iz suparničkog podruma ili policijske ćelije. Upozorenje na vrhu zaslona vodi ravno do mjesta.
+4. **Ambush** zaustavlja suparnički kamion na cesti i uzima teret, a ponekad i pištolj ispod sanduka.
+5. **Bodyguard** prati našeg čovjeka i napada svakoga tko krene na njega.
+6. **Osveta:** obitelj pamti tko joj je ozlijedio čovjeka i neko vrijeme šalje ljude po njega.
+
+## Svatko ima ime
+
+U gradu živi oko 460 ljudi. Svaka osoba ima ime, dob, zanimanje i kućni broj, a drži li trgovinu, i radno mjesto. Prijeđi pokazivačem preko bilo koga i vidjet ćeš tko je.
+
+1. **Razgovor** je besplatan i ne diže policijsku pažnju. Ljudi znaju glasine, primjerice koga suparnici ciljaju.
+2. Koga pretučeš, taj šepa. Koga otmeš, toga nema na ulici dok obitelj ne plati ili ga ne pustiš. Koga ubiješ, mrtav je zauvijek. Nitko se ne vraća kao kopija.
+3. Kad vlasnik trgovine umre, trgovinu preuzima druga osoba sa svojim imenom i strahom.
+
+## Karta teritorija (God mode)
+
+Odzumiraj kotačićem do kraja ili pritisni **M**. Ulica se u jednom potezu pretvara u kartu: boja pokazuje čije je što, pruge napad u tijeku, a traka na vrhu udio svake obitelji. Žetoni su ljudi s naznakom pištolja, a vide se i kamioni i svjedoci.
+
+1. Vrijede ista tri klika kao na ulici: portret, posao, cilj. Portret možeš i povući na zgradu, suparnika ili kamion pa izabrati posao.
+2. Klik na zgradu označava **cijelu zgradu** zlatnim obrubom i otvara karticu: tko je vodi, kome plaća, strah, zaštita, ljudi koji ondje žive ili rade i poslovi za to mjesto. Isto radi i izbliza na ulici. Uz radnje i službe sada se može igrati i s 24 stambene kuće oko četvrti.
+3. Ponovni **M** vraća te točno na mjesto i kut s kojeg si otišao.
+
+Kasnije dolaze slojevi karte: vrijednost zgrada, policijska pažnja, stopa kriminala, ekonomija, strah i zaštita te policija na terenu. Zasad ih nema.
+
 ## Svjedoci, policija i hitna pomoć
 
-Prvi hitac čuje prolaznik i trči do najbližeg sigurnog telefona. Na karti ga označava žuti znak telefona, a na vrhu zaslona pojavi se upozorenje.
+Zločin vidi stvarna osoba u blizini i trči do najbližeg sigurnog telefona. Na karti ga označava žuti znak telefona, a na vrhu zaslona pojavi se upozorenje.
 
 1. Pritisni **R** ili klikni **Stop them**. Odabrani vojnici napuštaju zadatak i kreću za najbližim svjedokom, zato prvo odaberi jednoga. On svjedoku nudi 25 čistih dolara za šutnju. Ako novca nema, zastraši ga, što donosi 5 bodova policijske pažnje.
 2. Ako svjedok završi poziv, napadač dobiva 14 bodova pažnje, a vlasnik lokala 7. Patrolni auto dolazi, prekida borbu i uhiti jednog napadača. Podmićeni kapetan prekida borbu bez uhićenja.
-3. Vojnik bez zdravlja ostaje ležati na ulici i krvari. Hitna pomoć dolazi tek kad pucnjava u blizini prestane. Ako ne stigne za 60 sekundi, vojnik umire, a zamjena s novim imenom dolazi nakon 45 sekundi.
+3. **Svjedok ne nestaje.** Pamti što je vidio dok je živ, pa i ako si ga zaustavio. Svaki otvoreni slučaj usporava pad policijske pažnje, produljuje zatvor i poskupljuje jamčevinu. Broj svjedoka stoji uz oko pokraj policijske pažnje. Klik na njega otvara popis, a klik na ime vodi kameru do te osobe. Svjedoka možeš podmititi, zastrašiti ili ubiti, ali pazi tko to gleda.
+4. Vojnik bez zdravlja ostaje ležati na ulici i krvari. Ako pomoć ne stigne za 90 sekundi, umire, a zamjena s novim imenom dolazi nakon 45 sekundi.
+5. **Hitna pomoć** ne stiže odmah. Prvo netko mora nazvati, što traje 10 do 15 sekundi. Vozilo zatim dolazi s upaljenim svjetlima i sirenom, a kreće prema tijelu tek kad pucnjava prestane. Dva nosača odnose tijelo na nosilima. Od pada do podizanja obično prođe 35 do 50 sekundi. Na mjestu gdje je tijelo ležalo ostaje obris od krede.
 
 Ista pravila vrijede za sve tri obitelji.
 
@@ -49,6 +86,10 @@ Ista pravila vrijede za sve tri obitelji.
 U knjigama (L) pod **Favours** možeš nadograditi sjedište čistim novcem. **Walled block** stoji 220 dolara i skraćuje boravak u bolnici na 60 %. **Rossi estate** stoji 480 dolara i skraćuje ga na 35 %. Obje razine brže smanjuju policijsku pažnju i donose ugled.
 
 ## Borba u stvarnom vremenu
+
+Vojnici se ne drže jednog zaklona. Skrivaju se i proviruju, mijenjaju položaj, izlaze na otvoreno i pucaju stojeći ili se povlače kad su ranjeni. Agresivni češće izlaze i jurišaju, obrambeni se više skrivaju. Tko nema pištolj, trči do protivnika i tuče se šakama: gard gore, direkt i kroše, a protivnika koji se odmakne prati korak po korak.
+
+Kad se žrtva ne brani, premlaćivanje ima svoj tijek: prvi udarci stojećke, žrtva pada na koljena, zatim na tlo, gdje slijede udarci nogom. Lomljenje koljena radi se palicom. Kad posao završi, žrtva se polako diže. Ljudi i ekipa hodaju i trče bez klizanja, jer se korak vrti točno onoliko koliko je tijelo prešlo.
 
 Raspored odaberi prije naredbe T ili G. Možeš ga promijeniti i usred borbe. Pomicanje do novog položaja traje i član za to vrijeme ne puca. Okupi ekipu Shift-klikom. Za odvojene zadatke ponovno odaberi pojedince.
 
@@ -70,15 +111,27 @@ Agresivni stav ubrzava paljbu, obrambeni smanjuje štetu. Hold Fire povlači čl
 
 Odaberi obitelj na vrhu prozora. Za stolom sjede tvoj i njihov čovjek, a tipka Tab izmjenjuje tri kadra. Početak napada znači rat i podiže napetost. Najavom rata unaprijed povećavaš napetost za 30 i postaješ važniji cilj. Kod napetosti do 80 moguće je primirje na 90 sekundi, a do 20 savez na 180 sekundi. Saveznik se usmjerava na treću obitelj, ali zasebno konkurira za pobjedu. Oba dogovora prekidaju uzajamne napade i do isteka štite obje strane. Dogovor košta 60 dolara uvećanih za napetost. Poklon od 35 dolara smanjuje napetost za 30 jednom u 20 sekundi simulacije. Iznos prima druga obitelj. Vrijeme miruje tijekom pregovora.
 
+## Kamera i zgrade
+
+Zgrade ostaju cijele, ništa se ne reže i ne otapa u crno. Kasnije dolazi izbor ponašanja zidova kao u Simsima (cijeli zidovi, spušteni zidovi, samo temelji). Izbliza kamera ostaje na ulici, a kroz vozilo ili ulični fenjer u kojem se nađe jednostavno gleda: od njih tada ostaje samo sjena, pa svjetiljka ne preleti preko cijele slike.
+
 ## Upravljanje
 
 | Kontrola | Radnja |
 | --- | --- |
-| Lijevi klik na portret ili osobu | Odabir člana ekipe |
-| Shift i klik | Dodavanje člana u grupu |
-| Lijevi klik na zgradu ili oznaku | Odabir objekta |
-| Desni klik na ulicu | Pomicanje odabranih ljudi |
-| Desni klik na zgradu ili J | Ploča s poslovima |
+| Portret, posao, cilj | Naredba u tri lijeva klika |
+| Lijevi klik na portret ili osobu | Odabir člana ekipe. Klik ne mora biti savršeno točan |
+| Povlačenje okvira lijevom tipkom | Odabir više ljudi |
+| Shift i klik | Dodavanje ili uklanjanje člana |
+| Ctrl+A, Tab | Cijela ekipa ili sljedeći član |
+| Dvoklik na portret | Kamera leti do te osobe |
+| Lijevi klik na zgradu ili oznaku | Odabir cijele zgrade i kartica s podacima |
+| Lijevi klik na praznu ulicu, drugi klik na isti portret | Poništava odabir i sklanja poslove |
+| Desni klik na ulicu | Pomicanje odabranih ljudi u labavoj skupini |
+| Desni klik na osobu, zgradu ili kamion | Razgovor, prijetnja, napad ili poslovi za to mjesto |
+| J, Shift+J | Traka s poslovima ili cijela ploča |
+| M ili kotačić do kraja | Karta teritorija i povratak na ulicu |
+| Povlačenje portreta na karti | Posao za tog vojnika na tom mjestu |
 | WASD, Q i E, kotačić | Pomicanje, rotiranje i zumiranje kamere |
 | Look inside / Go there | Pogled pod krov ili dolazak kamere do objekta |
 | Klik na malu kartu | Pomicanje kamere na to mjesto |
@@ -99,11 +152,13 @@ U mapi `Assets/_Project/Data` otvori **Little Italy.asset** za iznos cilja, rok,
 
 Objekti se nalaze u `Assets/_Project/Prefabs`. Položaj ulaza dolazi iz objekta Entrance. Kod promjene broja članova ekipe ili primatelja dostava uskladi polja Models, Rings i Vehicles na objektu Rossi Dynasty. Postojeće rute koriste središnju ulicu. Za drugu mrežu ulica treba proširiti navigaciju.
 
-U **Little Italy.asset** odjeljak Territory određuje imena i agresivnost suparnika, cijenu i trajanje napada, policijsku pažnju, oporavak i broj lokala za pobjedu. Koristi najmanje tri člana po obitelji.
+Imena suparničkih vojnika su u polju **Rivals**. U **Little Italy.asset** odjeljak Territory određuje imena i agresivnost suparničkih obitelji, cijenu i trajanje napada, policijsku pažnju, oporavak i broj lokala za pobjedu. Koristi najmanje tri člana po obitelji.
 
 U istom katalogu odjeljci Firefight i Sit-down određuju brzinu paljbe, štetu, zaštitu, trajanje dogovora, cijenu pregovora i poklona.
 
 Poslovi se podešavaju u mapi **Jobs**, trgovine u mapi **Shops**, a cijene, zaliha oružja, opadanje straha i tempo suparnika (Rival Seconds) u **Underworld.asset**.
+
+Stanovnici se podešavaju u **Neighbourhood.asset**: imena, zanimanja, ulice, hodanje, otkupnina, koliko daleko ljudi vide i koliko težak je otvoreni slučaj.
 
 Svjedoci, policija, hitna pomoć i razine sjedišta nalaze se u istom katalogu u odjeljcima Witnesses, Wounded i Compound. Svjetlo i magla po satima podešavaju se u **Evening.asset**.
 
@@ -117,6 +172,13 @@ Sceni `MainCity.unity` raspored određuju skripte u `Assets/_Project/Editor`. Ru
 | Rossi > Kit > Author MainCity scene | Ponovno izrađuje scenu. Prije toga spremi otvorenu scenu i izađi iz Play Modea |
 | Rossi > Review > Capture screens | U Play Modeu snima sve prozore sučelja u mapu Library |
 | Rossi > Review > Capture jobs | Snima ploču poslova, eksploziju, ubojstvo i premlaćivanje |
+| Rossi > Review > Capture contracts | Snima zasjedu, tjelesnu zaštitu, otmicu i oslobađanje |
+| Rossi > Review > Capture map, Capture landing | Snima kartu teritorija i povratak na ulicu |
+| Rossi > Kit > Build cutaway materials | Obnavlja materijale za zgrade koje se otvaraju pred kamerom |
+| Rossi > Review > Capture controls | Snima traku s poslovima, ciljeve, odabir okvirom i izbornik nad osobom |
+| Rossi > Review > Capture people | Snima razgovor, prijetnju, premlaćivanje, otmicu, ubojstvo i nasljednika trgovine |
+| Rossi > Review > Capture medics, Capture trucks | Snima hitnu pomoć i dostavu |
+| Rossi > Review > Capture fights | Snima tučnjavu i pucnjavu |
 | Rossi > Review > Capture scale | Snima ulicu s više visina, ispisuje stvarne visine ljudi i vrijeme po sličici pri 8× |
 
 Modeli i teksture nastaju u Blenderu skriptama iz mape `Tools/Blender`.

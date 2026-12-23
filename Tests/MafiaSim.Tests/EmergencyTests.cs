@@ -43,10 +43,10 @@ public class EmergencyTests
 
     private static bool Until(DistrictSimulation sim, Func<bool> done, int seconds)
     {
-        for (int i = 0; i < seconds * Frequency; i++)
+        for (int i = 0; i < seconds * sim.Rules.Frequency; i++)
         {
             if (done()) return true;
-            sim.Advance(1.0 / Frequency);
+            sim.Advance(1.0 / sim.Rules.Frequency);
         }
         return done();
     }
@@ -124,18 +124,158 @@ public class EmergencyTests
     }
 
     [Test]
-    public void UntreatedSoldierDiesAndIsReplacedOnce()
+    public void DeadSoldierLiesInTheStreetUntilCollectedAndIsReplacedOnce()
     {
         var sim = Open(bleedSeconds: 1);
         Fight(sim);
         Assert.That(Until(sim, () => sim.Wounds.Any(w => w == Trauma.Dead), 60));
         int slot = Array.IndexOf(sim.Wounds, Trauma.Dead);
-        Assert.That(sim.Crew[slot].Name, Is.EqualTo("Sal Greco"));
-        Assert.That(sim.Deaths[sim.Crew[slot].Family], Is.EqualTo(1));
+        string name = sim.Crew[slot].Name;
+        var fell = sim.Crew[slot].Location;
+        Assert.That(name, Does.StartWith("Test"));
+        Assert.That(sim.DeadInStreet(slot));
+        int body = sim.CasualtyOf(Aim.Person, slot);
+        Assert.That(Until(sim, () =>
+        {
+            if (sim.Casualties[body].Stage == CasualtyStage.Collected) return true;
+            Assert.That(sim.Crew[slot].Name, Is.EqualTo(name), "no recruit takes the slot while the body is still there");
+            Assert.That(sim.Crew[slot].Location.Distance(fell), Is.LessThan(.01f));
+            Assert.That(sim.Crew[slot].Condition, Is.EqualTo(Condition.Recovering));
+            return false;
+        }, 200));
+        Assert.That(sim.Casualties[body].Lifted, Is.Positive, "a dead body leaves an outline");
+        Assert.That(sim.DeadInStreet(slot), Is.False);
+        Assert.That(sim.Crew[slot].Name, Is.AnyOf("Sal Greco", "Rita Conti"));
+        int ready = sim.Crew[slot].ReleaseTick - (int)sim.Clock.Ticks;
+        Assert.That(ready, Is.InRange(95, 100), "the recruit timer starts at the pick-up");
         Assert.That(Until(sim, () => sim.Crew[slot].Condition == Condition.Active, 20));
         Assert.That(sim.Crew[slot].Health, Is.EqualTo(95));
         sim.Advance(.2);
         Assert.That(sim.Wounds[slot], Is.EqualTo(Trauma.None));
+    }
+
+    // ---------------------------------------------------------------- the ambulance on the real street grid
+    private static readonly Point[] Spots =
+    {
+        new(-1.5f, -20), new(6.2f, -30), new(-6.2f, 5), new(2, 25), new(-6.2f, -45), new(6.2f, 15.65f), new(20, 6.2f), new(-20, -6.2f)
+    };
+
+    private static double Seconds(int ticks) => ticks / (double)FreightTests.Frequency;
+
+    [Test]
+    public void AmbulanceNeverComesAtOnce()
+    {
+        for (int i = 0; i < Spots.Length; i++)
+        {
+            var sim = FreightTests.City();
+            var garage = sim.Ambulance.Location;
+            sim.Advance(i * 3);
+            int start = (int)sim.Clock.Ticks;
+            sim.Fall(Aim.Resident, i, Spots[i], true);
+            while (sim.Ambulance.State == CallState.Idle && sim.Clock.Ticks < start + 40 * FreightTests.Frequency) sim.Advance(.05);
+            Assert.That(Seconds((int)sim.Clock.Ticks - start), Is.InRange(9.9, 18), "a passer-by has to find a telephone first");
+            Assert.That(sim.Ambulance.Location.Distance(garage), Is.LessThan(1), "it starts from St. Agnes");
+        }
+    }
+
+    [Test]
+    public void DeadBodyIsLiftedWithinTheTimeWindowAndTheOutlineStays()
+    {
+        double sum = 0;
+        for (int i = 0; i < Spots.Length; i++)
+        {
+            var sim = FreightTests.City();
+            sim.Advance(i * 4);
+            sim.Fall(Aim.Resident, i, Spots[i], true);
+            int slot = sim.CasualtyOf(Aim.Resident, i);
+            float nearest = float.MaxValue;
+            for (int t = 0; t < 120 * FreightTests.Frequency && sim.Casualties[slot].Stage != CasualtyStage.Collected; t++)
+            {
+                sim.Advance(1.0 / FreightTests.Frequency);
+                if (sim.Casualties[slot].Stage == CasualtyStage.Loading) nearest = Math.Min(nearest, sim.Ambulance.Location.Distance(Spots[i]));
+            }
+            var body = sim.Casualties[slot];
+            Assert.That(body.Stage, Is.EqualTo(CasualtyStage.Collected));
+            double seconds = Seconds(body.Lifted - body.Fell);
+            sum += seconds;
+            TestContext.Out.WriteLine($"({Spots[i].X:0},{Spots[i].Z:0}) call {Seconds(body.Called - body.Fell):0.0} s, lifted after {seconds:0.0} s, doors {body.Doors.Distance(body.Where):0.0} m, car {nearest:0.0} m");
+            Assert.That(seconds, Is.InRange(22, 60));
+            Assert.That(nearest, Is.InRange(1.5f, 12));
+            sim.Advance(60);
+            Assert.That(sim.Casualties[slot].Lifted, Is.EqualTo(body.Lifted), "the outline outlives the pick-up");
+            Assert.That(sim.Casualties[slot].Where.Distance(Spots[i]), Is.LessThan(.01f));
+            Assert.That(Until(sim, () => sim.Ambulance.State == CallState.Idle, 300), "the ambulance comes home");
+        }
+        Assert.That(sum / Spots.Length, Is.InRange(25, 45));
+    }
+
+    [Test]
+    public void HurtCivilianIsCollectedBeforeTheDeadAndLeavesNoOutline()
+    {
+        var sim = FreightTests.City();
+        sim.Fall(Aim.Resident, 1, new Point(2, 0), true);
+        sim.Fall(Aim.Resident, 2, new Point(6.2f, -30), false);
+        int dead = sim.CasualtyOf(Aim.Resident, 1), hurt = sim.CasualtyOf(Aim.Resident, 2);
+        Assert.That(Until(sim, () => sim.Casualties[hurt].Stage == CasualtyStage.Collected && sim.Casualties[dead].Stage == CasualtyStage.Collected, 400));
+        Assert.That(sim.Casualties[hurt].Lifted, Is.LessThan(sim.Casualties[dead].Lifted), "the living come first");
+        Assert.That(sim.Casualties[hurt].Dead, Is.False);       // the view draws outlines for the dead only
+    }
+
+    [Test]
+    public void BleedingSoldierIsSavedWhereverHeFalls()
+    {
+        double longest = 0;
+        for (int i = 0; i < Spots.Length; i++)
+        {
+            var sim = FreightTests.City();
+            sim.Advance(i * 5);
+            foreach (ref var soldier in sim.Crew.AsSpan()) soldier.Stance = Stance.HoldFire;
+            sim.Crew[1].Location = Spots[i];
+            sim.Crew[1].Health = 0;
+            int start = (int)sim.Clock.Ticks;
+            Assert.That(sim.Collapse(1));
+            Assert.That(Until(sim, () => sim.Wounds[1] is Trauma.Aboard or Trauma.Dead, 200));
+            longest = Math.Max(longest, Seconds((int)sim.Clock.Ticks - start));
+            Assert.That(sim.Wounds[1], Is.EqualTo(Trauma.Aboard), $"bled to death at {Spots[i].X}, {Spots[i].Z}");
+            Assert.That(Until(sim, () => sim.Wounds[1] == Trauma.Ward, 200));
+            Assert.That(sim.Deaths.Sum(), Is.Zero);
+        }
+        TestContext.Out.WriteLine($"longest rescue {longest:0.0} s");
+    }
+
+    [Test]
+    public void ManyBodiesNeverBlockTheAmbulance()
+    {
+        var sim = FreightTests.City();
+        for (int i = 0; i < 60; i++) sim.Fall(Aim.Resident, i, Spots[i % Spots.Length], i % 3 > 0);
+        Assert.That(Until(sim, () => sim.Casualties.All(c => c.Stage is CasualtyStage.None or CasualtyStage.Collected), 1500), "nobody waits for ever");
+        Assert.That(Until(sim, () => sim.Ambulance.State == CallState.Idle, 300));
+    }
+
+    [Test]
+    public void AmbulanceAndPatrolDriveLikeEverybodyElse()
+    {
+        var sim = FreightTests.City();
+        int first = sim.PatrolCar;
+        var heading = new Point[2];
+        double sharpest = 0;
+        for (int i = 0; i < 900 * FreightTests.Frequency; i++)
+        {
+            if (i % (100 * FreightTests.Frequency) == 0) sim.Fall(Aim.Resident, i, Spots[i / 2000 % Spots.Length], true);
+            sim.Advance(1.0 / FreightTests.Frequency);
+            for (int c = 0; c < 2; c++)
+            {
+                var motion = sim.Motions[first + c];
+                if (motion.Location.Distance(motion.LastLocation) < .02f) continue;
+                var way = new Point(motion.Location.X - motion.LastLocation.X, motion.Location.Z - motion.LastLocation.Z);
+                if (heading[c].X != 0 || heading[c].Z != 0)
+                    sharpest = Math.Max(sharpest, Math.Abs(Math.Atan2(way.X * heading[c].Z - way.Z * heading[c].X, way.X * heading[c].X + way.Z * heading[c].Z)) * 180 / Math.PI);
+                heading[c] = way;
+            }
+        }
+        TestContext.Out.WriteLine($"sharpest change {sharpest:0.0} degrees, trips {sim.Ambulance.Trips}");
+        Assert.That(sharpest, Is.LessThan(25));
+        Assert.That(sim.Ambulance.Trips, Is.GreaterThan(5));
     }
 
     [Test]

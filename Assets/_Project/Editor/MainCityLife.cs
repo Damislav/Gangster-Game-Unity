@@ -27,11 +27,14 @@ namespace Rossi.Editor
             director.crowd = crowd;
             director.table = Meeting(director);
             director.phones = Phones(city);
+            ParkedRows(director);
             director.stage = Stage(life);
             director.blood = Node("Blood marks", life, Vector3.zero).gameObject.AddComponent<BloodMarks>();
+            director.medics = Node("Medics", life, Vector3.zero).gameObject.AddComponent<MedicStage>();
             director.blood.Wire(BloodPrefab());
             director.cutaway = director.gameObject.AddComponent<Cutaway>();
             director.plan = Plan(city, director);
+            director.territory = Territory(life);
         }
 
         // The table stands just inside the shop window. The capo and the rival take opposite chairs.
@@ -128,6 +131,27 @@ namespace Rossi.Editor
             return services;
         }
 
+        // The map is painted before post processing, so its borders glow and its edges stay smooth.
+        private static TerritoryMap Territory(Transform life)
+        {
+            string path = Root + "Art/Materials/Territory.mat";
+            var paint = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!paint) AssetDatabase.CreateAsset(paint = new Material(AssetDatabase.LoadAssetAtPath<Shader>(Root + "Art/Shaders/Territory.shader")) { name = "Territory" }, path);
+            var node = Node("Territory map", life, Vector3.zero).gameObject;
+            var volume = node.AddComponent<CustomPassVolume>();
+            volume.isGlobal = true;
+            volume.injectionPoint = CustomPassInjectionPoint.BeforePostProcess;
+            var pass = (FullScreenCustomPass)volume.AddPassOfType<FullScreenCustomPass>();
+            pass.name = "Territory";
+            pass.fullscreenPassMaterial = paint;
+            pass.materialPassName = "Territory";
+            pass.fetchColorBuffer = true;
+            volume.enabled = false;
+            var map = node.AddComponent<TerritoryMap>();
+            map.Wire(volume, paint);
+            return map;
+        }
+
         // Outlines come from the colliders, so moved or replaced houses show up after the next measurement.
         private static CityPlan Plan(Transform city, LittleItaly director)
         {
@@ -143,6 +167,17 @@ namespace Rossi.Editor
         // Call boxes on Mulberry Street only. Poles on other streets are scenery.
         private static Transform[] Phones(Transform city) => city.GetComponentsInChildren<Transform>().Where(t =>
             t.name == "Telephone pole" && t.parent && t.parent.name == "Street furniture" && Mathf.Abs(t.position.x) < 8 && Mathf.Abs(t.position.z) < 52).ToArray();
+
+        // The close camera looks through a parked vehicle it stands in, so it has to know them.
+        private static void ParkedRows(LittleItaly director)
+        {
+            var rows = Object.FindObjectsByType<Transform>().Where(t => t.name is "Parked cars" or "Street cover").ToArray();
+            var saved = new SerializedObject(director);
+            var groups = saved.FindProperty("parkedGroups");
+            groups.arraySize = rows.Length;
+            for (int i = 0; i < rows.Length; i++) groups.GetArrayElementAtIndex(i).objectReferenceValue = rows[i];
+            saved.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         private static DecalProjector BloodPrefab()
         {

@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Nobody sells these over the counter. The smuggler has only a few.
   progress: Counting out money
   tier: 3
+  style: 1
   icon: gun
   skill: 1
   chance: 100

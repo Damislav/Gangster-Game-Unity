@@ -8,7 +8,7 @@ namespace Rossi.Editor
     /// <summary>Creates the job, shop and weapon catalog once. Values changed in the Inspector are kept on later runs.</summary>
     internal static class UnderworldKit
     {
-        private const string Jobs = CityKit.Root + "Data/Jobs/", Shops = CityKit.Root + "Data/Shops/", Book = CityKit.Root + "Data/Underworld.asset";
+        private const string Jobs = CityKit.Root + "Data/Jobs/", Shops = CityKit.Root + "Data/Shops/", Book = CityKit.Root + "Data/Underworld.asset", People = CityKit.Root + "Data/Neighbourhood.asset";
 
         internal static ShopSO Shop(string name) => AssetDatabase.LoadAssetAtPath<ShopSO>(Shops + name + ".asset");
 
@@ -22,15 +22,29 @@ namespace Rossi.Editor
             if (!book)
             {
                 book = ScriptableObject.CreateInstance<UnderworldSO>();
-                book.managers = new[] { "The housekeeper", "The distiller", "Mr. Amato", "Dolly Marsh", "Chef Bruno", "The dispatcher", "The desk sergeant", "Sister Clare" };
+                book.managers = new[] 
+                {
+                    "Assunta Greco, housekeeper", "Alfonso Rizzo, distiller", "Carlo Amato, grocer", "Dolly Marsh, hostess", "Bruno Ferrante, chef", "Walter Klein, dispatcher", "Thomas Doyle, desk sergeant", "Clare Moynihan, nursing sister"
+                };
                 AssetDatabase.CreateAsset(book, Book);
             }
             book.jobs = jobs;
             EditorUtility.SetDirty(book);
             if (!charter.underworld) charter.underworld = book;
+            if (!charter.neighbourhood) charter.neighbourhood = Neighbourhood();
             Skills(charter);
             EditorUtility.SetDirty(charter);
             AssetDatabase.SaveAssets();
+        }
+
+        // Names, houses and habits of everybody who lives here. The defaults come from the class.
+        private static NeighbourhoodSO Neighbourhood()
+        {
+            var people = AssetDatabase.LoadAssetAtPath<NeighbourhoodSO>(People);
+            if (people) return people;
+            people = ScriptableObject.CreateInstance<NeighbourhoodSO>();
+            AssetDatabase.CreateAsset(people, People);
+            return people;
         }
 
         // Soldiers saved before skills existed get them once: muscle, charm, nerve.
@@ -48,21 +62,21 @@ namespace Rossi.Editor
 
         private static void Keepers()
         {
-            Keeper("Tailor", MarkKind.Shop, "Conti Tailoring", "Aldo Conti", 45, 20, 8);
-            Keeper("Barber", MarkKind.Shop, "Barber Shop", "Pippo Serra", 35, 16, 3);
-            Keeper("Bakery", MarkKind.Shop, "Gallo Bakery", "Rosa Gallo", 50, 22, 12);
-            Keeper("Cigars", MarkKind.Smuggler, "Havana Cigars", "Lefty Cohen", 70, 0, 14);
-            Keeper("Butcher", MarkKind.Shop, "Macelleria", "Big Enzo", 65, 26, 9);
-            Keeper("Pharmacy", MarkKind.Shop, "Farmacia", "Dr. Vela", 40, 22, 6);
-            Keeper("Hardware", MarkKind.Shop, "Ferramenta", "Gus Ricci", 55, 20, 11);
-            Keeper("Cafe", MarkKind.Shop, "Caffe Napoli", "Mimi Esposito", 30, 15, 7);
+            Keeper("Tailor", MarkKind.Shop, "Conti Tailoring", "Aldo Conti", "tailor", 45, 20, 8);
+            Keeper("Barber", MarkKind.Shop, "Barber Shop", "Pippo Serra", "barber", 35, 16, 3);
+            Keeper("Bakery", MarkKind.Shop, "Gallo Bakery", "Rosa Gallo", "baker", 50, 22, 12);
+            Keeper("Cigars", MarkKind.Smuggler, "Havana Cigars", "Lefty Cohen", "tobacconist", 70, 0, 14);
+            Keeper("Butcher", MarkKind.Shop, "Macelleria", "Enzo Basile", "butcher", 65, 26, 9);
+            Keeper("Pharmacy", MarkKind.Shop, "Farmacia", "Livio Vela", "pharmacist", 40, 22, 6);
+            Keeper("Hardware", MarkKind.Shop, "Ferramenta", "Gus Ricci", "ironmonger", 55, 20, 11);
+            Keeper("Cafe", MarkKind.Shop, "Caffe Napoli", "Mimi Esposito", "cafe owner", 30, 15, 7);
         }
 
-        private static void Keeper(string file, MarkKind kind, string name, string keeper, int nerve, int fee, int look)
+        private static void Keeper(string file, MarkKind kind, string name, string keeper, string trade, int nerve, int fee, int look)
         {
             if (Shop(file)) return;
             var shop = ScriptableObject.CreateInstance<ShopSO>();
-            (shop.kind, shop.shopName, shop.keeper, shop.nerve, shop.fee, shop.look) = (kind, name, keeper, nerve, fee, look);
+            (shop.kind, shop.shopName, shop.keeper, shop.trade, shop.nerve, shop.fee, shop.look) = (kind, name, keeper, trade, nerve, fee, look);
             AssetDatabase.CreateAsset(shop, Shops + file + ".asset");
         }
 
@@ -84,7 +98,33 @@ namespace Rossi.Editor
             Job(JobKind.BuyGun, JobTier.Supply, Skill.Charm, "gun", "Buy a gun", "Counting out money", "Nobody sells these over the counter. The smuggler has only a few.", 100, 4, 1, 0, price: 240),
             Job(JobKind.BuyBomb, JobTier.Supply, Skill.Charm, "bomb", "Buy a bomb", "Holding a breath", "Six sticks and an alarm clock. One use.", 100, 4, 2, 0, price: 140),
             Job(JobKind.BuyPetrol, JobTier.Supply, Skill.Charm, "petrol", "Buy petrol", "Loading two cans", "Two cans, enough for one fire.", 100, 3, 0, 0, price: 25),
-            Job(JobKind.RobArmoury, JobTier.Supply, Skill.Nerve, "armoury", "Rob the armoury", "Inside the precinct", "Steal police revolvers from the precinct. Two guns, or a cell.", 45, 10, 30, 0, payout: 2, respect: 6)
+            Job(JobKind.RobArmoury, JobTier.Supply, Skill.Nerve, "armoury", "Rob the armoury", "Inside the precinct", "Steal police revolvers from the precinct. Two guns, or a cell.", 45, 10, 30, 0, payout: 2, respect: 6),
+            Job(JobKind.Rescue, JobTier.Serious, Skill.Nerve, "unlock", "Rescue", "Breaking the lock", "Get our people out of a police cell or a rival cellar. Guards make it harder, and a failure at the precinct means a cell for you too.", 62, 7, 18, 60, respect: 4, tension: 15, gun: true),
+            Job(JobKind.Protect, JobTier.Basic, Skill.Muscle, "guard", "Bodyguard", "Keeping close", "Stay two steps behind a friend and take on anybody who attacks.", 100, 1, 0, 0),
+            Job(JobKind.Ambush, JobTier.Serious, Skill.Nerve, "truck", "Ambush", "Stopping the truck", "Wait beside the road, stop the delivery at gunpoint and take the load. There may be a gun under the crates.", 74, 4, 12, 45, respect: 2, tension: 14, gun: true),
+            Job(JobKind.Talk, JobTier.Basic, Skill.Charm, "talk", "Talk", "Having a chat", "A friendly word. People know who saw us, what the rivals plan and where the guns are.", 75, 4, 0, 0)
+        };
+
+        // What the same job means when it is aimed at a man on the street.
+        private static string OnPerson(JobKind kind) => kind switch
+        {
+            JobKind.Threaten => "A quiet word. A frightened soldier leaves his post and goes home. A brave one swings.",
+            JobKind.BeatUp => "Fists against him, and against any friend who is close. A beaten man crawls home.",
+            JobKind.BreakKnees => "Beat him down and make sure he stays in hospital for a long time.",
+            JobKind.Kidnap => "Take him alive and walk him to our cellar. His family pays, unless they come for him first.",
+            JobKind.Kill => "A gunfight in the street until one of them is dead. His family will want revenge.",
+            JobKind.Protect => "Stay two steps behind him and take on anybody who attacks.",
+            JobKind.Talk => "A few words on the corner. Even an enemy likes to talk, and a truce does not forbid it.",
+            _ => ""
+        };
+
+        // First category of a new job in the picker. It can be changed on the asset afterwards.
+        private static JobStyle Style(JobKind kind) => kind switch
+        {
+            JobKind.Talk or JobKind.Protect or JobKind.BuyPetrol => JobStyle.Legal,
+            JobKind.Threaten or JobKind.Extort or JobKind.Bribe or JobKind.BuyGun or JobKind.BuyBomb => JobStyle.NonViolent,
+            JobKind.BeatUp or JobKind.Vandalize or JobKind.BreakKnees or JobKind.Raid or JobKind.Ambush => JobStyle.MildViolent,
+            _ => JobStyle.Extreme
         };
 
         private static JobSO Job(JobKind kind, JobTier tier, Skill skill, string icon, string title, string progress, string description, int chance, float seconds, int heat, int witness,
@@ -92,9 +132,12 @@ namespace Rossi.Editor
         {
             string path = Jobs + kind + ".asset";
             var job = AssetDatabase.LoadAssetAtPath<JobSO>(path);
+            if (job && string.IsNullOrEmpty(job.onPerson) && OnPerson(kind) != "") { job.onPerson = OnPerson(kind); EditorUtility.SetDirty(job); }
             if (job) return job;
             job = ScriptableObject.CreateInstance<JobSO>();
             (job.kind, job.tier, job.skill, job.icon, job.title, job.progress, job.description) = (kind, tier, skill, icon, title, progress, description);
+            job.onPerson = OnPerson(kind);
+            job.style = Style(kind);
             (job.chance, job.seconds, job.heat, job.witness, job.fear, job.price, job.payout) = (chance, seconds, heat, witness, fear, price, payout);
             (job.closedSeconds, job.respect, job.tension, job.needsGun, job.needsBomb, job.needsPetrol) = (closed, respect, tension, gun, bomb, petrol);
             AssetDatabase.CreateAsset(job, path);

@@ -8,15 +8,20 @@ namespace MafiaSim.Core
         Threaten, BeatUp, Vandalize, Extort, Bribe,
         Raid, BreakKnees, Kidnap,
         Kill, Bomb, Torch, Torture,
-        BuyGun, BuyBomb, BuyPetrol, RobArmoury
+        BuyGun, BuyBomb, BuyPetrol, RobArmoury,
+        Rescue, Protect, Ambush,
+        Talk
     }
+
+    /// <summary>What a job points at.</summary>
+    public enum Aim { Address, Person, Truck, Resident }
 
     /// <summary>How dangerous a job is. Supply jobs obtain equipment.</summary>
     public enum JobTier { Basic, Serious, Extreme, Supply }
     /// <summary>The trait that helps with a job.</summary>
     public enum Skill { Muscle, Charm, Nerve }
     /// <summary>What kind of address a job is aimed at.</summary>
-    public enum MarkKind { Business, Shop, Smuggler }
+    public enum MarkKind { Business, Shop, Smuggler, Tenement }
     /// <summary>Condition of the person who runs an address.</summary>
     public enum KeeperState { Fine, Hurt, Held, Dead }
 
@@ -24,7 +29,7 @@ namespace MafiaSim.Core
     public enum Obstacle
     {
         None, Unavailable, WrongPlace, OwnBusiness, Truce, NobodyThere, Closed, AlreadyPays, NotAfraid, NeedsCaptive,
-        NeedsGun, NeedsBomb, NeedsPetrol, NeedsMoney, SoldOut, HoldingFire, Contested, SomebodyElse
+        NeedsGun, NeedsBomb, NeedsPetrol, NeedsMoney, SoldOut, HoldingFire, Contested, SomebodyElse, OwnPeople
     }
 
     /// <summary>Tuning of one job. Times are in ticks and chances in percent.</summary>
@@ -56,11 +61,13 @@ namespace MafiaSim.Core
         public readonly int Nerve;
         /// <summary>Protection money paid on every collection day.</summary>
         public readonly int Fee;
+        /// <summary>Family that already collects here at the start, or -1.</summary>
+        public readonly int Protector;
 
         /// <summary>Defines one independent address.</summary>
-        public ShopDef(MarkKind kind, string name, string keeper, Point door, int nerve, int fee)
+        public ShopDef(MarkKind kind, string name, string keeper, Point door, int nerve, int fee, int protector = -1)
         {
-            Kind = kind; Name = name; Keeper = keeper; Door = door; Nerve = nerve; Fee = fee;
+            Kind = kind; Name = name; Keeper = keeper; Door = door; Nerve = nerve; Fee = fee; Protector = protector;
         }
     }
 
@@ -82,14 +89,27 @@ namespace MafiaSim.Core
         public int RestockTicks = 2400, CollectionCycles = 5, FearDecay = 1, RansomTicks = 500, MournTicks = 1400, HealTicks = 600, FuseTicks = 100,
             BribeTicks = 2400, ManagerNerve = 55, ManagerFee = 16, SkillPercent = 4, HelperPercent = 12, GuardPercent = 18, WoundDamage = 35, BlastDamage = 70;
         public float BlastRadius = 7;
+        /// <summary>Jobs on people: ransom for a soldier, how long a family wants revenge, and how long broken knees take to heal.</summary>
+        public int PersonRansom = 160, GrudgeTicks = 1800, KneeTicks = 900;
+        /// <summary>Ticks before a surprised victim hits back, and the chance that an unarmed man surrenders to a gun.</summary>
+        public int SurpriseTicks = 14, SurrenderPercent = 65;
+        /// <summary>Health in percent at which a beaten man gives up, and at which a careful attacker runs.</summary>
+        public int BeatenHealth = 50, RetreatPercent = 30;
+        /// <summary>Metres within which friends help, guns are used in the street and a truck can be stopped.</summary>
+        public float RallyReach = 11, GunReach = 8.5f, AmbushReach = 3;
+        /// <summary>Dollars per stolen load and the chance of a gun under the crates.</summary>
+        public int CargoValue = 24, CargoGunPercent = 18;
         public uint Seed = 1931;
 
         /// <summary>Reject a catalog that could stall the simulation.</summary>
         public void Validate()
         {
             if (Jobs == null || Jobs.Length != Enum.GetValues(typeof(JobKind)).Length || Shops == null || StartingGuns == null || StartingGuns.Length != 3 ||
-                RestockTicks < 1 || PlanTicks < 1 || CollectionCycles < 1 || RansomTicks < 1 || MournTicks < 1 || HealTicks < 1 || FuseTicks < 1 || SmugglerGuns < 0)
+                RestockTicks < 1 || PlanTicks < 1 || CollectionCycles < 1 || RansomTicks < 1 || MournTicks < 1 || HealTicks < 1 || FuseTicks < 1 || SmugglerGuns < 0 || GrudgeTicks < 1 || KneeTicks < 0 || SurpriseTicks < 0 ||
+                PersonRansom < 0 || BeatenHealth < 1 || BeatenHealth > 95 || !(RallyReach >= 0) || !(GunReach > 1) || !(AmbushReach > 0) || CargoValue < 0)
                 throw new ArgumentException("Invalid underworld rules. Check the job catalog.");
+            foreach (var shop in Shops)
+                if (shop.Protector < -1 || shop.Protector >= StartingGuns.Length) throw new ArgumentException("Unknown family collects at " + shop.Name + ".");
         }
     }
 
@@ -104,6 +124,8 @@ namespace MafiaSim.Core
     {
         public MarkKind Kind;
         public string Name, Keeper;
+        /// <summary>What the keeper does for a living, for example "baker". Null when nobody said.</summary>
+        public string Trade;
         public Point Door;
         public KeeperState State;
         /// <summary>Family that receives protection money, or -1.</summary>
@@ -121,6 +143,9 @@ namespace MafiaSim.Core
         public bool Active;
         public JobKind Kind;
         public int Mark, Started, Ends;
+        /// <summary>What the job points at, and the crew, truck or civilian index when it is not an address.</summary>
+        public Aim Aim;
+        public int Who;
     }
 
     /// <summary>Result of a finished job, kept for the street view.</summary>
@@ -129,5 +154,10 @@ namespace MafiaSim.Core
         public JobKind Kind;
         public int Mark, Member, Tick;
         public bool Success;
+        /// <summary>What was said, for a speech bubble. Null for silent jobs.</summary>
+        public string Words;
+        /// <summary>What the job pointed at. For people and trucks the mark is only the nearest address.</summary>
+        public Aim Aim;
+        public int Who;
     }
 }

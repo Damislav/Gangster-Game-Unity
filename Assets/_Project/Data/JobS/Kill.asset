@@ -15,8 +15,10 @@ MonoBehaviour:
   kind: 8
   title: Kill
   description: One shot. Hits a rival soldier on guard first, otherwise the keeper. The whole street will fear us.
+  onPerson: A gunfight in the street until one of them is dead. His family will want revenge.
   progress: Drawing the gun
   tier: 2
+  style: 3
   icon: skull
   skill: 2
   chance: 70

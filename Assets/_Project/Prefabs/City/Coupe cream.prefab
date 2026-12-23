@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &369756591352675399
+--- !u!1 &1112858919674073495
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 457406995233904501}
-  - component: {fileID: 1479084625100310578}
-  - component: {fileID: 650331531302393599}
+  - component: {fileID: 5618185172924000821}
+  - component: {fileID: 8658634090865197999}
+  - component: {fileID: 8751318351077896565}
   m_Layer: 0
   m_Name: Headlamp
   m_TagString: Untagged
@@ -18,13 +18,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &457406995233904501
+--- !u!4 &5618185172924000821
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 369756591352675399}
+  m_GameObject: {fileID: 1112858919674073495}
   serializedVersion: 2
   m_LocalRotation: {x: 0.061039243, y: 0.017419854, z: -0.001065444, w: 0.9979828}
   m_LocalPosition: {x: 0.55, y: 0.93, z: 2.15}
@@ -33,13 +33,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6269202413100786956}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &1479084625100310578
+--- !u!108 &8658634090865197999
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 369756591352675399}
+  m_GameObject: {fileID: 1112858919674073495}
   m_Enabled: 0
   serializedVersion: 13
   m_Type: 0
@@ -98,13 +98,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 0
---- !u!114 &650331531302393599
+--- !u!114 &8751318351077896565
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 369756591352675399}
+  m_GameObject: {fileID: 1112858919674073495}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a68c43fe1f2a47cfa234b5eeaa98012, type: 3}
@@ -511,7 +511,7 @@ Transform:
   m_Children:
   - {fileID: 5806623663543947039}
   - {fileID: 3002198869100030971}
-  - {fileID: 457406995233904501}
+  - {fileID: 5618185172924000821}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &7280634399231056939
@@ -556,7 +556,7 @@ MonoBehaviour:
   length: 4.7
   headlamps:
   - {fileID: 919413761546429567}
-  - {fileID: 1479084625100310578}
+  - {fileID: 8658634090865197999}
   beacon: {fileID: 0}
 --- !u!1001 &6278013518869915892
 PrefabInstance:

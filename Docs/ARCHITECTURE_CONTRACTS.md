@@ -14,9 +14,11 @@ The design sources are mafia_game_master_plan.md and gpt_astra_agent_specs.md in
 
 ## Street services
 - `DistrictSimulation.EnableEmergency` is optional and runs after `EnableWar`. Scenarios without it keep the older hospital and police timers. All families follow the same rules.
-- Each site has at most one `Witness`: Free, Running, Calling, then Silenced or Reported. The first shot starts the run to the nearest telephone outside `PhoneSafety`. `Intercept` sends a soldier after the witness. Hush money is paid in clean dollars. Threats cost police attention instead.
+- Each site has at most one `Witness` in action: Free, Running, Calling, then Silenced or Reported. With residents enabled the witness is a real person nearby. The first shot starts the run to the nearest telephone outside `PhoneSafety`. `Intercept` sends a soldier after the witness. Hush money is paid in clean dollars. Threats cost police attention instead.
 - A completed call adds police attention to the attacker and half of it to the owner, then dispatches the one patrol car. Officers end the fight and book one attacker. A bribed captain ends the fight without an arrest.
-- A soldier at zero health stays on the street as Bleeding. `BleedOut` holds the tick of death. The ambulance waits until the shooting near the patient has stopped, then moves the patient through Aboard to Ward.
+- A soldier at zero health stays on the street as Bleeding. `BleedOut` holds the tick of death.
+- Every body on the ground, soldier or resident, has a `Casualty`: somebody calls after a delay, the ambulance drives, waits until the shooting has stopped, and the bearers walk, lift and stow. `Medics.cs` decides these ticks. Unity only acts them out and never decides when a body is gone.
+- All vehicles with an identity drive on the grid in `Streets.cs` and `Driving.cs` and stay in their lane. A delivery is a loop round the block, so a truck never turns round in the street.
 - Death never changes the length of the crew arrays. A recruit takes over the same crew ID with a new name, so every array keyed by crew ID stays valid.
 - `UpgradeCompound` uses one-based tiers in `FamilyLedger` and zero-based `EmergencyRules.Tiers`. Higher tiers shorten hospital time and add police attention decay.
 
@@ -24,16 +26,33 @@ The design sources are mafia_game_master_plan.md and gpt_astra_agent_specs.md in
 - `DistrictSimulation.EnableJobs` is optional and runs after `EnableEmergency`. Scenarios without it behave as before, and every soldier there counts as armed.
 - A `Mark` is an address where a job can happen. Marks list the sites first, in building order, then the small shops. Arrays indexed by mark, such as `Witnesses`, cover both.
 - `JobKind` values are stable: they index `JobRules.Jobs` and match the order of `Data/Jobs`. Add new kinds at the end.
-- `StartJob` is the only way to begin a job, for the player and for rivals. It returns an `Obstacle` that the UI turns into words. `Check`, `Chance` and `PriceOf` never change state.
+- `StartJob`, `StartJobOn` (a person) and `StartAmbush` (a truck) are the only ways to begin a job, for the player and for rivals. `JobTask.Aim` tells which of `Mark` and `Who` is the target. It returns an `Obstacle` that the UI turns into words. `Check`, `CheckPerson`, `CheckTruck`, `Chance`, `ChancePerson`, `ChanceTruck` and `PriceOf` never change state.
 - `Stores` holds the guns, bombs and petrol of each family. `Armed` tells whether a soldier carries a gun. Guns enter the district only through the smuggler and the precinct armoury.
 - Fear is kept per mark and per family and fades with time. A shop pays at most one `Protector`. Collections add dirty money.
+- `MarkKind.Tenement` is a house of flats. It follows the shop rules: a `ShopDef` may name a `Protector` at the start, and that address then starts afraid of the family (`HabitFear` above its nerve).
 - A `Witness` remembers its `Suspect` family, so heat goes to whoever did the job and not to the owner of the house.
 - Finished jobs are written to the fixed `Reports` ring. `Reported` counts them all. Presentation reads new entries and never writes.
+- Violence against a person is decided by a fight in `Skirmish.cs` and `Contracts.cs`. `ChancePerson` is only an estimate for the job board.
+- A beating without an answer (a resident, a shopkeeper) is drawn from the job clock alone: `Tasks[i].Started` and `Ends`. Unity derives the stages standing, on the knees and on the ground from them, so every game speed shows the same choreography.
+- `Foe` is the opponent in a street fight, `Cellar` the address of a prisoner and `Grudge` the enemy a family wants. All are -1 when empty.
+- `Fighters[i].Feet` (`Hold`, `Dash`, `Advance`, `Rush`) is the footwork of a soldier. Unity animates it and never decides it. A soldier without a gun always fights with fists. An unarmed fighter is moved by `Brawl` every tick, so he follows a man who steps back between blows.
 - Murdered soldiers are fatal casualties. The ambulance cannot save them.
 - Rivals decide about jobs every `PlanTicks`, separately from the slower decision to take a business.
 
+## Residents
+- `DistrictSimulation.EnableResidents` is optional and runs last. `Residents[i]` is one person for the whole game: name, birth year, home, work, look, `Life` and `Place`. IDs are never reused and the dead stay in the array.
+- `CheckResident`, `ChanceResident` and `StartJobOnResident` are the resident versions of the job calls. A keeper behind the counter is reached through the job at their address, so there is one set of odds.
+- `KeeperOf(mark)` is the person who runs an address. After a death another resident takes over. Read it each time and do not store it.
+- What somebody saw is kept per witness and family until they die, are paid or are frightened. `WitnessesAgainst` and `CasesAgainst` count it. Open cases slow the decay of heat, lengthen sentences and raise bail.
+- Only as many residents are outdoors as there are bodies in the crowd, and no two of them share a body.
+
 ## Presentation
+- The city toolkit (`Workshop`, `Palette`, `Soundstage` and others, namespace `Breakwater`) lives in `Gameplay/Kit`. Its materials are in `_Project/Resources`.
+- `Cutaway` dissolves houses between the camera and the street. Its shader is generated from the installed HDRP Lit shader by `Tools/Shaders/make_cutaway_shader.py`. Run that script again after an HDRP update, then Rossi/Kit/Build cutaway materials.
+- `NearVehicles` stops drawing a vehicle while the camera is inside it. Only walls may move the camera.
 - Crowd, traffic, rail, street service vehicles, daylight, blood and the sit-down scene only read simulation state. They never change money, stock, health or orders, and the graphics menu may thin them out freely.
+- The territory map (`TerritoryMap`, `MapView`, `TerritoryBoard`) only reads simulation state and gives orders through the same calls as the street. Its drawing pass runs for the player's camera alone. Reflection probes would otherwise photograph the map and darken the street.
+- Planned map layers (value, heat, crime rate, economy, fear, police) are not built. Each should be a read-only number per address from the simulation and a colour scale in a ScriptableObject.
 - Street services follow the simulated car positions. Ambient traffic has no simulation identity.
 - `GraphicsSettingsManager` owns player choices and saves them as JSON in the persistent data folder. Other systems read its `Current` value or its change event.
 - `MainCity.unity` is generated by the menu Rossi/Kit/Author MainCity scene. Change the authoring scripts, prefabs or data assets rather than the scene, because the next authoring run replaces manual edits.

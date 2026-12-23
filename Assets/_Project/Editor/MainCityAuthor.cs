@@ -186,6 +186,7 @@ namespace Rossi.Editor
             Evening(director);
             EditorUtility.SetDirty(director);
             EditorSceneManager.MarkSceneDirty(scene);
+            CutawayKit.Build();
             EditorSceneManager.SaveScene(scene);
             var scenes = EditorBuildSettings.scenes.Where(s => s.path != Level).ToList();
             scenes.Insert(0, new EditorBuildSettingsScene(Level, true));

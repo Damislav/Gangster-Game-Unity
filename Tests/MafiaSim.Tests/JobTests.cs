@@ -6,10 +6,10 @@ using NUnit.Framework;
 /// <summary>Jobs, equipment, protection money and their consequences.</summary>
 public class JobTests
 {
-    private const int Frequency = 10, Tailor = 8, Baker = 9, Smuggler = 10;
+    internal const int Frequency = 10, Tailor = 8, Baker = 9, Smuggler = 10;
 
     // Chances and witnesses default to certain outcomes, so each test controls its own risk.
-    private static DistrictSimulation Open(int chance = 100, int witness = 0, int guns = 1, int cash = 2000, bool services = true, int aggression = 0, int seconds = 900, uint seed = 1931)
+    internal static DistrictSimulation Open(int chance = 100, int witness = 0, int guns = 1, int cash = 2000, bool services = true, int aggression = 0, int seconds = 900, uint seed = 1931, int moves = 0, ShopDef[] extra = null)
     {
         var rules = new Rules
         {
@@ -31,7 +31,7 @@ public class JobTests
         sim.EnableWar(new WarRules
         {
             Fee = 65, Heat = 12, Duration = 200, Recovery = 100, Required = 3, Names = new[] { "Rossi", "Vitale", "Moretti" }, Aggression = new[] { 0, aggression, aggression / 3 },
-            Tactics = new TacticalRules { Interval = 13, Damage = 17, CoverPercent = 55, PeaceTicks = 900, Gift = 35, Tribute = 60 }
+            Tactics = new TacticalRules { MoveTicks = moves, PunchTicks = 8, Interval = 13, Damage = 17, CoverPercent = 55, PeaceTicks = 900, Gift = 35, Tribute = 60 }
         });
         if (services)
             sim.EnableEmergency(new EmergencyRules
@@ -50,19 +50,20 @@ public class JobTests
                 Job(JobTier.Basic, 2, 25), Job(JobTier.Basic, 5, 35), Job(JobTier.Basic, 6, 30, close: 200), Job(JobTier.Basic, 3, 0), Job(JobTier.Basic, 0, 0, 40),
                 Job(JobTier.Serious, 14, 25, payout: 80, close: 200, gun: true), Job(JobTier.Serious, 12, 50), Job(JobTier.Serious, 16, 45, payout: 120, gun: true),
                 Job(JobTier.Extreme, 24, 70, gun: true), Job(JobTier.Extreme, 30, 60, close: 600, bomb: true), Job(JobTier.Extreme, 26, 55, close: 400, petrol: true), Job(JobTier.Extreme, 28, 60, payout: 150),
-                Job(JobTier.Supply, 1, 0, 150), Job(JobTier.Supply, 2, 0, 90), Job(JobTier.Supply, 0, 0, 15), new(JobTier.Supply, Skill.Nerve, 40, chance, 30, 0, 0, payout: 2)
+                Job(JobTier.Supply, 1, 0, 150), Job(JobTier.Supply, 2, 0, 90), Job(JobTier.Supply, 0, 0, 15), new(JobTier.Supply, Skill.Nerve, 40, chance, 30, 0, 0, payout: 2),
+                Job(JobTier.Serious, 18, 0, gun: true), Job(JobTier.Basic, 0, 0), Job(JobTier.Serious, 12, 0, gun: true), Job(JobTier.Basic, 0, 0)
             },
             Shops = new[]
             {
                 new ShopDef(MarkKind.Shop, "Tailor", "Mr. Conti", new Point(-6.5f, 26.6f), 45, 20), new ShopDef(MarkKind.Shop, "Bakery", "Mrs. Gallo", new Point(22, 6.5f), 30, 15),
                 new ShopDef(MarkKind.Smuggler, "Cigar store", "Lefty", new Point(6.5f, 26.6f), 60, 0)
-            },
+            }.Concat(extra ?? Array.Empty<ShopDef>()).ToArray(),
             StartingGuns = new[] { guns, 2, 2 }, SmugglerGuns = 2
         });
         return sim;
     }
 
-    private static bool Until(DistrictSimulation sim, Func<bool> done, int seconds)
+    internal static bool Until(DistrictSimulation sim, Func<bool> done, int seconds)
     {
         for (int i = 0; i < seconds * Frequency; i++)
         {
@@ -72,7 +73,7 @@ public class JobTests
         return done();
     }
 
-    private static void Do(DistrictSimulation sim, int member, JobKind kind, int mark)
+    internal static void Do(DistrictSimulation sim, int member, JobKind kind, int mark)
     {
         Assert.That(sim.StartJob(member, kind, mark), Is.EqualTo(Obstacle.None), kind + " should start");
         Assert.That(Until(sim, () => !sim.Tasks[member].Active, 60), kind + " should finish");
@@ -89,6 +90,24 @@ public class JobTests
         Assert.That(sim.Marks[Tailor].Protector, Is.EqualTo(0));
         Assert.That(sim.StartJob(1, JobKind.Extort, Tailor), Is.EqualTo(Obstacle.AlreadyPays));
         Assert.That(Until(sim, () => sim.Families[0].Dirty == 20, 60), "the fee should arrive as dirty money");
+    }
+
+    [Test]
+    public void TenementsCanPayFromTheStartAndFollowTheShopRules()
+    {
+        const int Ours = 11, Theirs = 12;          // after the three shops
+        var sim = Open(extra: new[]
+        {
+            new ShopDef(MarkKind.Tenement, "Corner House", "Filomena Longo", new Point(-30.4f, 20), 52, 7, protector: 0),
+            new ShopDef(MarkKind.Tenement, "Hester Flats", "Mr. Russo", new Point(30.4f, -20), 40, 6, protector: 1)
+        });
+        Assert.That(sim.Marks[Ours].Kind, Is.EqualTo(MarkKind.Tenement));
+        Assert.That(sim.Marks[Ours].Protector, Is.EqualTo(0));
+        Assert.That(sim.Fear(Ours, 0), Is.GreaterThan(sim.Marks[Ours].Nerve), "a house that already pays starts afraid of its family");
+        Assert.That(sim.StartJob(1, JobKind.Extort, Ours), Is.EqualTo(Obstacle.AlreadyPays));
+        Assert.That(sim.Marks[Theirs].Protector, Is.EqualTo(1));
+        Assert.That(sim.StartJob(1, JobKind.Extort, Theirs), Is.EqualTo(Obstacle.NotAfraid), "a house that pays Vitale is not taken with a word");
+        Assert.That(Until(sim, () => sim.Families[0].Dirty >= 7, 60), "the protection money of the house arrives on collection day");
     }
 
     [Test]
@@ -114,12 +133,20 @@ public class JobTests
     }
 
     [Test]
-    public void UnarmedSoldierCannotTakeABusiness()
+    public void UnarmedSoldiersFightForABusinessWithTheirFists()
     {
-        var sim = Open();
+        var sim = Open(moves: 20);
         int still = sim.Find(Site.Distillery);
-        Assert.That(sim.Assign(1, Order.Takeover, still, default), Is.False);
-        Assert.That(sim.Assign(0, Order.Takeover, still, default));
+        foreach (ref var soldier in sim.Crew.AsSpan(5, 5)) soldier.Health = 20;
+        sim.GiveGun(0, false);
+        for (int i = 0; i < 5; i++)
+        {
+            Assert.That(sim.Armed(i), Is.False);
+            Assert.That(sim.Assign(i, Order.Takeover, still, default));
+        }
+        Assert.That(Until(sim, () => sim.Challenger[still] < 0, 90), "the fight must end");
+        Assert.That(sim.Fighters.Take(5).Sum(f => f.Punches), Is.Positive);
+        Assert.That(sim.Fighters.Take(5).Sum(f => f.Shots), Is.Zero, "nobody shoots without a gun");
     }
 
     [Test]
@@ -211,9 +238,10 @@ public class JobTests
         sim.Stores[2].Guns = 1;
         foreach (ref var soldier in sim.Crew.AsSpan(10, 5)) soldier.Health = 1;
         sim.Crew[0].Health = 100000;
-        Assert.That(sim.StartJob(1, JobKind.Raid, cafe), Is.EqualTo(Obstacle.NeedsGun), "everyone in a firefight needs a gun");
+        Assert.That(sim.StartJob(1, JobKind.Raid, cafe), Is.EqualTo(Obstacle.NeedsGun), "a raid needs one gunman");
         Assert.That(sim.StartJob(0, JobKind.Raid, cafe), Is.EqualTo(Obstacle.None));
         Assert.That(sim.Raiding[cafe]);
+        Assert.That(sim.Check(1, JobKind.Raid, cafe), Is.EqualTo(Obstacle.None), "helpers may come with their fists");
         Assert.That(Until(sim, () => sim.Challenger[cafe] < 0, 120));
         Assert.That(sim.Buildings[cafe].Owner, Is.EqualTo(2));
         Assert.That(sim.Families[0].Dirty, Is.GreaterThanOrEqualTo(80));

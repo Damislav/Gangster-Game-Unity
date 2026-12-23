@@ -15,8 +15,10 @@ MonoBehaviour:
   kind: 1
   title: Beat up
   description: Fists only. The keeper will remember it.
+  onPerson: Fists against him, and against any friend who is close. A beaten man crawls home.
   progress: Throwing punches
   tier: 0
+  style: 2
   icon: fist
   skill: 0
   chance: 80

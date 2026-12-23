@@ -10,7 +10,7 @@ namespace Rossi.Gameplay
         private readonly Soundstage audio;
         private readonly Transform[] flashes,traces,impacts;
         private readonly float[] fired;
-        private readonly int[] shots;
+        private readonly int[] shots,punches;
         private readonly bool[] fallen;
 
         internal Battlefield(LittleItaly city,Workshop art,Soundstage audio)
@@ -24,6 +24,7 @@ namespace Rossi.Gameplay
             impacts=new Transform[n];
             fired=new float[n];
             shots=new int[n];
+            punches=new int[n];
             fallen=new bool[n];
             var flare=art.Lamp(0xffbb60,150);
             var spark=art.Lamp(0xffdda3,24);
@@ -95,24 +96,44 @@ namespace Rossi.Gameplay
             audio.Play(Soundstage.Cue.Fire,start,.3f);
         }
 
+        // A running man looks where he runs. Everybody else keeps his eyes on the enemy.
+        private void Turn(Transform model,DistrictSimulation sim,int i)
+        {
+            ref var f=ref sim.Fighters[i];
+            if(f.Feet==Footwork.Dash)return;                     // the body already follows its steps
+            var to=f.Aim;
+            if(sim.Foe(i)>=0)to=sim.Crew[sim.Foe(i)].Location;
+            else if(f.Shots==0 && f.Punches==0 && f.Feet==Footwork.Hold)return;
+            var axis=new Vector3(to.X-model.position.x,0,to.Z-model.position.z);
+            if(axis.sqrMagnitude>.01f)model.rotation=Quaternion.RotateTowards(model.rotation,Quaternion.LookRotation(axis),Time.deltaTime*545);
+        }
+
+        private void Swing(int i,StreetPuppet rig,in Fighter f)
+        {
+            if(f.Victim<0)return;
+            var hit=city.models[f.Victim].position+Vector3.up*1.5f;
+            audio.Play(Soundstage.Cue.Punch,hit,.53f);
+            if(f.Punches%3==0 && city.blood)city.blood.Splash(hit,hit-rig.Chest);
+        }
+
         internal void Draw(int i,StreetPuppet rig)
         {
             var sim=city.Sim;
             var a=sim.Crew[i];
             var f=sim.Fighters[i];
             var model=city.models[i];
-            bool fire=shots[i]!=f.Shots;
+            bool fire=shots[i]!=f.Shots,swing=punches[i]!=f.Punches;
             shots[i]=f.Shots;
-            bool aiming=a.Destination>=0 && sim.Challenger[a.Destination]>=0 && !a.Travelling &&
-                a.Stance!=Stance.HoldFire && f.Shots>0 && f.NextShot+sim.Rules.Frequency>sim.Clock.Ticks;
+            punches[i]=f.Punches;
+            bool fighting=sim.Fighting(i);
+            if(fighting)Turn(model,sim,i);
+            if(swing)Swing(i,rig,f);
+            bool aiming=fighting && f.Shots>0 && f.LastShot+sim.Tactics.Interval*3>sim.Clock.Ticks;
             if(fire && aiming)fired[i]=Time.unscaledTime;
             float age=Time.unscaledTime-fired[i];
             if(aiming)
             {
-                var end=new Vector3(f.Aim.X,model.position.y+1.24f,f.Aim.Z);
-                var axis=Vector3.ProjectOnPlane(end-model.position,Vector3.up);
-                if(axis.sqrMagnitude>.001f)model.rotation=Quaternion.RotateTowards(model.rotation,Quaternion.LookRotation(axis),Time.deltaTime*545);
-                end=new Vector3(f.End.X,f.End.Y,f.End.Z);
+                var end=new Vector3(f.End.X,f.End.Y,f.End.Z);
                 if(fire)
                 {
                     rig.Recoil();

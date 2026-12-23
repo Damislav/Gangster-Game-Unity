@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Steal police revolvers from the precinct. Two guns, or a cell.
   progress: Inside the precinct
   tier: 3
+  style: 3
   icon: armoury
   skill: 2
   chance: 45

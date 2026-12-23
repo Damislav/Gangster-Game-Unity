@@ -134,18 +134,20 @@ def wood_crate(m, at, size, yaw=0, stamp=None):
 
 def crates():
     m = Mesh("Crates")
-    wood_crate(m, (0, .36, 0), (1.05, .72, .8), 6, "OLIVE OIL")
-    wood_crate(m, (.95, .30, .12), (.75, .60, .7), -14, "NAPOLI")
-    wood_crate(m, (.08, .98, .02), (.72, .50, .62), -9, "FRAGILE")
+    wood_crate(m, (0, .26, 0), (.74, .52, .56), 6, "OLIVE OIL")
+    wood_crate(m, (.72, .22, .08), (.56, .44, .50), -14, "NAPOLI")
+    wood_crate(m, (.05, .71, .02), (.52, .38, .44), -9, "FRAGILE")
     return [m]
 
 
 def cover_crate():
-    """The chest-high crate stack the simulation treats as cover."""
+    """Crates one man can lift, stacked to the 1.02 m that stop a bullet in the simulation."""
     m = Mesh("Cover crates")
-    wood_crate(m, (-.45, .42, 0), (.95, .84, .85), 2, "MACHINE PARTS")
-    wood_crate(m, (.48, .36, .03), (.84, .72, .78), -5, "SUGAR")
-    wood_crate(m, (-.32, 1.08, .02), (.72, .46, .62), 10)
+    wood_crate(m, (-.63, .26, 0), (.60, .52, .50), 3, "SUGAR")
+    wood_crate(m, (.01, .26, .03), (.58, .52, .50), -4, "SUGAR")
+    wood_crate(m, (.64, .24, -.01), (.56, .48, .48), 5, "LEMONS")
+    wood_crate(m, (-.36, .76, .01), (.56, .48, .46), -6, "MACHINE PARTS")
+    wood_crate(m, (.30, .74, .02), (.52, .44, .44), 8, "SUGAR")
     return [m]
 
 

@@ -123,4 +123,10 @@
 #city .icon.chair { background-image: url("Icons/chair.svg"); }
 #city .icon.armoury { background-image: url("Icons/armoury.svg"); }
 #city .icon.threat { background-image: url("Icons/threat.svg"); }
+#city .icon.unlock { background-image: url("Icons/unlock.svg"); }
+#city .icon.truck { background-image: url("Icons/truck.svg"); }
+#city .icon.map { background-image: url("Icons/map.svg"); }
 #city .icon.view { background-image: url("Icons/view.svg"); }
+#city .icon.witness { background-image: url("Icons/witness.svg"); }
+#city .icon.attack { background-image: url("Icons/attack.svg"); }
+#city .icon.leave { background-image: url("Icons/leave.svg"); }

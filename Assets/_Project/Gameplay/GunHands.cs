@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Rossi.Gameplay
 {
     /// <summary>What the hands do while no gun is raised.</summary>
-    internal enum Gesture { Rest, Talk, Strike, Cower }
+    internal enum Gesture { Rest, Talk, Cower, Surrender, Menace, Give, Phone, Ribs }
 
     /// <summary>Humanoid hand targets shared with the recoil and muzzle effects.</summary>
     public sealed class GunHands : MonoBehaviour
@@ -14,13 +14,35 @@ namespace Rossi.Gameplay
         internal float Seat;                        // chair height in metres, or zero while standing
         internal Vector3 Target;
         internal Gesture Act;                       // job at the door, or a keeper who protects his face
+        internal float Worn;                        // how far a victim has been beaten down, 0 to 1
+        internal float Buckle;                      // knees give way, 0 to 1
+        internal float Lie;                         // limbs of a body on its back, 0 to 1. The root must lie as well
+        internal float Tidy;                        // arms along the body on a stretcher, 0 to 1
+        internal bool Straight;                     // legs stay together, so a skirt keeps its shape
+        internal Transform Envelope;                // shown in the hand while money changes hands
         private Gesture playing;
         private float force;
+        internal Transform Bat;                     // held in both fists while knees are broken
+        internal bool Swings;
+        private Vector3 reel;                       // direction and strength of the last blow taken, fades in a moment
         internal Vector3 Muzzle=>Weapon.TransformPoint(new Vector3(0,.067f,.207f));
+
+        /// <summary>Take a blow: the head and the shoulders go where the fist went.</summary>
+        internal void Reel(Vector3 blow)=>reel=blow;
+
+        private void Sway()
+        {
+            if(reel.sqrMagnitude<.0004f)return;
+            reel*=Mathf.Exp(-Time.deltaTime*7);
+            Driver.bodyPosition+=reel*.13f;
+            Driver.bodyRotation=Quaternion.AngleAxis(30*reel.magnitude,Vector3.Cross(Vector3.up,reel))*Driver.bodyRotation;
+        }
 
         private void OnAnimatorIK(int layer)
         {
             if(Seat>0){SitStill();return;}
+            if(Lie>0 || Buckle>0){Collapse();return;}
+            Sway();
             if(Aim<.01f && Perform())return;
             if(Aim<.01f)
             {
@@ -59,17 +81,18 @@ namespace Rossi.Gameplay
             force=Mathf.MoveTowards(force,Act==playing && Act!=Gesture.Rest?1:0,Time.deltaTime*4);
             if(force<=0){playing=Gesture.Rest;return false;}
             float t=Time.time+Phase;
+            Bend();
             for(int i=0;i<2;i++)
             {
                 float side=i==0?-1:1;
                 Vector3 hand;
-                if(playing==Gesture.Strike)
-                {
-                    // Left, right, left: each fist is out for half of the beat.
-                    float reach=Mathf.Pow(Mathf.Max(0,Mathf.Sin(t*6.6f+i*Mathf.PI)),1.6f);
-                    hand=new Vector3(side*(.19f-.12f*reach),1.36f+.07f*reach,.24f+.40f*reach);
-                }
-                else if(playing==Gesture.Cower)hand=new Vector3(side*.10f,1.50f+.02f*Mathf.Sin(t*9+i),.25f);
+                if(playing==Gesture.Surrender)hand=new Vector3(side*.30f,1.80f+.02f*Mathf.Sin(t*5+i),.06f);
+                else if(playing==Gesture.Cower)hand=new Vector3(side*.10f,1.50f-.34f*Worn+.02f*Mathf.Sin(t*9+i),.25f+.10f*Worn);
+                else if(playing==Gesture.Menace)        // one finger in the other man's face, the other fist stays low
+                    hand=i==0?new Vector3(-.27f,.98f,.12f):new Vector3(.12f,1.36f+.04f*Mathf.Sin(t*5.4f),.44f+.08f*Mathf.Max(0,Mathf.Sin(t*5.4f)));
+                else if(playing==Gesture.Give)hand=i==0?new Vector3(-.25f,1.0f,.10f):new Vector3(.04f,1.13f+.01f*Mathf.Sin(t*2),.46f);
+                else if(playing==Gesture.Phone)hand=i==0?new Vector3(-.12f,1.38f,.36f+.01f*Mathf.Sin(t*3)):new Vector3(.12f,1.62f+.01f*Mathf.Sin(t*4),.10f);
+                else if(playing==Gesture.Ribs)hand=i==0?new Vector3(-.02f,1.10f,.19f):new Vector3(.27f,.98f,.12f);
                 else hand=i==0?new Vector3(-.25f,1.0f,.10f):new Vector3(.17f+.05f*Mathf.Sin(t*1.9f),1.20f+.09f*Mathf.Sin(t*3.1f),.37f+.05f*Mathf.Sin(t*2.3f));
                 var rest=new Vector3(side*.256f,1.005f,.086f);
                 var goal=i==0?AvatarIKGoal.LeftHand:AvatarIKGoal.RightHand;
@@ -77,6 +100,61 @@ namespace Rossi.Gameplay
                 Driver.SetIKPosition(goal,transform.TransformPoint(Vector3.Lerp(rest,hand,force)));
             }
             return true;
+        }
+
+        // A frightened person leans away, a beaten one folds up and sinks. The feet stay where they are, so the knees do the work.
+        private void Bend()
+        {
+            float lean=playing switch{Gesture.Cower=>Mathf.Lerp(-9,24,Mathf.Clamp01(Worn*1.6f)),Gesture.Ribs=>13,Gesture.Menace=>5,_=>0};
+            float sink=playing switch{Gesture.Cower=>.03f+.30f*Worn,Gesture.Ribs=>.03f,_=>0};
+            if(lean==0 && sink==0)return;
+            Driver.bodyPosition+=force*(Vector3.down*sink-transform.forward*(playing==Gesture.Cower?.07f*(1-Worn):0));
+            Driver.bodyRotation=Quaternion.AngleAxis(force*lean,transform.right)*Driver.bodyRotation;
+            Plant(force*Rest);
+        }
+
+        // Keep both feet at the place the clip gave them.
+        private void Plant(float weight)
+        {
+            for(int i=0;i<2;i++)
+            {
+                var foot=i==0?AvatarIKGoal.LeftFoot:AvatarIKGoal.RightFoot;
+                var at=Driver.GetIKPosition(foot);
+                Driver.SetIKPositionWeight(foot,weight);
+                Driver.SetIKPosition(foot,at);
+            }
+        }
+
+        // First the knees give way and the hands go to the chest, then every limb finds its place on the ground.
+        // All points belong to the body: up runs to the head and forward is the sky once the person lies on the back.
+        private void Collapse()
+        {
+            float weight=Mathf.Max(Buckle,Lie);
+            float mirror=Mathf.Repeat(Phase,2)<1?1:-1;             // not everybody falls into the same picture
+            Driver.bodyPosition-=transform.up*(.42f*Buckle);
+            for(int i=0;i<2;i++)
+            {
+                float side=i==0?-1:1;
+                bool bent=side==mirror;
+                var foot=i==0?AvatarIKGoal.LeftFoot:AvatarIKGoal.RightFoot;
+                var knee=i==0?AvatarIKHint.LeftKnee:AvatarIKHint.RightKnee;
+                var floor=bent && !Straight?new Vector3(side*.27f,.31f,-.02f):new Vector3(side*(Straight?.08f:.14f),.11f,-.02f);
+                floor=Vector3.Lerp(floor,new Vector3(side*.09f,.10f,-.02f),Tidy);
+                var ground=transform.TransformPoint(floor);
+                Driver.SetIKPositionWeight(foot,weight);
+                Driver.SetIKPosition(foot,Vector3.Lerp(Driver.GetIKPosition(foot),ground,Lie));
+                Driver.SetIKRotationWeight(foot,Lie);
+                Driver.SetIKRotation(foot,transform.rotation*Quaternion.Euler(0,side*34,0));
+                Driver.SetIKHintPositionWeight(knee,Lie);
+                Driver.SetIKHintPosition(knee,transform.TransformPoint(new Vector3(side*(bent?.75f:.2f),.55f,bent?.12f:.5f)));
+                var hand=i==0?AvatarIKGoal.LeftHand:AvatarIKGoal.RightHand;
+                var flung=bent?new Vector3(side*.42f,1.0f,-.05f):new Vector3(side*.61f,1.24f,-.05f);
+                flung=Vector3.Lerp(flung,new Vector3(side*.25f,.96f,-.02f),Tidy);
+                Driver.SetIKPositionWeight(hand,weight*.96f);
+                Driver.SetIKPosition(hand,transform.TransformPoint(Vector3.Lerp(new Vector3(side*.08f,1.18f,.20f),flung,Lie)));
+            }
+            Driver.SetLookAtWeight(Lie*.75f*(1-Tidy),0,1,0,.6f);
+            Driver.SetLookAtPosition(transform.TransformPoint(new Vector3(mirror*1.3f,1.75f,.75f)));
         }
 
         // No seated clip exists, so the hips go to the chair and the limbs follow through their targets.
@@ -103,8 +181,51 @@ namespace Rossi.Gameplay
             }
         }
 
+        // ---------------------------------------------------------------- from a ragdoll to a posed body
+        private Transform[] limbs;
+        private Quaternion[] frozen;
+        private Vector3 hips;
+        private float ease;
+
+        /// <summary>Remember the present pose and blend from it to the animated one. The first limb must be the hips.</summary>
+        internal void Thaw(Transform[] bones)
+        {
+            limbs=bones;
+            frozen??=new Quaternion[bones.Length];
+            for(int i=0;i<bones.Length;i++)frozen[i]=i==0?bones[i].rotation:bones[i].localRotation;
+            hips=bones[0].position;
+            ease=1;
+        }
+
+        // Runs after the Animator, so the remembered pose can be mixed into the new one.
+        private void Melt()
+        {
+            ease=Mathf.Max(0,ease-Time.deltaTime/.55f);
+            float share=Mathf.SmoothStep(0,1,ease);
+            limbs[0].SetPositionAndRotation(Vector3.Lerp(limbs[0].position,hips,share),Quaternion.Slerp(limbs[0].rotation,frozen[0],share));
+            for(int i=1;i<limbs.Length;i++)limbs[i].localRotation=Quaternion.Slerp(limbs[i].localRotation,frozen[i],share);
+        }
+
+        // The bat continues the line from the shoulders through the fists.
+        private void Swing()
+        {
+            if(!Bat)return;
+            if(Bat.gameObject.activeSelf!=Swings)Bat.gameObject.SetActive(Swings);
+            if(!Swings)return;
+            var line=Hand.position-Driver.GetBoneTransform(HumanBodyBones.Neck).position;
+            Bat.SetPositionAndRotation(Hand.position,Quaternion.LookRotation(line));
+        }
+
         private void LateUpdate()
         {
+            if(ease>0)Melt();
+            if(Envelope)
+            {
+                bool shown=playing==Gesture.Give && force>.35f;
+                if(Envelope.gameObject.activeSelf!=shown)Envelope.gameObject.SetActive(shown);
+                if(shown)Envelope.SetPositionAndRotation(Hand.position+transform.forward*.07f+Vector3.up*.02f,transform.rotation*Quaternion.Euler(0,0,8));
+            }
+            Swing();
             if(!Weapon || !Driver.enabled)return;      // civilians use the relaxed arms but carry nothing
             Weapon.position=Hand.position+transform.forward*.055f;
             var axis=Target-Weapon.position;
