@@ -37,8 +37,11 @@ namespace Rossi.Gameplay
             for (int m = 0; m < estates.Length; m++) estates[m] = m < fronts.Length ? Business(fronts[m]) : House(shops[m - fronts.Length]);
         }
 
+        // A box on the upper floors holds the real walls. Without one every renderer counts, and then a chimney or a flagpole makes the building larger.
         private static Bounds Business(Front front)
         {
+            // The bounds of a collider are empty while its object is switched off.
+            if (front.roof.TryGetComponent(out BoxCollider box) && box.bounds.size.y > 0) return Grounded(box.bounds);
             var parts = front.roof.GetComponentsInChildren<Renderer>(true);
             if (parts.Length == 0) return new Bounds(front.transform.position, Vector3.one);
             var walls = parts[0].bounds;

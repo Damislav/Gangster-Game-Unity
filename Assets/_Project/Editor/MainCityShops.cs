@@ -38,9 +38,9 @@ namespace Rossi.Editor
         {
             var root = new GameObject("Shop " + name);
             var house = Place(Model("Buildings", "Shop " + name), root.transform, Vector3.zero);
-            float top = house.GetComponentInChildren<MeshRenderer>().localBounds.max.y, width = name is "Tailor" or "Barber" or "Bakery" or "Cigars" ? 7 : 5.7f;
+            float top = Wall("Shop " + name), width = name is "Tailor" or "Barber" or "Bakery" or "Cigars" ? 7 : 5.7f;
             // On the model itself, where the cutaway looks for houses that block the view.
-            Solid(house, new Vector3(0, (top - 3) / 2, 5.5f), new Vector3(width, top - 3, 11));
+            Solid(house, new Vector3(0, top / 2, 5.5f), new Vector3(width, top, 11));
             var front = root.AddComponent<ShopFront>();
             front.shop = UnderworldKit.Shop(name);
             front.door = Node("Entrance", root.transform, new Vector3(0, 0, -1.62f));

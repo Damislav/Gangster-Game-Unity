@@ -169,7 +169,8 @@ namespace MafiaSim.Core
             for (int s = 0; s < Witnesses.Length; s++) FollowWitness(s);
             for (int i = 0; i < Crew.Length; i++)
             {
-                Pursue(i);
+                if (RideOf(i) >= 0 && chase[i] >= 0 && Witnesses[chase[i]].State is WitnessState.Running or WitnessState.Calling) Head(i, Witnesses[chase[i]].Location);
+                else Pursue(i);
                 Bleed(i);
             }
             DrivePatrol();

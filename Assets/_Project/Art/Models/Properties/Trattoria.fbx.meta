@@ -47,8 +47,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Cornice Cream
+    second: {fileID: 2100000, guid: d39d19ee0b0470842855890bf0286c69, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Gilt
     second: {fileID: 2100000, guid: 4d65515ad17aade479c37cf75a3f5d5b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GoodsGreen
+    second: {fileID: 2100000, guid: c2b5b3e6352fbbe4cae972b55cf2fcf2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GoodsRed
+    second: {fileID: 2100000, guid: b9cc8e410f2a212488d7eeb7e48b46fd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gravel Red
+    second: {fileID: 2100000, guid: 467ba1d11da94a44a9de79659845b3d9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -107,6 +127,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Stucco Rose
+    second: {fileID: 2100000, guid: 16934418210811a40911bba61dcf2ed5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Terracotta
     second: {fileID: 2100000, guid: 87e63a82a48d61749aca4bb29c0e181c, type: 2}
   - first:
@@ -129,6 +154,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Trim
     second: {fileID: 2100000, guid: a5a7926a872cb1744a33f5ac8347e248, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Trim Cream
+    second: {fileID: 2100000, guid: 88a8601fe98cf6e41a3d9b85212970c8, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Mott 75
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 3
-  shopName: Mott Corner House
+  shopName: Mazza Drugs
   keeper: Fortunato Mazza
-  trade: landlord
+  trade: druggist
   look: 0
+  business: {fileID: 11400000, guid: 5588ef3105087a5458b8c1df6847ba5c, type: 2}
+  flats: 6
   nerve: 38
   fee: 8
   protector: 1

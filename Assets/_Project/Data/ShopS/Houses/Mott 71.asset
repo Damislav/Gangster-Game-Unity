@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Agata Rizzi
   trade: button maker
   look: 11
+  business: {fileID: 11400000, guid: a19e68e302942b1468cfdb1305739af2, type: 2}
+  flats: 0
   nerve: 34
   fee: 9
   protector: 1

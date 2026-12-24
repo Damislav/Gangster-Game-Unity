@@ -28,7 +28,7 @@ namespace Rossi.UI
         {
             Aim.Person => sim.Crew[target.Who].Nickname,
             Aim.Resident => sim.Residents[target.Who].Name,
-            Aim.Truck => "the delivery for " + sim.Catalog[sim.Trucks[target.Who].Destination].Name,
+            Aim.Truck => "the delivery for " + sim.PlaceName(sim.Trucks[target.Who].Destination),
             _ => sim.PlaceName(target.Who)
         };
 
@@ -49,7 +49,7 @@ namespace Rossi.UI
             {
                 Name = person.Name,
                 Role = person.Role + (ours ? ", one of ours" : ", " + sim.War.Names[person.Family] + " family"),
-                State = Health(i, person) + (sim.Jobs != null ? sim.Armed(i) ? ". Carries a gun" : ". Unarmed" : ""),
+                State = Health(i, person) + (sim.RideOf(i) >= 0 ? ", in the " + sim.CarBook.Models[sim.Cars[sim.RideOf(i)].Model].Name : "") + (sim.Jobs != null ? sim.Armed(i) ? ". Carries a gun" : ". Unarmed" : ""),
                 Warning = ours ? Enemies(i) : Revenge(i, person.Family)
             };
         }
@@ -120,14 +120,22 @@ namespace Rossi.UI
         }
 
         // ---------------------------------------------------------------- trucks and addresses
+        /// <summary>What a truck carries, in the words of the goods economy when it is on.</summary>
+        internal static string Freight(DistrictSimulation sim, in Shipment truck)
+        {
+            if (sim.Economy == null || truck.Good < 0) return truck.Load + (truck.Load == 1 ? " load of " : " loads of ") + truck.Cargo.ToString().ToLowerInvariant();
+            var good = sim.Economy.Goods[truck.Good];
+            return truck.Load + " " + good.Unit + (truck.Load == 1 ? " of " : "s of ") + good.Name.ToLowerInvariant();
+        }
+
         private Facts Delivery(in Shipment truck)
         {
-            int owner = sim.Buildings[truck.Destination].Owner;
+            int owner = sim.EarnerOf(truck.Destination);
             return new Facts
             {
-                Name = "Delivery for " + sim.Catalog[truck.Destination].Name,
+                Name = "Delivery for " + sim.PlaceName(truck.Destination),
                 Role = owner < 0 ? "City freight" : sim.War.Names[owner] + " family",
-                State = truck.Load > 0 ? truck.Load + " loads of " + truck.Cargo.ToString().ToLowerInvariant() : "Empty"
+                State = truck.Load > 0 ? Freight(sim, truck) : "Empty"
             };
         }
 

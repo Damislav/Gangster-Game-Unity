@@ -95,7 +95,7 @@ namespace Rossi.Gameplay
             color.saturation.value = now.saturation;
             balance.temperature.value = now.warmth;
             FadeLamps(now.lamps);
-            if (reflections && Application.isPlaying) reflections.Follow(hour, focus);
+            if (reflections && Application.isPlaying) reflections.Follow(hour, now.exposure, focus);
         }
 
         private void FadeLamps(float level)

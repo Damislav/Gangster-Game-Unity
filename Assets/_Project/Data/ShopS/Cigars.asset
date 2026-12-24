@@ -17,5 +17,8 @@ MonoBehaviour:
   keeper: Lefty Cohen
   trade: tobacconist
   look: 14
+  business: {fileID: 11400000, guid: 5d6cb2ca900d07648a7ee61cb46b87ef, type: 2}
+  flats: 6
   nerve: 70
   fee: 0
+  protector: -1

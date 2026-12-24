@@ -177,6 +177,8 @@ MonoBehaviour:
   - Aurelio Riva
   underworld: {fileID: 11400000, guid: 2a8a0f9ccb63ece4ba5834de14d57bfe, type: 2}
   neighbourhood: {fileID: 11400000, guid: 5e9a4ae824e77ca41b99ebf839d598bd, type: 2}
+  economy: {fileID: 11400000, guid: ee5859390b5edff49bdde08cac90f723, type: 2}
+  garage: {fileID: 11400000, guid: 9b927ce0fed9e6641b4ac831a6f283c8, type: 2}
   compound:
   - title: Rowhouse
     cost: 0

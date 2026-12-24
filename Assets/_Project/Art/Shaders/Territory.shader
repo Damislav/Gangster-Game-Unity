@@ -1,5 +1,5 @@
-// Full screen pass for the zoomed out city. It rebuilds the world position of every pixel from depth and paints the ground of
-// each address in the colour of its family. It runs before post processing, so borders bloom and edges are anti-aliased.
+// Full screen pass for the zoomed out city. It rebuilds the world position of every pixel from depth and paints the buildings of
+// each family in its colour. Streets and pavements stay neutral, and a building under attack shows the colours of both sides. It runs before post processing, so borders bloom and edges are anti-aliased.
 Shader "Hidden/Rossi/Territory"
 {
     HLSLINCLUDE
@@ -59,7 +59,7 @@ Shader "Hidden/Rossi/Territory"
         float2 ground = at.xz;
 
         // ------------------------------------------------ whose ground is this
-        // Every pixel belongs to the closest building, so borders follow walls and the middle of the streets.
+        // Every pixel knows the closest building and the metres to its walls.
         int own = 0;
         float near = 1e6, next = 1e6, outline = 0, inner = 0;
         for (int i = 0; i < _Count; i++)
@@ -70,11 +70,11 @@ Shader "Hidden/Rossi/Territory"
             if (metres < near) { next = near; near = metres; own = i; }
             else next = min(next, metres);
         }
-        float same = near, other = 1e6;
-        for (int k = 0; k < _Count; k++)
-            if (_Now[k].w != _Now[own].w) other = min(other, Walls(ground, k));
-        float border = (other - same) * .5;         // 0 on the line between two families, in metres
         float lot = (next - near) * .5;             // 0 on the line between two addresses
+
+        // Only the building itself takes a colour: its walls and roof, and what hangs over the pavement above head height.
+        // Cars, lamps and people in front of it stay part of the street.
+        float roof = max(Edge(near, .35, .55) * smoothstep(.35, .8, at.y), Edge(near, 1.6, 1.9) * smoothstep(2.7, 3.2, at.y));
 
         // ------------------------------------------------ light and structure
         NormalData surface;
@@ -83,7 +83,6 @@ Shader "Hidden/Rossi/Territory"
         float grey = dot(scene, float3(.2126, .7152, .0722));
         grey = grey / (grey + .22);                 // the same range at noon and at midnight
         float shade = lit * (.50 + .95 * grey);
-        float roof = smoothstep(2.2, 4.6, at.y);
         float pencil = Pencil(pixel, at.y);
 
         // ------------------------------------------------ the district
@@ -95,23 +94,24 @@ Shader "Hidden/Rossi/Territory"
         float3 family = lerp(_Old[own].rgb, _Now[own].rgb, flooded);
         float taken = _Now[own].w > 0 ? 1 : 0;
 
-        // An attack is drawn as stripes in the attacker's colour that march over the ground.
-        float stripes = smoothstep(.42, .5, frac((ground.x + ground.y) * .13 - _Clock * .32)) * _Rival[own].w;
-        family = lerp(family, _Rival[own].rgb, stripes * (.72 + .18 * sin(_Clock * 5)));
+        // Two families fight over this building: both colours share it in broad bands, and the attacker's bands breathe.
+        float bands = smoothstep(.46, .54, abs(frac((ground.x + ground.y) * .11 - _Clock * .10) - .5) * 2);
+        float fight = _Rival[own].w;
+        family = lerp(family, _Rival[own].rgb * (1.05 + .22 * sin(_Clock * 4)), bands * fight);
+        taken = max(taken, bands * fight);
 
-        // Like ink on paper: strong along the border, thinner in the middle, where the drawing of the city shows through.
-        float wash = saturate(.62 + .38 * exp(-max(border, 0) * .22)) * lerp(.75, 1, taken);
-        float3 paper = float3(.36, .34, .30) * shade;
-        float3 street = lerp(float3(.040, .043, .050), family * .62, .46 * wash) * (.75 + .85 * grey);
-        float3 house = lerp(paper, family * shade * 1.35, wash * lerp(.55, .88, taken));
-        float3 map = lerp(street, house, roof);
+        // The ground is a plain city map in ink on dark paper. It belongs to nobody.
+        float3 street = float3(.052, .055, .062) * (.70 + 1.1 * grey);
+        float3 free = float3(.27, .26, .235) * shade;                               // a house that pays nobody
+        float3 dye = lerp(dot(family, float3(.2126, .7152, .0722)), family, .80);   // period inks are never pure
+        float3 held = dye * (.16 + shade * 1.6) + .035 * shade;                                // paint on brick: strong, with the drawing of the roof in it
+        float3 map = lerp(street, lerp(free, held, taken), roof);
         map *= 1 - .72 * pencil;
-        map *= 1 - .40 * Edge(lot, .06, .22) * (1 - roof * .4);
+        map *= 1 - .45 * Edge(lot, .05, .16) * roof;                                // a dark joint between two neighbours
 
-        float glow = exp(-max(border, 0) * .34), rim = Edge(border, .28, .55);
-        map += family * glow * (.35 + .55 * taken);
-        map = lerp(map, family * 1.9 + .10, rim * (.45 + .55 * taken));
-        map += (family + .12) * wave * 2.2;
+        // The foot of a held building glows a little, so its colour is easy to find between dark streets.
+        map += family * taken * (1 - roof) * exp(-max(near, 0) * 1.7) * .16;
+        map += (family + .12) * wave * roof * 1.6;
 
         // The chosen building glows as a whole, with a line of gold along its edge. Walls seen from the side stay darker than the line.
         map *= 1 + .8 * inner;
@@ -124,13 +124,13 @@ Shader "Hidden/Rossi/Territory"
         float3 city = float3(.150, .172, .215) * shade * (1 - .6 * pencil) * lerp(.26, 1, exp(-max(beyond, 0) * .020)) * .55;
         if (sky) city = float3(.012, .014, .019);
         map = lerp(city, map, inside);
-        map += Gold * (Edge(abs(beyond + .2), .18, .42) * .95 + exp(-abs(beyond) * .5) * .10);
+        map += Gold * (Edge(abs(beyond + .2), .18, .42) * .22 + exp(-abs(beyond) * .5) * .05) * (1 - roof);
 
         // ------------------------------------------------ the colour grows out of every address while the camera rises
         float front = _Blend * 46;
         float grown = lerp(smoothstep(0, 1, _Blend), smoothstep(front, front - 9, centre), inside);
         float crest = inside * exp(-abs(centre - front + 4) * .5) * (1 - _Blend) * saturate(_Blend * 5);
-        float3 result = lerp(scene, map, grown) + family * crest * .9;
+        float3 result = lerp(scene, map, grown) + lerp(float3(.10, .10, .11), family * taken, roof) * crest * .9;
         return float4(max(result, 0), 1);
     }
     ENDHLSL

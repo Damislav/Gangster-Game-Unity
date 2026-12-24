@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Mott 97
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 3
-  shopName: Villa Music School
+  shopName: Villa Theatre
   keeper: Arturo Villa
-  trade: music teacher
+  trade: theatre owner
   look: 7
+  business: {fileID: 11400000, guid: 6a5ae2a79f76b414eab8096b0611493d, type: 2}
+  flats: 0
   nerve: 24
   fee: 6
   protector: -1

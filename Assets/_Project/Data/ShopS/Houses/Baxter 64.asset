@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Concetta Abate
   trade: laundress
   look: 1
+  business: {fileID: 11400000, guid: f714c25c45f673e41b8560df8359a19e, type: 2}
+  flats: 2
   nerve: 28
   fee: 7
   protector: 2

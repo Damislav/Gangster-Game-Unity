@@ -92,6 +92,8 @@ namespace MafiaSim.Core
         public int Source, Destination, Load, Trips;
         public Point Location, LoadingBay;
         public Goods Cargo;
+        /// <summary>Goods aboard as a number in <see cref="EconomyRules.Goods"/>, or -1. Only with a goods economy. Then Load counts the units, and Source and Destination are addresses.</summary>
+        public int Good;
         /// <summary>Tick until which the truck is stopped by an ambush.</summary>
         public int HaltTick;
     }

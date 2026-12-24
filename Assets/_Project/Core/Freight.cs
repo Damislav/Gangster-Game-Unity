@@ -26,6 +26,7 @@ namespace MafiaSim.Core
 
         private void OpenFreight()
         {
+            if (Economy != null) { OpenHaulage(); return; }
             int n = Trucks.Length;
             outbound = new StreetPath[n];
             homebound = new StreetPath[n];
@@ -230,7 +231,14 @@ namespace MafiaSim.Core
         {
             if (Jobs == null || Result != Outcome.Playing || (uint)member >= Crew.Length || (uint)truck >= Trucks.Length || Crew[member].Condition != Condition.Active)
                 return Obstacle.Unavailable;
-            int family = Crew[member].Family, owner = Buildings[Trucks[truck].Destination].Owner;
+            int family = Crew[member].Family, owner = TruckOwner(truck);
+            if (Economy != null)
+            {
+                if (Trucks[truck].Load == 0) return Obstacle.Unavailable;
+                int seller = EarnerOf(Trucks[truck].Source);            // robbing our own barrels makes no sense
+                if (seller == family) return Obstacle.OwnBusiness;
+                if (seller >= 0 && AtPeace(family, seller)) return Obstacle.Truce;
+            }
             if (owner == family) return Obstacle.OwnBusiness;
             if (owner >= 0 && AtPeace(family, owner)) return Obstacle.Truce;
             if (!Jobs.Jobs[(int)JobKind.Ambush].Gun || armed[member]) return Obstacle.None;
@@ -247,7 +255,8 @@ namespace MafiaSim.Core
         {
             var obstacle = CheckTruck(member, truck);
             if (obstacle != Obstacle.None) return obstacle;
-            Employ(member, new JobTask { Active = true, Kind = JobKind.Ambush, Aim = Aim.Truck, Who = truck }, Streets != null ? Lookout(member, truck) : Roadside(member, truck));
+            Employ(member, new JobTask { Active = true, Kind = JobKind.Ambush, Aim = Aim.Truck, Who = truck }, Streets == null ? Roadside(member, truck) : Economy != null ? RoadBlock(member, truck) : Lookout(member, truck));
+            if (watched != null) watched[member] = roundTrips[truck];
             return Obstacle.None;
         }
 
@@ -255,7 +264,7 @@ namespace MafiaSim.Core
         private Point Roadside(int member, int truck)
         {
             ref var cargo = ref Trucks[truck];
-            float bay = cargo.LoadingBay.Z, shop = Catalog[cargo.Destination].Door.Z, low = Math.Min(bay, shop) + 5, high = Math.Max(bay, shop) - 5;
+            float bay = cargo.LoadingBay.Z, shop = DoorOf(cargo.Destination).Z, low = Math.Min(bay, shop) + 5, high = Math.Max(bay, shop) - 5;
             float z = low > high ? (bay + shop) / 2 : Math.Max(low, Math.Min(high, Crew[member].Location.Z + member % PlayerCount));
             return new Point(cargo.LoadingBay.X + (cargo.LoadingBay.X < 0 ? -1.9f : 1.9f), z);
         }
@@ -304,7 +313,7 @@ namespace MafiaSim.Core
             ref var task = ref Tasks[member];
             ref var actor = ref Crew[member];
             ref var truck = ref Trucks[task.Who];
-            if (actor.Travelling) return;
+            if (Economy != null && !Watch(member) || actor.Travelling) return;
             int now = (int)Clock.Ticks, family = actor.Family;
             if (task.Started == 0)
             {
@@ -322,10 +331,11 @@ namespace MafiaSim.Core
         {
             ref var truck = ref Trucks[id];
             var job = Jobs.Jobs[(int)JobKind.Ambush];
-            int owner = Buildings[truck.Destination].Owner;
+            int owner = TruckOwner(id);
             bool success = truck.Load > 0 && Roll(ChanceTruck(member, Mates(member)));
             AddHeat(family, success ? job.Heat : job.Heat / 2);
             Strain(family, owner, job.Tension);
+            if (Economy != null && EarnerOf(truck.Source) != owner) Strain(family, EarnerOf(truck.Source), job.Tension);
             if (Roll(job.Witness)) Alarm(MarkNear(truck.Location), family);
             File(member, JobKind.Ambush, id, success);
             QuitAll(Aim.Truck, id, family);
@@ -336,14 +346,20 @@ namespace MafiaSim.Core
                 if (family == 0) News = "The driver stepped on it. " + Crew[member].Nickname + " did not get out of the way in time.";
                 return;
             }
-            int cash = truck.Load * Jobs.CargoValue;
+            int units = truck.Load, kept = 0, good = truck.Good, cash = Economy == null ? units * Jobs.CargoValue : Stash(family, good, units, -1, out kept);
             bool gun = Roll(Jobs.CargoGunPercent);
             if (gun) Stores[family].Guns++;
             Families[family].Dirty += cash;
             Families[family].Respect += job.Respect;
-            truck.Load = 0;
-            truck.Cargo = Goods.None;
+            Empty(ref truck);
             if (owner >= 0) Swear(owner, member);
+            if (Economy != null)
+            {
+                string what = Economy.Goods[good].Name.ToLowerInvariant();
+                TellPeople(family, owner, "The truck is ours: " + units + " " + what + (kept == 0 ? " sold for $" + cash : cash == 0 ? " for our store room" : ", " + kept + " for our store room and $" + cash + " for the rest") +
+                    (gun ? ", and a gun under the crates." : "."), War.Names[family] + " robbed the " + what + " on the way to " + PlaceName(truck.Destination) + "!");
+                return;
+            }
             TellPeople(family, owner, "The truck is ours: $" + cash + (gun ? " of goods, and a gun under the crates." : " of goods."), War.Names[family] + " robbed our delivery for " + Catalog[truck.Destination].Name + "!");
         }
     }

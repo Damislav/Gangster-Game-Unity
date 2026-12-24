@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Baxter 102
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 3
-  shopName: Sanna Coal Cellar
+  shopName: Sanna Coal Yard
   keeper: Bartolomeo Sanna
   trade: coal dealer
   look: 9
+  business: {fileID: 11400000, guid: 69a7369ab030e204d950c550da21eddc, type: 2}
+  flats: 0
   nerve: 48
   fee: 8
   protector: -1

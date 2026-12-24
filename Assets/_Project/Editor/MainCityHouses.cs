@@ -75,7 +75,9 @@ namespace Rossi.Editor
 
         private static ShopFront Open(LODGroup house, in Entry entry)
         {
-            if (!house.TryGetComponent(out ShopFront front)) front = Undo.AddComponent<ShopFront>(house.gameObject);
+            // A finished address carries its front on the prefab root, above the model.
+            var front = house.GetComponentInParent<ShopFront>();
+            if (!front) front = Undo.AddComponent<ShopFront>(house.gameObject);
             front.shop = Asset(entry);
             float top = house.GetComponent<Collider>().bounds.max.y;
             if (!front.door) front.door = Child(house.transform, "Entrance", new Vector3(0, 0, -1.62f));

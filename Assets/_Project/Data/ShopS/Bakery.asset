@@ -17,5 +17,8 @@ MonoBehaviour:
   keeper: Rosa Gallo
   trade: baker
   look: 12
+  business: {fileID: 11400000, guid: 753aa4ebb9dea3342a9798526afe6d21, type: 2}
+  flats: 6
   nerve: 50
   fee: 22
+  protector: -1

@@ -17,6 +17,7 @@ namespace Rossi.Gameplay
         [SerializeField, Tooltip("Groups of parked vehicles. The close camera looks through a vehicle it stands in.")] private Transform[] parkedGroups;
 
         private readonly NearVehicles nearVehicles=new();
+        private Overpass overpass;                  // elevated railway, or null
 
         // Every vehicle the camera could end up in. Called once, after all pools are ready.
         private void WatchVehicles()
@@ -26,6 +27,8 @@ namespace Rossi.Gameplay
             if(traffic)traffic.List(nearVehicles);
             if(rails)rails.List(nearVehicles);
             if(parkedGroups!=null)foreach(var group in parkedGroups)nearVehicles.AddGroup(group);
+            overpass=FindAnyObjectByType<Overpass>();
+            if(overpass)overpass.Prepare(rails);
             // Lamps carry their own marker, so no list in the scene has to be kept up to date when the street changes.
             foreach(var lamp in FindObjectsByType<LensClearance>(FindObjectsInactive.Exclude))nearVehicles.Add(lamp.transform,lamp.Margin);
         }
@@ -74,6 +77,7 @@ namespace Rossi.Gameplay
             if(graphics)graphics.Focus(distance,Talking?1:0);
             if(cutaway)cutaway.Clear(focus,lens.transform.position,level<=0 && !room);
             nearVehicles.Clear(lens.transform.position);
+            if(overpass)overpass.Clear(aim,lens.transform.position,!room && !OnMap);
             if(territory)territory.Draw(Sim,distance,Aim==Aim.Address?Mark:-1,Pointed,dt);
             Shader.SetGlobalFloat(mapBlend,territory?Map:InverseLerp(93,126,distance));
             FrameBuildings();

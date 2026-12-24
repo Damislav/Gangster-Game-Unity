@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Broome 91
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 3
-  shopName: Santoro Chandlery
+  shopName: Santoro Warehouse
   keeper: Ignazio Santoro
-  trade: candle maker
+  trade: warehouse owner
   look: 10
+  business: {fileID: 11400000, guid: ae4289bb8d3a5b045b45a1e83d6593d8, type: 2}
+  flats: 0
   nerve: 37
   fee: 8
   protector: -1

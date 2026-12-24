@@ -330,10 +330,10 @@ namespace MafiaSim.Core
         {
             if (Streets == null) return shooting || DriveTo(ref Ambulance, Beside(body), Emergency.AmbulanceSpeed);
             ref var motion = ref Motions[AmbulanceCar];
-            if (!motion.Planned || motion.Goal.Distance(body) > .05f) Route(body);
+            if (!motion.Planned || motion.Goal.Distance(body) > .05f || Spoiled(AmbulanceCar)) Route(body);
             motion.Siren = true;
             float room = shooting ? motion.Path.Length - motion.Along - Care.StandOff : float.MaxValue;
-            bool there = Move(AmbulanceCar, Emergency.AmbulanceSpeed, false, room) || Stuck(motion);
+            bool there = Move(AmbulanceCar, Emergency.AmbulanceSpeed, false, room) || Stuck(motion) && (motion.Location.Distance(body) < 11 || motion.Late > Rules.Frequency * 10) && Halt(ref motion);
             // The siren is for the way there. Waiting for the shooting to stop, or parked beside the body, it is quiet.
             motion.Siren = !there && !(shooting && motion.Speed < .1f);
             Ambulance.Location = motion.Location;
@@ -346,7 +346,7 @@ namespace MafiaSim.Core
             Span<KerbStop> stops = stackalloc KerbStop[2];
             for (int k = 0; k < 2; k++)
             {
-                var stop = planner.Beside(body, k == 1, Streets.Lane);
+                var stop = planner.Beside(body, k == 1, Streets.Berth);
                 var lane = planner.Place(stop);
                 var way = StreetPlanner.Vector(stop.Way);
                 float side = Math.Abs((body.X - lane.X) * way.Z - (body.Z - lane.Z) * way.X);

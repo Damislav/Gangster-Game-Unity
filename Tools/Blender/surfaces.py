@@ -401,9 +401,86 @@ def blood():
     print("surface Blood", n)
 
 
+def gravel():
+    """Pale pebbles rolled into tar. Neutral grey, so one texture gives sand, red and green roofs through the material tint. 6 m tile."""
+    n, size = 1024, 6.0
+    grain, large = noise(n, 150, .7, 90), noise(n, 151, 2.5, 1, 12)
+    x, y = grid(n, size)
+    lap = smooth(.03, .0, np.abs((y + noise(n, 152, 2, 1, 14) * .02) % 1.5 - .75))
+    patch = smooth(1.25, 1.32, noise(n, 153, 3.0, 2, 9))
+    color = mix(rgb(0x8d877c), rgb(0xc3bcae), np.clip(.5 + large * .16 + grain * .15, 0, 1))
+    color = mix(color, rgb(0x3a3733), np.clip(lap * .55 + patch * .8, 0, 1))
+    pond = smooth(.9, 1.7, large)
+    color = color * (1 - pond * .3)[..., None]
+    save("Gravel", color, grain * .0012 + lap * .004, size, .16 + pond * .4 + patch * .12)
+
+
+def corrugated():
+    """Galvanised sheet with rust along the laps. Waves run up the sheet. 2.4 m tile."""
+    n, size = 1024, 2.4
+    x, y = grid(n, size)
+    wave = np.sin(x / size * 32 * 2 * np.pi)
+    large, streak = noise(n, 160, 2.4, 1, 14), blur(noise(n, 161, 1.5, 4, 80), 1)
+    lap = smooth(.05, .0, np.abs(y % 1.2 - .02))
+    rust = np.clip(smooth(.3, 1.6, large + streak * .5) + lap * .5, 0, 1)
+    color = mix(rgb(0x9aa0a0), rgb(0x767c7d), np.clip(.5 + streak * .2, 0, 1))
+    color = mix(color, rgb(0x7d4529), rust * .85) * (.86 + .14 * wave)[..., None]
+    save("Corrugated", color, wave * .009 + lap * .003, size, .5 - rust * .32, ao=.85 + .15 * wave)
+
+
+def slate():
+    """Roof slates in staggered courses. 2 m tile."""
+    n, size = 1024, 2.0
+    ex, ey, ident, u, v, rng = courses(n, size, 8, 10, .004, 170, jitter=.05, wobble=.001)
+    tone = rng.normal(0, 1, 80).astype(np.float32)[ident]
+    body = smooth(0, .004, np.minimum(ex, ey))
+    grain = noise(n, 171, 1.2, 40)
+    color = mix(rgb(0x70747b), rgb(0x9b9ea3), np.clip(.5 + tone * .25, 0, 1)) * (1 + grain * .05)[..., None]
+    color = mix(color * .3, color, body)
+    save("Slate", color, body * (.012 - v * .010) + grain * .0004, size, .34 + tone * .04)
+
+
+def panes():
+    """Four by four atlas of steel factory windows, each about 2.4 m square. The upper half is lit from inside."""
+    n, cells = 2048, 4
+    cell = n // cells
+    color, glow = np.zeros((n, n, 3), np.float32), np.zeros((n, n, 3), np.float32)
+    mask = np.zeros((n, n, 4), np.float32)
+    rng = np.random.default_rng(180)
+    v, u = np.mgrid[0:cell, 0:cell].astype(np.float32) / cell
+    for k in range(cells * cells):
+        lit, cols, rows = k >= 8, 5, 6
+        ident = np.floor(v * rows).astype(int) * cols + np.floor(u * cols).astype(int)
+        fu, fv = (u * cols) % 1, (v * rows) % 1
+        bar = np.maximum(smooth(.06, .045, np.minimum(fu, 1 - fu)), smooth(.06, .045, np.minimum(fv, 1 - fv)))
+        frame = smooth(.022, .018, np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)))
+        steel = np.maximum(bar, frame)
+        dirt = rng.uniform(0, 1, cols * rows).astype(np.float32)[ident]
+        painted = (rng.random(cols * rows) < .10)[ident]            # panes that were replaced by tin or painted over
+        sky = mix(np.broadcast_to(rgb(0x1c2529), u.shape + (3,)), np.broadcast_to(rgb(0x55646a), u.shape + (3,)), np.clip(dirt * .55 + v * .25, 0, 1))
+        glass = np.where(painted[..., None], rgb(0x6d6a5c) * .8, sky)
+        r, c = divmod(k, cells)
+        area = np.s_[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell]
+        color[area] = mix(glass, rgb(0x23302b), steel)
+        mask[area] = np.stack([np.zeros_like(u), np.ones_like(u), np.ones_like(u), np.where(painted, .3, .86 - dirt * .25) * (1 - steel) + .45 * steel], -1)
+        if not lit:
+            continue
+        light = np.full_like(u, .16)
+        for lx in rng.uniform(.1, .9, 3):                           # hanging workshop lamps
+            light += .8 * np.exp(-((u - lx) ** 2 * 26 + (v - .74) ** 2 * 18))
+        for _ in range(3):                                          # machines and benches
+            cx, w, h = rng.uniform(0, 1), rng.uniform(.06, .2), rng.uniform(.15, .42)
+            light = light * (1 - .6 * ((np.abs(u - cx) < w) & (v < h)))
+        glow[area] = (light * (1 - steel) * np.where(painted, .08, 1 - dirt * .45))[..., None] * rgb(0xffcf8c)
+    write_png(os.path.join(OUT, "Panes_BC.png"), color)
+    write_png(os.path.join(OUT, "Panes_E.png"), glow)
+    write_png(os.path.join(OUT, "Panes_M.png"), mask)
+    print("surface Panes", n)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    for bake in (brick, limestone, cobbles, sidewalk, roofing, timber, plaster, paint, wool, windows, skyline, stripes, blood):
+    for bake in (brick, limestone, cobbles, sidewalk, roofing, timber, plaster, paint, wool, windows, skyline, stripes, blood, gravel, corrugated, slate, panes):
         if not wanted or bake.__name__ in wanted:
             bake()

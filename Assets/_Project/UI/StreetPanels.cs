@@ -7,76 +7,53 @@ using UnityEngine.UIElements;
 
 namespace Rossi.UI
 {
-    /// <summary>Crew cards on the left and the standing of the three families below them.</summary>
+    /// <summary>
+    /// Photographs of the crew at the left edge: name, a thin line of health, and marks for a gun and a car.
+    /// What somebody is doing is written beside the photograph under the mouse, and stays there while somebody is in trouble.
+    /// </summary>
     internal sealed class CrewPanel
     {
+        private const int Weak = 40;                // health below which the line turns red
+
         private readonly LittleItaly game;
         private readonly DistrictSimulation sim;
         private readonly Button[] cards;
-        private readonly Label[] names, roles, standings;
-        private readonly VisualElement[] portraits, health, washed, weapons;
+        private readonly Label[] names, notes;
+        private readonly VisualElement[] health, weapons, keys;
 
-        internal CrewPanel(LittleItaly game, VisualElement root, Texture2D[] photos, Color[] colors)
+        internal CrewPanel(LittleItaly game, VisualElement root, Texture2D[] photos, Action<int> cars)
         {
             this.game = game;
             sim = game.Sim;
             int count = sim.PlayerCount;
             cards = new Button[count];
             names = new Label[count];
-            roles = new Label[count];
-            portraits = new VisualElement[count];
+            notes = new Label[count];
             health = new VisualElement[count];
             weapons = new VisualElement[count];
+            keys = new VisualElement[count];
             var crew = root.Q("crew");
-            for (int i = 0; i < count; i++) crew.Add(Card(i, photos[i]));
-            int families = sim.Families.Length;
-            standings = new Label[families];
-            washed = new VisualElement[families];
-            var race = root.Q("race");
-            for (int f = 0; f < families; f++) race.Add(Family(f, colors[f]));
+            for (int i = 0; i < count; i++) crew.Add(Card(i, photos[i], cars));
         }
 
-        private Button Card(int id, Texture2D photo)
+        private Button Card(int id, Texture2D photo, Action<int> cars)
         {
             var card = cards[id] = new Button(() => game.Portrait(id, Keyboard.current?.shiftKey.isPressed == true)) { focusable = false };
             card.AddToClassList("soldier");
-            portraits[id] = Part(card, "portrait");
-            portraits[id].style.backgroundImage = photo;
-            var bio = Part(card, "bio");
-            names[id] = Text(bio, "name");
-            roles[id] = Text(bio, "role");
-            health[id] = Part(Part(bio, "gauge"), "level", "green");
-            weapons[id] = Part(card, "icon", "gun", "weapon");
+            Elements.Part(card, "portrait").style.backgroundImage = photo;
+            names[id] = Elements.Text(card, "name", "deco");
+            health[id] = Elements.Part(Elements.Part(card, "gauge"), "level");
+            var marks = Elements.Part(card, "soldierMarks");
+            weapons[id] = Elements.Part(marks, "soldierMark");
+            Elements.Part(weapons[id], "icon", "gun");
+            keys[id] = Elements.Part(marks, "soldierMark", "press");
+            Elements.Part(keys[id], "icon", "car");
+            keys[id].pickingMode = PickingMode.Position;
+            // The mark is a small button of its own, so the photograph under it must not take the click.
+            keys[id].RegisterCallback<PointerDownEvent>(press => press.StopPropagation());
+            keys[id].RegisterCallback<PointerUpEvent>(release => { release.StopPropagation(); cars(id); });
+            notes[id] = Elements.Text(Elements.Part(card, "soldierNote"));
             return card;
-        }
-
-        private VisualElement Family(int f, Color tint)
-        {
-            var row = new VisualElement();
-            row.AddToClassList("family");
-            var line = Part(row, "row", "between");
-            Text(line, "familyName").text = sim.War.Names[f];
-            line[0].style.color = tint;
-            standings[f] = Text(line, "caption");
-            washed[f] = Part(Part(row, "gauge"), "level");
-            washed[f].style.backgroundColor = tint;
-            return row;
-        }
-
-        private static VisualElement Part(VisualElement parent, params string[] classes)
-        {
-            var part = new VisualElement { pickingMode = PickingMode.Ignore };
-            foreach (string name in classes) part.AddToClassList(name);
-            parent.Add(part);
-            return part;
-        }
-
-        private static Label Text(VisualElement parent, string style)
-        {
-            var label = new Label { pickingMode = PickingMode.Ignore };
-            label.AddToClassList(style);
-            parent.Add(label);
-            return label;
         }
 
         internal void Refresh()
@@ -87,23 +64,22 @@ namespace Rossi.UI
                 bool active = person.Condition == Condition.Active;
                 cards[i].EnableInClassList("chosen", game.Selected(i));
                 cards[i].EnableInClassList("down", !active);
-                portraits[i].EnableInClassList("away", !active);
+                cards[i].EnableInClassList("trouble", !active);
                 names[i].text = person.Nickname;
-                weapons[i].visible = sim.Jobs != null && sim.Armed(i);
-                roles[i].text = active ? Duty(i, person) : Absence(i, person);
+                notes[i].text = active ? Duty(i, person) : Absence(i, person);
                 health[i].style.width = Length.Percent(person.Health);
-            }
-            for (int f = 0; f < standings.Length; f++)
-            {
-                var family = sim.Families[f];
-                standings[f].text = family.Turf + (family.Turf == 1 ? " business, $" : " businesses, $") + family.Washed;
-                washed[f].style.width = Length.Percent(Mathf.Min(100, family.Washed * 100f / sim.Rules.Goal));
+                health[i].EnableInClassList("weak", person.Health < Weak);
+                Elements.Show(weapons[i], sim.Jobs != null && sim.Armed(i));
+                Elements.Show(keys[i], sim.Cars != null);
+                keys[i].EnableInClassList("faint", sim.Cars == null || sim.CarOf(i) < 0 && sim.RideOf(i) < 0);
             }
         }
 
         private string Duty(int i, in CharacterRecord person)
         {
             if (sim.Chasing(i) >= 0) return "Chasing a witness";
+            if (sim.RideOf(i) >= 0) return sim.Fleeing(sim.RideOf(i)) ? "Driving for their life" : sim.Cars[sim.RideOf(i)].Driver == i ? "At the wheel" : "Riding along";
+            if (sim.WalkingToCar(i) >= 0) return "Walking to the car";
             if (sim.Foe(i) >= 0) return (sim.UsesGun(i) ? "Shooting at " : "Fighting ") + sim.Crew[sim.Foe(i)].Nickname;
             if (person.Order == Order.Job) return Job(sim.Tasks[i]);
             if (person.Destination < 0) return person.Travelling ? "On the move" : person.Role;
@@ -140,123 +116,185 @@ namespace Rossi.UI
         private int Seconds(int tick) => Mathf.Max(0, (int)((tick - sim.Clock.Ticks + sim.Rules.Frequency - 1) / sim.Rules.Frequency));
     }
 
-    /// <summary>Orders for the selected soldiers.</summary>
+    /// <summary>
+    /// The order board for the selected soldiers. Jobs is the main button. Orders that need a fight or a chosen business lie
+    /// on a small board above it and are only there while they make sense.
+    /// </summary>
     internal sealed class OrderDock
     {
+        private const float FightNear = 25;         // metres to a fight at which combat orders come up
+
         private readonly LittleItaly game;
         private readonly DistrictSimulation sim;
         private readonly Texture2D[] photos;
-        private readonly VisualElement face, vigor, operateIcon;
-        private readonly Label armText, member, status, operateText, operateKey;
-        private readonly Button arm, operate, guard, collect, cover, line, flank;
+        private readonly VisualElement board, context, face, vigor, operateIcon;
+        private readonly Label armText, carText, member, status, operateText, operateKey;
+        private readonly Button jobs, arm, car, operate, guard, collect, talk, cover, line, flank, treat, battle;
         private readonly Button[] stances = new Button[3];
 
-        internal OrderDock(LittleItaly game, VisualElement root, Texture2D[] photos, Func<string, Action, Button> on, Action file)
+        internal OrderDock(LittleItaly game, VisualElement root, Texture2D[] photos, Func<string, Action, Button> on, Action file, Action cars)
         {
             this.game = game;
             this.photos = photos;
             sim = game.Sim;
+            board = root.Q("dock"); context = root.Q("context"); jobs = root.Q<Button>("openJobs");
             face = root.Q("face"); vigor = root.Q("vigor"); operateIcon = root.Q("operateIcon");
             member = root.Q<Label>("member"); status = root.Q<Label>("status");
             operateText = root.Q<Label>("operateText"); operateKey = root.Q<Label>("operateKey");
             operate = on("operate", () => game.Issue(sim.Buildings[game.Address].Owner > 0 ? Order.Takeover : Order.Operate));
             guard = on("guard", () => game.Issue(Order.Guard));
             collect = on("collect", () => game.Issue(Order.Collect));
-            on("talk", game.SitDown);
+            talk = on("talk", game.SitDown);
             cover = on("cover", () => game.Deploy(Formation.Cover));
             line = on("line", () => game.Deploy(Formation.Line));
             flank = on("flank", () => game.Deploy(Formation.Flank));
-            on("treat", game.Treat);
-            on("battle", game.BattleView);
+            treat = on("treat", game.Treat);
+            battle = on("battle", game.BattleView);
             on("openFile", file);
+            on("barClose", game.ClearSelection);
             arm = on("arm", game.SwapGun);
             armText = root.Q<Label>("armText");
-            arm.style.display = sim.Jobs == null ? DisplayStyle.None : DisplayStyle.Flex;
+            car = on("openCars", cars);
+            carText = root.Q<Label>("carText");
+            Elements.Show(arm, sim.Jobs != null);
             stances[(int)Stance.Aggressive] = on("aggressive", () => game.SetStance(Stance.Aggressive));
             stances[(int)Stance.Defensive] = on("defensive", () => game.SetStance(Stance.Defensive));
             stances[(int)Stance.HoldFire] = on("holdfire", () => game.SetStance(Stance.HoldFire));
         }
 
-        internal void Refresh()
+        /// <summary>Write the board. The small one above it waits while the folder of jobs is open.</summary>
+        internal void Refresh(bool shown, bool room)
         {
+            Elements.Slide(board, shown);
+            if (!shown) { Elements.Slide(context, false); return; }
             var person = sim.Crew[game.Member];
-            var fighter = sim.Fighters[game.Member];
             face.style.backgroundImage = photos[game.Member];
-            int group = game.SelectedCount;
-            member.text = group > 1 ? person.Nickname + " and " + (group - 1) + " more" : person.Nickname;
+            member.text = game.SelectedCount > 1 ? person.Nickname + " and " + (game.SelectedCount - 1) + " more" : person.Nickname;
             status.text = Post(person);
             vigor.style.width = Length.Percent(person.Health);
+            jobs.EnableInClassList("chosen", !room);
             for (int i = 0; i < stances.Length; i++) stances[i].EnableInClassList("chosen", (int)person.Stance == i);
-            cover.EnableInClassList("chosen", fighter.Formation == Formation.Cover);
-            line.EnableInClassList("chosen", fighter.Formation == Formation.Line);
-            flank.EnableInClassList("chosen", fighter.Formation == Formation.Flank);
             bool carries = sim.Armed(game.Member);
             armText.text = carries ? "Return" : "Arm";
             if (sim.Jobs != null) arm.SetEnabled(person.Condition == Condition.Active && person.Order != Order.Takeover && (carries || sim.Stores[0].Guns > 0));
-            Business();
+            Elements.Show(car, sim.Cars != null);
+            carText.text = sim.CarOf(game.Member) >= 0 ? "Keys" : "Car";
+            Context(room);
         }
 
         private string Post(in CharacterRecord person)
         {
-            if (person.Condition != Condition.Active) return person.Condition == Condition.Booked ? "IN CUSTODY" : person.Condition == Condition.Held ? "PRISONER" : "WOUNDED";
-            if (sim.Foe(game.Member) >= 0) return sim.UsesGun(game.Member) ? "GUNFIGHT" : "FIST FIGHT";
-            if (person.Travelling) return "ON THE MOVE";
-            return !sim.InCover(game.Member) ? person.Role.ToUpperInvariant() : sim.Fighters[game.Member].Slot % 2 == 0 ? "BEHIND A CAR" : "BEHIND CRATES";
+            if (person.Condition != Condition.Active) return person.Condition == Condition.Booked ? "In custody" : person.Condition == Condition.Held ? "Prisoner" : "Wounded";
+            if (sim.Foe(game.Member) >= 0) return sim.UsesGun(game.Member) ? "In a gunfight" : "In a fist fight";
+            if (sim.RideOf(game.Member) >= 0) return "In the " + sim.CarBook.Models[sim.Cars[sim.RideOf(game.Member)].Model].Name;
+            if (person.Travelling) return "On the move";
+            return !sim.InCover(game.Member) ? person.Role : sim.Fighters[game.Member].Slot % 2 == 0 ? "Behind a car" : "Behind crates";
         }
 
-        private void Business()
+        // ---------------------------------------------------------------- orders that need a reason
+        private void Context(bool room)
         {
+            bool fight = Fight(), hurt = Hurt(), business = !fight && Business();
+            Elements.Slide(context, room && (fight || hurt || business));
+            Elements.Show(cover, fight);
+            Elements.Show(line, fight);
+            Elements.Show(flank, fight);
+            Elements.Show(battle, fight);
+            Elements.Show(treat, hurt);
+            if (!business)
+            {
+                Elements.Show(operate, false);
+                Elements.Show(guard, false);
+                Elements.Show(collect, false);
+                Elements.Show(talk, false);
+            }
+            var formation = sim.Fighters[game.Member].Formation;
+            cover.EnableInClassList("chosen", formation == Formation.Cover);
+            line.EnableInClassList("chosen", formation == Formation.Line);
+            flank.EnableInClassList("chosen", formation == Formation.Flank);
+        }
+
+        private bool Hurt()
+        {
+            for (int i = 0; i < sim.PlayerCount; i++)
+                if (game.Selected(i) && sim.Crew[i].Condition == Condition.Active && sim.Crew[i].Health < 60) return true;
+            return false;
+        }
+
+        // Somebody of the group is fighting, or a fight is going on round the corner.
+        private bool Fight()
+        {
+            for (int i = 0; i < sim.PlayerCount; i++)
+            {
+                if (!game.Selected(i) || sim.Crew[i].Condition != Condition.Active) continue;
+                for (int j = 0; j < sim.Crew.Length; j++)
+                    if (sim.Crew[j].Condition == Condition.Active && sim.Fighting(j) && sim.Crew[j].Location.Distance(sim.Crew[i].Location) < FightNear) return true;
+            }
+            return false;
+        }
+
+        // The chosen address is a business: run it, take it, guard it or empty the till.
+        private bool Business()
+        {
+            if (!game.Picked || game.Aim != Aim.Address || game.Mark != game.Address || sim.Catalog[game.Address].Input == Goods.None) return false;
             int owner = sim.Buildings[game.Address].Owner;
-            bool trade = sim.Catalog[game.Address].Input != Goods.None, rival = owner > 0, pact = rival && sim.AtPeace(0, owner);
-            operateText.text = !rival ? "Operate" : pact ? "Under truce" : sim.Challenger[game.Address] == 0 ? "Reinforce" : "Take, $" + sim.War.Fee;
+            if (owner < 0) return false;
+            bool rival = owner > 0, pact = rival && sim.AtPeace(0, owner);
+            operateText.text = !rival ? "Run it" : pact ? "Under truce" : sim.Challenger[game.Address] == 0 ? "Reinforce" : "Take it, $" + sim.War.Fee;
             operateKey.text = rival ? "T" : "F";
             operateIcon.EnableInClassList("take", rival);
             operateIcon.EnableInClassList("operate", !rival);
-            bool here = game.Mark == game.Address;            // independent shops are handled on the job board
-            operate.SetEnabled(here && trade && !pact && (owner == 0 || sim.Challenger[game.Address] <= 0));
-            guard.SetEnabled(here && owner == 0);
-            collect.SetEnabled(here && owner == 0 && trade);
+            operate.SetEnabled(!pact && (owner == 0 || sim.Challenger[game.Address] <= 0));
+            Elements.Show(operate, true);
+            Elements.Show(guard, !rival);
+            Elements.Show(collect, !rival);
+            Elements.Show(talk, rival);
+            return true;
         }
     }
 
-    /// <summary>The street wire in the corner and the alarm for events that need an answer now.</summary>
+    /// <summary>
+    /// News of the street. The latest line comes as a clipping from the evening paper and leaves again, the paper itself
+    /// keeps the evening. A telegram arrives when something needs an answer now.
+    /// </summary>
     internal sealed class StreetNews
     {
-        private const int Lines = 4;
+        private const int Lines = 12;
+        private const float Reading = 7;            // seconds a clipping stays
+
         private readonly LittleItaly game;
         private readonly DistrictSimulation sim;
-        private readonly VisualElement alarm, icon;
-        private readonly Label title, text, actionText, key;
+        private readonly VisualElement alarm, icon, clipping, paper;
+        private readonly Label title, text, hour, actionText, key, clipHour, clipText;
         private readonly Button action;
         private readonly Label[] hours = new Label[Lines], stories = new Label[Lines];
         private readonly VisualElement[] rows = new VisualElement[Lines];
         private Action respond;
         private string last, wired, symbol;
+        private float clipUntil;
 
-        internal StreetNews(LittleItaly game, VisualElement root, Func<string, Action, Button> on)
+        internal StreetNews(LittleItaly game, VisualElement root, Func<string, Action, Button> on, Action open)
         {
             this.game = game;
             sim = game.Sim;
-            alarm = root.Q("alarm"); icon = root.Q("alarmIcon");
-            title = root.Q<Label>("alarmTitle"); text = root.Q<Label>("alarmText");
+            alarm = root.Q("alarm"); icon = root.Q("alarmIcon"); paper = root.Q("history");
+            title = root.Q<Label>("alarmTitle"); text = root.Q<Label>("alarmText"); hour = root.Q<Label>("alarmHour");
             actionText = root.Q<Label>("alarmActionText"); key = root.Q<Label>("alarmKey");
+            clipHour = root.Q<Label>("clipHour"); clipText = root.Q<Label>("clipText");
             action = on("alarmAction", () => respond?.Invoke());
+            clipping = on("clipping", open);
+            on("closeNews", open);
             var lines = root.Q("lines");
             for (int i = 0; i < Lines; i++)
             {
-                var row = rows[i] = new VisualElement();
-                row.AddToClassList("wire");
-                row.EnableInClassList("old", i > 0);
-                row.Add(hours[i] = new Label());
-                row.Add(stories[i] = new Label());
-                hours[i].AddToClassList("hour");
-                stories[i].AddToClassList("copy");
-                row.style.display = DisplayStyle.None;
-                lines.Add(row);
+                rows[i] = Elements.Part(lines, "wire");
+                hours[i] = Elements.Text(rows[i], "hour", "deco");
+                stories[i] = Elements.Text(rows[i], "copy");
+                Elements.Show(rows[i], false);
             }
         }
 
-        internal void Refresh(bool street)
+        internal void Refresh(bool street, bool reading)
         {
             // The wire goes back to the simulation's headline after every order. Only a new headline is printed.
             if (game.Report != last)
@@ -265,8 +303,12 @@ namespace Rossi.UI
                 if (last != sim.News || last != wired) Print(last);
                 if (last == sim.News) wired = last;
             }
+            bool urgent = street && Urgent();
             alarm.EnableInClassList("low", game.OnMap);
-            alarm.style.display = street && Urgent() ? DisplayStyle.Flex : DisplayStyle.None;
+            Elements.Slide(alarm, urgent);
+            Elements.Slide(paper, street && reading);
+            // On the map the telegram lies where the clipping would be.
+            Elements.Slide(clipping, street && !reading && !(urgent && game.OnMap) && Time.unscaledTime < clipUntil);
         }
 
         private void Print(string story)
@@ -278,10 +320,16 @@ namespace Rossi.UI
                 stories[i].text = stories[i - 1].text;
                 rows[i].style.display = rows[i - 1].style.display;
             }
+            hours[0].text = clipHour.text = Now();
+            stories[0].text = clipText.text = story;
+            Elements.Show(rows[0], true);
+            clipUntil = Time.unscaledTime + Reading;
+        }
+
+        private string Now()
+        {
             int minutes = (int)(game.Hour * 60);
-            hours[0].text = $"{minutes / 60 % 24:00}:{minutes % 60:00}";
-            stories[0].text = story;
-            rows[0].style.display = DisplayStyle.Flex;
+            return $"{minutes / 60 % 24:00}:{minutes % 60:00}";
         }
 
         // The most urgent event wins. A witness can still be stopped, so that comes first.
@@ -312,7 +360,7 @@ namespace Rossi.UI
             return false;
         }
 
-        // Somebody is on his way to one of our people.
+        // Somebody is on the way to one of our people.
         private bool Hunted()
         {
             for (int i = sim.PlayerCount; sim.Jobs != null && i < sim.Crew.Length; i++)
@@ -346,19 +394,16 @@ namespace Rossi.UI
 
         private bool Raise(string image, bool blue, string headline, string story, string answer, string shortcut, Action reply)
         {
-            if (symbol != image)
-            {
-                if (symbol != null) icon.RemoveFromClassList(symbol);
-                icon.AddToClassList(symbol = image);
-            }
+            Elements.Picture(icon, ref symbol, image);
+            if (title.text != headline) hour.text = Now();          // the hour of the telegram, not of the clock on the wall
             alarm.EnableInClassList("blue", blue);
             title.text = headline;
             text.text = story;
             respond = reply;
-            action.style.display = reply == null ? DisplayStyle.None : DisplayStyle.Flex;
+            Elements.Show(action, reply != null);
             actionText.text = answer;
             key.text = shortcut;
-            key.style.display = shortcut == null ? DisplayStyle.None : DisplayStyle.Flex;
+            Elements.Show(key, shortcut != null);
             return true;
         }
     }

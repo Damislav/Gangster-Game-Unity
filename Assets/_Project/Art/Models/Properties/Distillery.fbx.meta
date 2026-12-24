@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Brick Umber
+    second: {fileID: 2100000, guid: 85d7baf2a70ef44459694c5b98e42549, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Burlap
     second: {fileID: 2100000, guid: 076afe409d1b1344c952a0502aef0e37, type: 2}
   - first:
@@ -29,6 +34,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Cornice
     second: {fileID: 2100000, guid: 3bc189758a70a5b44ac73da966ddfb19, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Corrugated
+    second: {fileID: 2100000, guid: 29122f93d659b074aa1aaa46043b1f1c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -52,6 +62,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Panes
+    second: {fileID: 2100000, guid: 3def8319abe8d9b4780ae62c3b8b78f9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Plaster
     second: {fileID: 2100000, guid: 5b8ae181c858782478440a98acd70c9e, type: 2}
   - first:
@@ -59,6 +74,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Roofing
     second: {fileID: 2100000, guid: 23b5e041cf7df9a408e3a1141642603b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Rubber
+    second: {fileID: 2100000, guid: 6c89d43e8d2cf5a47a4aec5d4351ea53, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -94,6 +114,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Trim
     second: {fileID: 2100000, guid: a5a7926a872cb1744a33f5ac8347e248, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: WallAds
+    second: {fileID: 2100000, guid: 0b3ba46336d87c3499050413cdd2d31b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

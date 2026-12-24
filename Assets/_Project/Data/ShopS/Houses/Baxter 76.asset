@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Baxter 76
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 3
-  shopName: Corner House
+  shopName: Longo Grocery
   keeper: Filomena Longo
-  trade: landlady
+  trade: grocer
   look: 3
+  business: {fileID: 11400000, guid: a23fa2263760b4d418aa99f230cd179a, type: 2}
+  flats: 6
   nerve: 32
   fee: 7
   protector: 0

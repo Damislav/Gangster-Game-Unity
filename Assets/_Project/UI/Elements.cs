@@ -88,7 +88,41 @@ namespace Rossi.UI
             return new Rect(box.x * scale, Screen.height - box.yMax * scale, box.width * scale, box.height * scale);
         }
 
-        /// <summary>The part of the screen between the panels: crew on the left, address card on the right, orders below.</summary>
-        internal static Rect Clear(VisualElement layer, float bottom) => Rect.MinMaxRect(268, 72, layer.layout.width - 314, layer.layout.height - bottom);
+        private const long Leaving = 170;          // milliseconds until a paper that slid away stops taking part in the layout
+
+        /// <summary>
+        /// Let a paper or a board slide in or out. The class "open" is what the game wants, the class "away" is what the style moves,
+        /// so asking again with the same answer costs nothing and a paper that comes back half way simply turns round.
+        /// </summary>
+        internal static void Slide(VisualElement element, bool shown)
+        {
+            if (element.ClassListContains("open") == shown) return;
+            element.EnableInClassList("open", shown);
+            if (!shown)
+            {
+                element.AddToClassList("away");
+                element.schedule.Execute(() => { if (!element.ClassListContains("open")) Show(element, false); }).ExecuteLater(Leaving);
+                return;
+            }
+            Show(element, true);
+            // The style has to be seen once at the start of the way, or the panel would jump to the end.
+            element.schedule.Execute(() => { if (element.ClassListContains("open")) element.RemoveFromClassList("away"); });
+        }
+
+        /// <summary>Put every sliding paper out of sight without a movement. Used when a document has just been loaded.</summary>
+        internal static void Stow(VisualElement city) => city.Query(className: "slide").ForEach(paper =>
+        {
+            paper.RemoveFromClassList("open");
+            paper.AddToClassList("away");
+            Show(paper, false);
+        });
+
+        /// <summary>Exchange the picture of an icon.</summary>
+        internal static void Picture(VisualElement icon, ref string shown, string wanted)
+        {
+            if (shown == wanted) return;
+            if (shown != null) icon.RemoveFromClassList(shown);
+            icon.AddToClassList(shown = wanted);
+        }
     }
 }

@@ -32,8 +32,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: EnamelWhite
+    second: {fileID: 2100000, guid: 15c431625e1c17d4b9260c0445c66740, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Gilt
     second: {fileID: 2100000, guid: 4d65515ad17aade479c37cf75a3f5d5b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gravel
+    second: {fileID: 2100000, guid: 452ee5923b3e51c4ba38e3e16655838c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -119,6 +129,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Trim
     second: {fileID: 2100000, guid: a5a7926a872cb1744a33f5ac8347e248, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Trim Navy
+    second: {fileID: 2100000, guid: 45afc0b9d8819034f80184a781313d50, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

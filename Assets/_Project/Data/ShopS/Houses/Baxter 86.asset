@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Saverio Amato
   trade: landlord
   look: 5
+  business: {fileID: 0}
+  flats: 10
   nerve: 36
   fee: 8
   protector: 0

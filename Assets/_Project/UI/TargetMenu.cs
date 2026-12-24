@@ -31,6 +31,7 @@ namespace Rossi.UI
         private readonly Acquaintance people;
         private readonly JobCatalog catalog;
         private readonly Action invalidate;
+        private readonly Room room;
         private readonly VisualElement layer, menu, warning, list;
         private readonly Label name, role, state, story, reason;
         private readonly Button[] rows = new Button[Rows];
@@ -62,10 +63,11 @@ namespace Rossi.UI
             }
         }
 
-        internal TargetMenu(LittleItaly game, VisualElement root, VisualElement layer, Acquaintance people, JobCatalog catalog, Action invalidate)
+        internal TargetMenu(LittleItaly game, VisualElement root, VisualElement layer, Room room, Acquaintance people, JobCatalog catalog, Action invalidate)
         {
             this.game = game;
             this.layer = layer;
+            this.room = room;
             this.people = people;
             this.catalog = catalog;
             this.invalidate = invalidate;
@@ -317,15 +319,14 @@ namespace Rossi.UI
             }
         }
 
-        // Beside the mouse, inside the street between the panels, and above the orders when there is room.
+        // Beside the mouse and inside the street between the papers. A tall menu slides up until it fits.
         private void Place()
         {
             if (!Open) return;
-            var clear = Elements.Clear(layer, 16);
+            room.Measure();                         // the board of the soldiers may have come up since the last frame
+            var clear = room.Clear();
             float x = at.x + Gap, y = at.y + Gap;
             if (x + size.x > clear.xMax) x = at.x - Gap - size.x;
-            float above = layer.layout.height - 178;
-            if (y + size.y > above) y = Mathf.Max(clear.yMin, above - size.y);
             x = Mathf.Clamp(x, clear.xMin, Mathf.Max(clear.xMin, clear.xMax - size.x));
             y = Mathf.Clamp(y, clear.yMin, Mathf.Max(clear.yMin, clear.yMax - size.y));
             menu.style.translate = new Translate(x, y);

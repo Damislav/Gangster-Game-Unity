@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd3a6462878319a4ba7cf12f09fe6a26, type: 3}
+  m_Name: Bellini Coupe
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.CarSO
+  carName: Bellini Coupe
+  description: Two seats and a quick engine. For somebody who has to get away.
+  prefabs:
+  - {fileID: 628364683172785356, guid: 17a979bda36c2294884d7bb98ff29dc9, type: 3}
+  - {fileID: 476139624495644627, guid: 3cf3d6fd56abcaa4aaa1c743b0169848, type: 3}
+  - {fileID: 7559780295141773733, guid: 981533d2026a14845bac367f2ecc8d39, type: 3}
+  price: 380
+  seats: 2
+  health: 110
+  speed: 10.5
+  pull: 2.6
+  brake: 3
+  grip: 2.9
+  flight: 1.55
+  pitch: 0.75
+  roll: 0.8
+  bounce: 1.5
+  damping: 0.28
+  cobbles: 0.006
+  burst: 7
+  voice: 1.12

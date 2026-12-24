@@ -8,300 +8,266 @@
     <!-- Odds over possible targets, name plates, the selection box and speech bubbles -->
     <ui:VisualElement name="marks" picking-mode="Ignore" />
 
-    <!-- Top bar -->
-    <ui:VisualElement name="top" class="surface row">
-      <ui:Label text="R" class="seal deco" />
-      <ui:VisualElement class="brand">
-        <ui:Label text="ROSSI DYNASTY" class="deco title" />
-        <ui:Label text="LITTLE ITALY, NEW YORK" class="caption" />
-      </ui:VisualElement>
-      <ui:VisualElement class="stat"><ui:VisualElement class="icon cash" /><ui:VisualElement><ui:Label text="CLEAN CASH" class="caption" /><ui:Label name="clean" class="figure good" /></ui:VisualElement></ui:VisualElement>
-      <ui:VisualElement class="stat"><ui:VisualElement class="icon dirty" /><ui:VisualElement><ui:Label text="DIRTY MONEY" class="caption" /><ui:Label name="dirty" class="figure" /></ui:VisualElement></ui:VisualElement>
-      <ui:VisualElement class="stat"><ui:VisualElement class="icon respect" /><ui:VisualElement><ui:Label text="RESPECT" class="caption" /><ui:Label name="respect" class="figure" /></ui:VisualElement></ui:VisualElement>
-      <ui:VisualElement class="stat"><ui:VisualElement class="icon turf" /><ui:VisualElement><ui:Label text="TURF" class="caption" /><ui:Label name="turf" class="figure" /></ui:VisualElement></ui:VisualElement>
-      <ui:VisualElement class="stat wide">
-        <ui:VisualElement class="icon heat" />
-        <ui:VisualElement class="grow">
-          <ui:VisualElement class="row between"><ui:Label text="HEAT" class="caption" /><ui:Label name="heat" class="caption bright" /></ui:VisualElement>
-          <ui:VisualElement class="gauge"><ui:VisualElement name="heatFill" class="level red" /></ui:VisualElement>
-        </ui:VisualElement>
-      </ui:VisualElement>
-      <ui:Button name="witnessTab" class="stat">
-        <ui:VisualElement class="icon witness" picking-mode="Ignore" />
-        <ui:VisualElement picking-mode="Ignore"><ui:Label text="WITNESSES" class="caption" picking-mode="Ignore" /><ui:Label name="witnessCount" class="figure" picking-mode="Ignore" /></ui:VisualElement>
-      </ui:Button>
+    <!-- Top strip: walnut with a brass edge, and the family medallion in the middle -->
+    <ui:VisualElement name="top" class="walnut row">
+      <ui:VisualElement class="stat money"><ui:VisualElement class="icon cash" picking-mode="Ignore" /><ui:VisualElement class="statWords"><ui:Label name="clean" class="deco figure" picking-mode="Ignore" /><ui:Label text="Clean money" class="caption" picking-mode="Ignore" /></ui:VisualElement></ui:VisualElement>
+      <ui:VisualElement class="stat money"><ui:VisualElement class="icon dirty" picking-mode="Ignore" /><ui:VisualElement class="statWords"><ui:Label name="dirty" class="deco figure" picking-mode="Ignore" /><ui:Label text="Dirty money" class="caption" picking-mode="Ignore" /></ui:VisualElement></ui:VisualElement>
+      <ui:VisualElement class="stat heatStat"><ui:VisualElement class="icon heat" picking-mode="Ignore" /><ui:VisualElement class="statWords grow"><ui:VisualElement class="gauge"><ui:VisualElement name="heatFill" class="level red" /></ui:VisualElement><ui:VisualElement class="row between"><ui:Label text="Police heat" class="caption" picking-mode="Ignore" /><ui:Label name="heat" class="caption" picking-mode="Ignore" /></ui:VisualElement></ui:VisualElement></ui:VisualElement>
+      <ui:Button name="witnessTab" class="stat plain"><ui:VisualElement class="icon witness" picking-mode="Ignore" /><ui:VisualElement class="statWords" picking-mode="Ignore"><ui:Label name="witnessCount" class="deco figure" picking-mode="Ignore" /><ui:Label text="Witnesses" class="caption" picking-mode="Ignore" /></ui:VisualElement></ui:Button>
       <ui:VisualElement class="grow" />
-      <ui:VisualElement class="clock">
-        <ui:Label text="3 JUNE 1931" class="caption" />
-        <ui:Label name="time" class="figure" />
-      </ui:VisualElement>
+      <ui:VisualElement class="clock"><ui:Label name="time" class="deco figure" picking-mode="Ignore" /><ui:Label name="date" text="3 June 1931" class="caption" picking-mode="Ignore" /></ui:VisualElement>
       <ui:VisualElement name="rates" class="row">
-        <ui:Button name="s0" text="II" />
-        <ui:Button name="s1" text="1x" />
-        <ui:Button name="s2" text="2x" />
-        <ui:Button name="s4" text="4x" />
-        <ui:Button name="s8" text="8x" />
+        <ui:Button name="s0" text="II" class="deco" />
+        <ui:Button name="s1" text="1" class="deco" />
+        <ui:Button name="s2" text="2" class="deco" />
+        <ui:Button name="s4" text="4" class="deco" />
+        <ui:Button name="s8" text="8" class="deco" />
       </ui:VisualElement>
-      <ui:Button name="openBooks" class="square"><ui:VisualElement class="icon ledger" picking-mode="Ignore" /></ui:Button>
-      <ui:Button name="openSettings" class="square"><ui:VisualElement class="icon gear" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="openNews" class="square plain"><ui:VisualElement class="icon news" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="openBooks" class="square plain"><ui:VisualElement class="icon ledger" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="openSettings" class="square plain"><ui:VisualElement class="icon gear" picking-mode="Ignore" /></ui:Button>
+      <ui:VisualElement name="edge" picking-mode="Ignore" />
     </ui:VisualElement>
+    <ui:VisualElement name="crest" picking-mode="Ignore" />
 
-    <!-- Balance of power, shown on the territory map -->
-    <ui:VisualElement name="empire" class="surface">
-      <ui:Label text="WHO RUNS LITTLE ITALY" class="deco heading" />
-      <ui:VisualElement name="shares" />
-      <ui:VisualElement name="shareNames" class="row between" />
-      <ui:Label text="GOD MODE. Click a portrait, a job, then a target. Or drag a portrait onto a place, a rival or a truck." class="caption hint" />
-    </ui:VisualElement>
-
-    <!-- Street alarm: a witness, a patrol car or an attack on the family -->
-    <ui:VisualElement name="alarm" class="surface row">
-      <ui:VisualElement name="alarmIcon" class="icon large" />
-      <ui:VisualElement class="grow">
-        <ui:Label name="alarmTitle" class="deco subtitle" />
-        <ui:Label name="alarmText" class="copy" />
-      </ui:VisualElement>
-      <ui:Button name="alarmAction"><ui:Label name="alarmActionText" picking-mode="Ignore" /><ui:Label name="alarmKey" class="key" picking-mode="Ignore" /></ui:Button>
-    </ui:VisualElement>
-
-    <!-- Left: the crew and the race for Little Italy -->
-    <ui:VisualElement name="left" class="column" picking-mode="Ignore">
-      <ui:VisualElement name="crew" class="surface">
-        <ui:Label text="THE CREW" class="deco heading" />
-      </ui:VisualElement>
-      <ui:VisualElement name="race" class="surface">
-        <ui:Label text="THE FAMILIES" class="deco heading" />
+    <!-- Telegram: a witness, a patrol car or an attack on the family -->
+    <ui:VisualElement name="alarm" class="paper slide away">
+      <ui:VisualElement class="row wireHead"><ui:Label text="Telegram" class="deco" picking-mode="Ignore" /><ui:Label name="alarmHour" class="typed" picking-mode="Ignore" /></ui:VisualElement>
+      <ui:VisualElement class="row wireBody">
+        <ui:VisualElement name="alarmIcon" class="icon large" />
+        <ui:VisualElement class="grow"><ui:Label name="alarmTitle" class="typed wireTitle" picking-mode="Ignore" /><ui:Label name="alarmText" class="copy" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:Button name="alarmAction" class="seal"><ui:Label name="alarmActionText" picking-mode="Ignore" /><ui:Label name="alarmKey" class="key" picking-mode="Ignore" /></ui:Button>
       </ui:VisualElement>
     </ui:VisualElement>
 
-    <!-- Right: street plan, goal and the selected address -->
-    <ui:VisualElement name="right" class="column" picking-mode="Ignore">
-      <ui:VisualElement name="chart" class="surface">
-        <ui:VisualElement name="plan" />
-        <ui:Label name="band" class="caption" />
-        <ui:Button name="openMap"><ui:VisualElement class="icon map" picking-mode="Ignore" /><ui:Label name="mapText" text="God mode" picking-mode="Ignore" /><ui:Label text="M" class="key" picking-mode="Ignore" /></ui:Button>
-      </ui:VisualElement>
-      <ui:VisualElement name="books" class="surface">
-        <ui:VisualElement class="row between"><ui:Label text="MIDNIGHT DEBT" class="deco heading" /><ui:Label name="progress" class="figure small" /></ui:VisualElement>
-        <ui:VisualElement class="gauge"><ui:VisualElement name="fill" class="level" /></ui:VisualElement>
-        <ui:Label name="task" class="copy" />
-      </ui:VisualElement>
-      <ui:VisualElement name="site" class="surface">
-        <ui:VisualElement class="row between"><ui:Label name="kind" class="caption grow" /><ui:Button name="closeSite" text="X" /></ui:VisualElement>
-        <ui:Label name="address" class="deco subtitle" />
-        <ui:Label name="postal" class="caption postal" />
-        <ui:VisualElement name="facts" />
-        <ui:VisualElement name="people">
-          <ui:Label name="peopleTitle" text="PEOPLE HERE" class="deco heading" />
-          <ui:VisualElement name="tenants" />
-        </ui:VisualElement>
-        <ui:VisualElement class="row">
-          <ui:Button name="siteJobs" text="Jobs here" class="grow primary" />
-          <ui:Button name="inspect" text="Look inside" class="grow" />
-          <ui:Button name="locate" text="Go there" class="grow" />
+    <!-- Left: photographs of the crew -->
+    <ui:VisualElement name="crew" picking-mode="Ignore" />
+
+    <!-- Bottom left: the street plan in a brass frame. On the map it makes room for the standing of the families. -->
+    <ui:VisualElement name="chart">
+      <ui:VisualElement name="plan" />
+      <ui:VisualElement name="empire">
+        <ui:Label text="Who runs Little Italy" class="deco subtitle" picking-mode="Ignore" />
+        <ui:VisualElement name="shares" />
+        <ui:VisualElement name="shareNames" />
+        <ui:VisualElement class="debt">
+          <ui:VisualElement class="row between"><ui:Label text="Debt, midnight" class="caption" picking-mode="Ignore" /><ui:Label name="progress" class="typed" picking-mode="Ignore" /></ui:VisualElement>
+          <ui:VisualElement class="gauge"><ui:VisualElement name="fill" class="level" /></ui:VisualElement>
+          <ui:VisualElement class="row between"><ui:Label text="Hold businesses" class="caption" picking-mode="Ignore" /><ui:Label name="turf" class="typed" picking-mode="Ignore" /></ui:VisualElement>
         </ui:VisualElement>
       </ui:VisualElement>
+      <ui:Button name="openMap"><ui:VisualElement class="icon map" picking-mode="Ignore" /><ui:Label name="mapText" picking-mode="Ignore" /><ui:Label text="M" class="key" picking-mode="Ignore" /></ui:Button>
+      <ui:VisualElement class="moulding" picking-mode="Ignore" />
     </ui:VisualElement>
 
-    <!-- Bottom left: news from the street -->
-    <ui:VisualElement name="feed" class="surface">
-      <ui:Label text="STREET WIRE" class="deco heading" />
+    <!-- Right: one paper at a time. First the index card of an address. -->
+    <ui:VisualElement name="site" class="paper side slide away">
+      <ui:VisualElement class="clip" picking-mode="Ignore" />
+      <ui:Button name="closeSite" class="cross" text="&#215;" />
+      <ui:Label name="address" class="deco headline" picking-mode="Ignore" />
+      <ui:Label name="postal" class="typed postal" picking-mode="Ignore" />
+      <ui:Label name="kind" class="holderStamp" picking-mode="Ignore" />
+      <ui:VisualElement name="floors">
+        <ui:VisualElement class="floor"><ui:VisualElement class="icon flats" picking-mode="Ignore" /><ui:Label name="upstairs" class="grow" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:VisualElement class="floor"><ui:VisualElement class="icon shop" picking-mode="Ignore" /><ui:Label name="downstairs" class="grow" picking-mode="Ignore" /><ui:Label name="trading" class="typed" picking-mode="Ignore" /></ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="mood"><ui:VisualElement class="row between"><ui:Label text="Fear of our family" class="caption" picking-mode="Ignore" /><ui:Label name="moodText" class="typed" picking-mode="Ignore" /></ui:VisualElement><ui:VisualElement class="gauge"><ui:VisualElement name="moodFill" class="level red" /><ui:VisualElement name="moodNeed" class="notch" /></ui:VisualElement></ui:VisualElement>
+      <ui:VisualElement name="goods" />
+      <ui:Label name="trouble" class="trouble" picking-mode="Ignore" />
+      <ui:VisualElement name="facts" />
+      <ui:VisualElement name="people"><ui:VisualElement name="tenants" /><ui:Label name="moreTenants" class="caption" picking-mode="Ignore" /></ui:VisualElement>
+      <ui:VisualElement class="row cardButtons">
+        <ui:Button name="siteJobs" class="grow primary" text="Jobs here" />
+        <ui:Button name="inspect" class="grow" text="Look inside" />
+        <ui:Button name="locate" class="grow" text="Go there" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- The cars of the family and the garage that sells them -->
+    <ui:VisualElement name="cars" class="paper side slide away">
+      <ui:VisualElement class="clip" picking-mode="Ignore" />
+      <ui:Button name="closeCars" class="cross" text="&#215;" />
+      <ui:Label name="carsTitle" text="Cars of the family" class="deco headline" picking-mode="Ignore" />
+      <ui:Label name="carsFor" class="typed postal" picking-mode="Ignore" />
+      <ui:VisualElement name="carRows" />
+      <ui:VisualElement name="carShop"><ui:Label name="garageName" text="For sale" class="deco subtitle" picking-mode="Ignore" /><ui:VisualElement name="saleRows" /></ui:VisualElement>
+      <ui:Label name="carNote" class="trouble" picking-mode="Ignore" />
+    </ui:VisualElement>
+
+    <!-- Yesterday's papers: everything that happened tonight -->
+    <ui:VisualElement name="history" class="paper news side slide away">
+      <ui:Button name="closeNews" class="cross" text="&#215;" />
+      <ui:Label text="The Mulberry Post" class="deco masthead" picking-mode="Ignore" />
+      <ui:VisualElement class="rule" />
       <ui:VisualElement name="lines" />
-      <ui:Label text="Press F1 for all controls" class="caption dim" />
     </ui:VisualElement>
 
-    <!-- Bottom centre: orders for the selected soldiers -->
-    <ui:VisualElement name="dock" class="surface row">
-      <ui:VisualElement name="face" />
-      <ui:VisualElement class="identity">
-        <ui:Label name="member" class="deco subtitle" />
-        <ui:Label name="status" class="caption" />
-        <ui:VisualElement class="gauge"><ui:VisualElement name="vigor" class="level green" /></ui:VisualElement>
-        <ui:VisualElement class="row">
-        <ui:Button name="openFile"><ui:VisualElement class="icon file" picking-mode="Ignore" /><ui:Label text="File" picking-mode="Ignore" /><ui:Label text="I" class="key" picking-mode="Ignore" /></ui:Button>
-        <ui:Button name="arm"><ui:VisualElement class="icon gun" picking-mode="Ignore" /><ui:Label name="armText" picking-mode="Ignore" /></ui:Button>
+    <!-- The latest line, torn out of the evening paper -->
+    <ui:Button name="clipping" class="slide away"><ui:Label name="clipHour" class="deco" picking-mode="Ignore" /><ui:Label name="clipText" class="clipText" picking-mode="Ignore" /></ui:Button>
+
+    <!-- Bottom: the order board. Jobs open above it, nothing below ever moves. -->
+    <ui:VisualElement name="desk" picking-mode="Ignore">
+      <ui:VisualElement name="jobBar" class="slide away">
+        <ui:VisualElement name="barStyles" class="row" />
+        <ui:VisualElement class="folder">
+          <ui:VisualElement name="barCards" class="row" />
+          <ui:VisualElement class="row barFoot">
+            <ui:VisualElement class="grow barText"><ui:Label name="barFacts" class="typed barFacts" picking-mode="Ignore" /><ui:Label name="barStory" class="barStory" picking-mode="Ignore" /></ui:VisualElement>
+            <ui:VisualElement class="store"><ui:VisualElement class="icon gun" picking-mode="Ignore" /><ui:Label name="barGuns" class="deco" picking-mode="Ignore" /></ui:VisualElement><ui:VisualElement class="store"><ui:VisualElement class="icon bomb" picking-mode="Ignore" /><ui:Label name="barBombs" class="deco" picking-mode="Ignore" /></ui:VisualElement><ui:VisualElement class="store"><ui:VisualElement class="icon petrol" picking-mode="Ignore" /><ui:Label name="barPetrol" class="deco" picking-mode="Ignore" /></ui:VisualElement><ui:VisualElement class="store"><ui:VisualElement class="icon cash" picking-mode="Ignore" /><ui:Label name="barMoney" class="deco" picking-mode="Ignore" /></ui:VisualElement>
+            <ui:Button name="barBoard"><ui:Label text="All jobs" picking-mode="Ignore" /></ui:Button>
+          </ui:VisualElement>
         </ui:VisualElement>
       </ui:VisualElement>
-      <ui:VisualElement class="grow">
+      <ui:VisualElement name="context" class="walnut row slide away">
+        <ui:Button name="cover" class="order"><ui:VisualElement class="icon cover" picking-mode="Ignore" /><ui:Label text="Cover" picking-mode="Ignore" /><ui:Label text="Z" class="key" picking-mode="Ignore" /></ui:Button><ui:Button name="line" class="order"><ui:VisualElement class="icon line" picking-mode="Ignore" /><ui:Label text="Line" picking-mode="Ignore" /><ui:Label text="X" class="key" picking-mode="Ignore" /></ui:Button><ui:Button name="flank" class="order"><ui:VisualElement class="icon flank" picking-mode="Ignore" /><ui:Label text="Flank" picking-mode="Ignore" /><ui:Label text="V" class="key" picking-mode="Ignore" /></ui:Button><ui:Button name="treat" class="order"><ui:VisualElement class="icon medic" picking-mode="Ignore" /><ui:Label text="Medic" picking-mode="Ignore" /><ui:Label text="H" class="key" picking-mode="Ignore" /></ui:Button><ui:Button name="battle" class="order"><ui:VisualElement class="icon camera" picking-mode="Ignore" /><ui:Label text="Watch" picking-mode="Ignore" /><ui:Label text="B" class="key" picking-mode="Ignore" /></ui:Button>
+        <ui:Button name="operate" class="order"><ui:VisualElement name="operateIcon" class="icon operate" picking-mode="Ignore" /><ui:Label name="operateText" picking-mode="Ignore" /><ui:Label name="operateKey" class="key" picking-mode="Ignore" /></ui:Button><ui:Button name="guard" class="order"><ui:VisualElement class="icon guard" picking-mode="Ignore" /><ui:Label text="Guard" picking-mode="Ignore" /><ui:Label text="G" class="key" picking-mode="Ignore" /></ui:Button><ui:Button name="collect" class="order"><ui:VisualElement class="icon collect" picking-mode="Ignore" /><ui:Label text="Collect" picking-mode="Ignore" /><ui:Label text="C" class="key" picking-mode="Ignore" /></ui:Button><ui:Button name="talk" class="order"><ui:VisualElement class="icon talk" picking-mode="Ignore" /><ui:Label text="Sit-down" picking-mode="Ignore" /><ui:Label text="P" class="key" picking-mode="Ignore" /></ui:Button>
+      </ui:VisualElement>
+      <ui:VisualElement name="dock" class="walnut row slide away">
+        <ui:VisualElement name="face" />
+        <ui:VisualElement class="identity"><ui:Label name="member" class="deco subtitle" picking-mode="Ignore" /><ui:Label name="status" class="statusLine" picking-mode="Ignore" /><ui:VisualElement class="gauge"><ui:VisualElement name="vigor" class="level green" /></ui:VisualElement></ui:VisualElement>
+        <ui:Button name="openJobs" class="seal"><ui:VisualElement class="icon jobs" picking-mode="Ignore" /><ui:Label text="Jobs" picking-mode="Ignore" /><ui:Label text="J" class="key" picking-mode="Ignore" /></ui:Button>
         <ui:VisualElement name="stances" class="row segments">
-          <ui:Button name="aggressive" text="Aggressive" />
-          <ui:Button name="defensive" text="Defensive" />
+          <ui:Button name="aggressive" text="Attack" />
+          <ui:Button name="defensive" text="Defend" />
           <ui:Button name="holdfire" text="Hold fire" />
         </ui:VisualElement>
-        <ui:VisualElement class="row">
-          <ui:Button name="openJobs" class="order primary"><ui:VisualElement class="icon jobs" picking-mode="Ignore" /><ui:Label text="Jobs" picking-mode="Ignore" /><ui:Label text="J" class="key" picking-mode="Ignore" /></ui:Button>
-          <ui:Button name="operate" class="order"><ui:VisualElement name="operateIcon" class="icon operate" picking-mode="Ignore" /><ui:Label name="operateText" picking-mode="Ignore" /><ui:Label name="operateKey" class="key" picking-mode="Ignore" /></ui:Button>
-          <ui:Button name="guard" class="order"><ui:VisualElement class="icon guard" picking-mode="Ignore" /><ui:Label text="Guard" picking-mode="Ignore" /><ui:Label text="G" class="key" picking-mode="Ignore" /></ui:Button>
-          <ui:Button name="collect" class="order"><ui:VisualElement class="icon collect" picking-mode="Ignore" /><ui:Label text="Collect" picking-mode="Ignore" /><ui:Label text="C" class="key" picking-mode="Ignore" /></ui:Button>
-          <ui:Button name="talk" class="order"><ui:VisualElement class="icon talk" picking-mode="Ignore" /><ui:Label text="Sit-down" picking-mode="Ignore" /><ui:Label text="P" class="key" picking-mode="Ignore" /></ui:Button>
-        </ui:VisualElement>
-        <ui:VisualElement class="row">
-          <ui:Button name="cover" class="order slim"><ui:VisualElement class="icon cover" picking-mode="Ignore" /><ui:Label text="Cover" picking-mode="Ignore" /><ui:Label text="Z" class="key" picking-mode="Ignore" /></ui:Button>
-          <ui:Button name="line" class="order slim"><ui:VisualElement class="icon line" picking-mode="Ignore" /><ui:Label text="Line" picking-mode="Ignore" /><ui:Label text="X" class="key" picking-mode="Ignore" /></ui:Button>
-          <ui:Button name="flank" class="order slim"><ui:VisualElement class="icon flank" picking-mode="Ignore" /><ui:Label text="Flank" picking-mode="Ignore" /><ui:Label text="V" class="key" picking-mode="Ignore" /></ui:Button>
-          <ui:Button name="treat" class="order slim"><ui:VisualElement class="icon medic" picking-mode="Ignore" /><ui:Label text="Medic" picking-mode="Ignore" /><ui:Label text="H" class="key" picking-mode="Ignore" /></ui:Button>
-          <ui:Button name="battle" class="order slim"><ui:VisualElement class="icon camera" picking-mode="Ignore" /><ui:Label text="Watch" picking-mode="Ignore" /><ui:Label text="B" class="key" picking-mode="Ignore" /></ui:Button>
-        </ui:VisualElement>
+        <ui:Button name="arm" class="order"><ui:VisualElement class="icon gun" picking-mode="Ignore" /><ui:Label name="armText" picking-mode="Ignore" /></ui:Button>
+        <ui:Button name="openCars" class="order"><ui:VisualElement class="icon car" picking-mode="Ignore" /><ui:Label name="carText" picking-mode="Ignore" /></ui:Button>
+        <ui:Button name="openFile" class="order"><ui:VisualElement class="icon file" picking-mode="Ignore" /><ui:Label text="File" picking-mode="Ignore" /></ui:Button>
+        <ui:Button name="barClose" class="cross" text="&#215;" />
+        <ui:VisualElement class="frame" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <!-- The armed job, while the player chooses its target -->
+      <ui:VisualElement name="aimStrip" class="walnut row slide away">
+        <ui:VisualElement name="stripIcon" class="icon large" />
+        <ui:VisualElement class="grow"><ui:VisualElement class="row"><ui:Label name="stripTitle" class="deco subtitle" picking-mode="Ignore" /><ui:Label name="stripWho" class="caption stripWho" picking-mode="Ignore" /></ui:VisualElement><ui:Label name="stripState" class="stripState" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:Button name="stripCancel"><ui:Label text="Cancel" picking-mode="Ignore" /><ui:Label text="Esc" class="key" picking-mode="Ignore" /></ui:Button>
+        <ui:VisualElement class="frame" picking-mode="Ignore" />
       </ui:VisualElement>
     </ui:VisualElement>
 
-    <!-- Job picker: four categories, and the jobs of the open one as cards. It takes the place of the orders. -->
-    <ui:VisualElement name="jobBar" class="surface">
-      <ui:VisualElement class="row barHead">
-        <ui:VisualElement name="barFace" />
-        <ui:VisualElement class="barWho"><ui:Label name="barName" class="deco subtitle" /><ui:Label name="barHint" class="caption" /></ui:VisualElement>
-        <ui:VisualElement name="barStyles" class="row grow" />
-        <ui:Button name="barClose" text="X" />
-      </ui:VisualElement>
-      <ui:VisualElement name="barCards" class="row" />
-      <ui:VisualElement class="row barFoot">
-        <ui:VisualElement class="grow barText"><ui:Label name="barFacts" class="barFacts" /><ui:Label name="barStory" class="copy barStory" /></ui:VisualElement>
-        <ui:VisualElement class="store"><ui:VisualElement class="icon gun" /><ui:Label name="barGuns" class="figure small" /></ui:VisualElement>
-        <ui:VisualElement class="store"><ui:VisualElement class="icon bomb" /><ui:Label name="barBombs" class="figure small" /></ui:VisualElement>
-        <ui:VisualElement class="store"><ui:VisualElement class="icon petrol" /><ui:Label name="barPetrol" class="figure small" /></ui:VisualElement>
-        <ui:VisualElement class="store"><ui:VisualElement class="icon cash" /><ui:Label name="barMoney" class="figure small" /></ui:VisualElement>
-        <ui:Button name="barBoard"><ui:Label text="All jobs" picking-mode="Ignore" /><ui:Label text="Shift J" class="key" picking-mode="Ignore" /></ui:Button>
-      </ui:VisualElement>
-    </ui:VisualElement>
-
-    <!-- The armed job, while the player chooses its target -->
-    <ui:VisualElement name="aimStrip" class="surface row">
-      <ui:VisualElement name="stripIcon" class="icon large" />
-      <ui:VisualElement class="grow">
-        <ui:VisualElement class="row"><ui:Label name="stripTitle" class="deco subtitle" /><ui:Label name="stripWho" class="caption stripWho" /></ui:VisualElement>
-        <ui:Label name="stripState" class="copy stripState" />
-      </ui:VisualElement>
-      <ui:Button name="stripCancel"><ui:Label text="Cancel" picking-mode="Ignore" /><ui:Label text="Esc" class="key" picking-mode="Ignore" /></ui:Button>
-    </ui:VisualElement>
-
-    <!-- Job board: what the selected soldiers can do at the selected address -->
-    <ui:VisualElement name="jobs" class="surface">
+    <!-- Job board: every job the selected soldiers can do at the chosen target -->
+    <ui:VisualElement name="jobs" class="paper ledgerPaper slide away">
       <ui:VisualElement class="row jobHead">
-        <ui:VisualElement class="jobPlace"><ui:Label name="jobPlace" class="deco subtitle" /><ui:Label name="jobKeeper" class="caption" /></ui:VisualElement>
-        <ui:VisualElement class="fear"><ui:Label text="FEAR OF OUR FAMILY" class="caption" /><ui:VisualElement name="fearBar"><ui:VisualElement name="fearFill" class="level red" /><ui:VisualElement name="fearNeed" /></ui:VisualElement></ui:VisualElement>
+        <ui:VisualElement class="jobPlace"><ui:Label name="jobPlace" class="deco headline" picking-mode="Ignore" /><ui:Label name="jobKeeper" class="caption" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:VisualElement class="fear"><ui:Label text="Fear of our family" class="caption" picking-mode="Ignore" /><ui:VisualElement name="fearBar" class="gauge"><ui:VisualElement name="fearFill" class="level red" /><ui:VisualElement name="fearNeed" class="notch" /></ui:VisualElement></ui:VisualElement>
         <ui:VisualElement class="grow" />
-        <ui:VisualElement class="store"><ui:VisualElement class="icon gun" /><ui:Label name="storeGuns" class="figure small" /></ui:VisualElement>
-        <ui:VisualElement class="store"><ui:VisualElement class="icon bomb" /><ui:Label name="storeBombs" class="figure small" /></ui:VisualElement>
-        <ui:VisualElement class="store"><ui:VisualElement class="icon petrol" /><ui:Label name="storePetrol" class="figure small" /></ui:VisualElement>
-        <ui:VisualElement class="store"><ui:VisualElement class="icon cash" /><ui:Label name="storeMoney" class="figure small" /></ui:VisualElement>
-        <ui:Button name="jobsClose" text="X" />
+        <ui:VisualElement class="store"><ui:VisualElement class="icon gun" picking-mode="Ignore" /><ui:Label name="storeGuns" class="deco" picking-mode="Ignore" /></ui:VisualElement><ui:VisualElement class="store"><ui:VisualElement class="icon bomb" picking-mode="Ignore" /><ui:Label name="storeBombs" class="deco" picking-mode="Ignore" /></ui:VisualElement><ui:VisualElement class="store"><ui:VisualElement class="icon petrol" picking-mode="Ignore" /><ui:Label name="storePetrol" class="deco" picking-mode="Ignore" /></ui:VisualElement><ui:VisualElement class="store"><ui:VisualElement class="icon cash" picking-mode="Ignore" /><ui:Label name="storeMoney" class="deco" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:Button name="jobsClose" class="cross" text="&#215;" />
       </ui:VisualElement>
       <ui:VisualElement name="jobColumns" />
       <ui:Label name="jobStory" class="copy" />
     </ui:VisualElement>
 
-    <!-- Witnesses against the family, under the tab in the top bar -->
-    <ui:VisualElement name="witnessList" class="surface">
-      <ui:Label text="WITNESSES AGAINST US" class="deco heading" />
+    <!-- Witnesses against the family, under the tab in the top strip -->
+    <ui:VisualElement name="witnessList" class="paper slide away">
+      <ui:Label text="Witnesses against us" class="deco subtitle" picking-mode="Ignore" />
       <ui:VisualElement name="witnessRows" />
       <ui:Label name="witnessMore" class="caption witnessMore" />
     </ui:VisualElement>
 
-    <!-- The name of the person under the mouse -->
-    <ui:VisualElement name="nameCard" class="surface" picking-mode="Ignore">
-      <ui:Label name="cardName" class="deco cardName" picking-mode="Ignore" />
-      <ui:Label name="cardRole" class="caption cardRole" picking-mode="Ignore" />
-      <ui:Label name="cardState" class="cardState" picking-mode="Ignore" />
+    <!-- The name of the person under the mouse: a calling card -->
+    <ui:VisualElement name="nameCard" class="paper" picking-mode="Ignore">
+      <ui:Label name="cardName" class="deco cardName" picking-mode="Ignore" /><ui:Label name="cardRole" class="cardRole" picking-mode="Ignore" /><ui:Label name="cardState" class="cardState" picking-mode="Ignore" />
       <ui:VisualElement name="cardWarning" class="row warning" picking-mode="Ignore"><ui:VisualElement class="icon witness" picking-mode="Ignore" /><ui:Label name="cardStory" class="grow" picking-mode="Ignore" /></ui:VisualElement>
     </ui:VisualElement>
 
     <!-- The armed job at the mouse -->
-    <ui:VisualElement name="aimChip" picking-mode="Ignore">
-      <ui:Label name="chipTitle" class="chipTitle" picking-mode="Ignore" />
-      <ui:Label name="chipText" class="chipText" picking-mode="Ignore" />
-    </ui:VisualElement>
+    <ui:VisualElement name="aimChip" picking-mode="Ignore"><ui:Label name="chipTitle" class="chipTitle" picking-mode="Ignore" /><ui:Label name="chipText" class="chipText" picking-mode="Ignore" /></ui:VisualElement>
 
     <!-- What to do with the person, the place or the truck under the mouse -->
-    <ui:VisualElement name="menu" class="surface">
+    <ui:VisualElement name="menu" class="paper">
       <ui:VisualElement class="menuHead">
         <ui:Label name="menuName" class="deco subtitle" />
-        <ui:Label name="menuRole" class="caption" />
-        <ui:Label name="menuState" class="menuState" />
-        <ui:VisualElement name="menuWarning" class="row warning"><ui:VisualElement class="icon witness" /><ui:Label name="menuStory" class="grow" /></ui:VisualElement>
+        <ui:Label name="menuRole" class="cardRole" />
+        <ui:Label name="menuState" class="cardState" />
+        <ui:VisualElement name="menuWarning" class="row warning"><ui:VisualElement class="icon witness" picking-mode="Ignore" /><ui:Label name="menuStory" class="grow" /></ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement name="menuRows" />
       <ui:Label name="menuReason" class="menuReason" />
     </ui:VisualElement>
 
     <!-- Controls card -->
-    <ui:VisualElement name="help" class="sheet">
-      <ui:Label text="RUNNING THE STREET" class="deco headline" />
+    <ui:VisualElement name="help" class="sheet slide away">
+      <ui:Label text="Running the street" class="deco headline" />
       <ui:VisualElement class="rule" />
       <ui:VisualElement name="helpRows" />
-      <ui:Button name="helpClose" text="Back to the street" class="ink" />
+      <ui:Button name="helpClose" text="Back to the street" />
     </ui:VisualElement>
 
     <!-- Personnel file -->
-    <ui:VisualElement name="dossier" class="sheet">
-      <ui:Label text="POLICE DEPARTMENT, CITY OF NEW YORK" class="caption inky" />
-      <ui:VisualElement class="rule" />
-      <ui:VisualElement class="row top">
-        <ui:VisualElement name="headshot" />
-        <ui:VisualElement class="grow">
-          <ui:Label name="fileName" class="deco headline" />
-          <ui:Label name="fileRole" class="caption inky" />
-          <ui:VisualElement name="fileRows" />
+    <ui:VisualElement name="dossier" class="sheet manila slide away">
+      <ui:VisualElement class="fileTab"><ui:Label text="Police Department, City of New York" class="typed" picking-mode="Ignore" /></ui:VisualElement>
+      <ui:VisualElement class="filePage">
+        <ui:VisualElement class="row top">
+          <ui:VisualElement name="headshot" /><ui:VisualElement class="clip photoClip" picking-mode="Ignore" />
+          <ui:VisualElement class="grow">
+            <ui:Label name="fileName" class="deco headline" />
+            <ui:Label name="fileRole" class="typed inky" />
+            <ui:VisualElement class="rule" />
+            <ui:VisualElement name="fileRows" />
+          </ui:VisualElement>
         </ui:VisualElement>
+        <ui:Label name="stamp" class="deco stamp" />
+        <ui:VisualElement class="row"><ui:Button name="fileClose" text="Close the file" /><ui:Button name="fileCar" text="Give or take a car" /></ui:VisualElement>
       </ui:VisualElement>
-      <ui:Label name="stamp" class="deco" />
-      <ui:Button name="fileClose" text="Close file" class="ink" />
     </ui:VisualElement>
 
     <!-- Sit-down -->
-    <ui:VisualElement name="talks" class="surface">
-      <ui:Label text="THE SIT-DOWN" class="deco title" />
-      <ui:Label text="TRATTORIA ROMA, TABLE FOUR" class="caption" />
-      <ui:VisualElement class="row segments">
-        <ui:Button name="first" />
-        <ui:Button name="second" />
-      </ui:VisualElement>
-      <ui:VisualElement class="row between"><ui:Label name="relation" class="deco subtitle" /><ui:Label name="strain" class="figure small" /></ui:VisualElement>
+    <ui:VisualElement name="talks" class="leather slide away">
+      <ui:Label text="The sit-down" class="deco headline" />
+      <ui:Label text="A quiet table at the trattoria" class="caption" />
+      <ui:VisualElement class="row segments"><ui:Button name="first" /><ui:Button name="second" /></ui:VisualElement>
+      <ui:VisualElement class="row between"><ui:Label name="relation" class="deco subtitle" /><ui:Label name="strain" class="typed" /></ui:VisualElement>
       <ui:VisualElement class="gauge"><ui:VisualElement name="tension" class="level red" /></ui:VisualElement>
       <ui:Label name="response" class="speech" />
-      <ui:Button name="gift" class="offer"><ui:Label text="Send a gift" picking-mode="Ignore" /><ui:Label name="giftText" class="price" picking-mode="Ignore" /></ui:Button>
-      <ui:Button name="peace" class="offer"><ui:Label text="Propose a truce" picking-mode="Ignore" /><ui:Label name="peaceText" class="price" picking-mode="Ignore" /></ui:Button>
-      <ui:Button name="ally" class="offer"><ui:Label text="Propose an alliance" picking-mode="Ignore" /><ui:Label name="allyText" class="price" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="gift" class="offer"><ui:Label text="Send a gift" picking-mode="Ignore" /><ui:Label name="giftText" class="typed price" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="peace" class="offer"><ui:Label text="Propose a truce" picking-mode="Ignore" /><ui:Label name="peaceText" class="typed price" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="ally" class="offer"><ui:Label text="Propose an alliance" picking-mode="Ignore" /><ui:Label name="allyText" class="typed price" picking-mode="Ignore" /></ui:Button>
       <ui:Button name="war" class="offer danger"><ui:Label text="Declare war" picking-mode="Ignore" /></ui:Button>
       <ui:Label name="other" class="copy" />
-      <ui:Label text="Tab changes the camera" class="caption" />
       <ui:Button name="leave" text="Leave the table" class="primary" />
+      <ui:Label text="Tab changes the camera" class="caption" />
+      <ui:VisualElement class="frame" picking-mode="Ignore" />
     </ui:VisualElement>
 
-    <!-- Ledger -->
-    <ui:VisualElement name="modal" class="sheet">
-      <ui:Label name="title" class="deco headline" />
+    <!-- Ledger, and the closing of the books at the end -->
+    <ui:VisualElement name="modal" class="sheet book slide away">
+      <ui:VisualElement class="row between"><ui:Label name="title" class="deco headline" />
+        <ui:VisualElement name="bookTabs" class="row"><ui:Button name="tabAccounts" text="Accounts" /><ui:Button name="tabGoods" text="Goods" /></ui:VisualElement></ui:VisualElement>
       <ui:VisualElement class="rule" />
       <ui:Label name="summary" class="paperCopy" />
-      <ui:VisualElement class="row top">
-        <ui:VisualElement class="page"><ui:Label text="ACCOUNTS" class="deco inkHeading" /><ui:VisualElement name="accounts" /></ui:VisualElement>
-        <ui:VisualElement class="page"><ui:Label text="THE STREET" class="deco inkHeading" /><ui:VisualElement name="losses" /></ui:VisualElement>
+      <ui:VisualElement name="pageAccounts">
+        <ui:VisualElement class="row top">
+          <ui:VisualElement class="page"><ui:Label text="Our money" class="deco inkHeading" /><ui:VisualElement name="accounts" /></ui:VisualElement>
+          <ui:VisualElement class="page"><ui:Label text="Our people" class="deco inkHeading" /><ui:VisualElement name="losses" /></ui:VisualElement>
+          <ui:VisualElement class="page last"><ui:Label text="The three families" class="deco inkHeading" /><ui:VisualElement name="race" /></ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="favours" class="row">
+          <ui:Button name="bribe" class="favour"><ui:Label text="Pay the captain" picking-mode="Ignore" /><ui:Label name="bribeText" class="typed price" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="bail" class="favour"><ui:Label text="Post bail for one soldier" picking-mode="Ignore" /><ui:Label name="bailText" class="typed price" picking-mode="Ignore" /></ui:Button>
+          <ui:Button name="upgrade" class="favour"><ui:Label name="upgradeTitle" picking-mode="Ignore" /><ui:Label name="upgradeText" class="typed price" picking-mode="Ignore" /></ui:Button>
+        </ui:VisualElement>
       </ui:VisualElement>
-      <ui:Label text="FAVOURS" class="deco inkHeading" />
-      <ui:Button name="bribe" class="ink favour"><ui:Label text="Pay the captain" picking-mode="Ignore" /><ui:Label name="bribeText" class="price" picking-mode="Ignore" /></ui:Button>
-      <ui:Button name="bail" class="ink favour"><ui:Label text="Post bail for one soldier" picking-mode="Ignore" /><ui:Label name="bailText" class="price" picking-mode="Ignore" /></ui:Button>
-      <ui:Button name="upgrade" class="ink favour"><ui:Label name="upgradeTitle" picking-mode="Ignore" /><ui:Label name="upgradeText" class="price" picking-mode="Ignore" /></ui:Button>
-      <ui:VisualElement class="rule thin" />
-      <ui:VisualElement class="row">
-        <ui:Button name="close" text="Close the ledger" class="ink solid grow" />
-        <ui:Button name="ledgerSettings" text="Settings" class="ink grow" />
-        <ui:Button name="restart" text="New game" class="ink grow" />
-        <ui:Button name="quit" text="Quit" class="ink grow" />
+      <ui:VisualElement name="pageGoods"><ui:VisualElement name="supply" /><ui:Label name="supplyNote" class="paperCopy" /></ui:VisualElement>
+      <ui:Label name="verdict" class="deco stamp" />
+      <ui:VisualElement class="row bookFoot">
+        <ui:Button name="close" text="Close the ledger" class="seal" />
+        <ui:Button name="ledgerTalk" text="Call a sit-down" />
+        <ui:Button name="ledgerSettings" text="Settings" />
+        <ui:VisualElement class="grow" />
+        <ui:Button name="restart" text="New game" />
+        <ui:Button name="quit" text="Quit" />
       </ui:VisualElement>
     </ui:VisualElement>
 
     <!-- Graphics settings -->
-    <ui:VisualElement name="settings" class="surface">
-      <ui:VisualElement class="row between"><ui:Label text="PICTURE AND PERFORMANCE" class="deco title" /><ui:Label name="framerate" class="figure small" /></ui:VisualElement>
-      <ui:Label text="PRESETS" class="caption" />
+    <ui:VisualElement name="settings" class="leather slide away">
+      <ui:VisualElement class="row between"><ui:Label text="Picture and performance" class="deco headline" /><ui:Label name="framerate" class="typed" /></ui:VisualElement>
       <ui:VisualElement name="presets" class="row segments" />
-      <ui:VisualElement class="row settingsBody">
-        <ui:VisualElement name="tabs" />
-        <ui:ScrollView name="options" class="grow" />
-      </ui:VisualElement>
-      <ui:VisualElement class="row between">
-        <ui:Label name="explain" class="copy grow" />
-        <ui:Button name="settingsClose" text="Save and return" class="primary" />
-      </ui:VisualElement>
+      <ui:VisualElement class="row settingsBody"><ui:VisualElement name="tabs" /><ui:ScrollView name="options" class="grow" /></ui:VisualElement>
+      <ui:VisualElement class="row between"><ui:Label name="explain" class="copy grow" /><ui:Button name="settingsClose" text="Save and return" class="seal" /></ui:VisualElement>
+      <ui:VisualElement class="frame" picking-mode="Ignore" />
     </ui:VisualElement>
   </ui:VisualElement>
 </ui:UXML>

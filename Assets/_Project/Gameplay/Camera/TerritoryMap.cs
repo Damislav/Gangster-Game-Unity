@@ -5,8 +5,8 @@ using UnityEngine.Rendering.HighDefinition;
 namespace Rossi.Gameplay
 {
     /// <summary>
-    /// Turns the street into a territory map while the camera rises. Every address is a whole building with the pavement in front of it, and takes the colour
-    /// of the family that runs it or collects protection there. The drawing happens in Territory.shader.
+    /// Turns the street into a territory map while the camera rises. Every address is a whole building, and only the building takes the colour of the family
+    /// that runs it or collects protection there. While somebody attacks it, both colours share it. The drawing happens in Territory.shader.
     /// </summary>
     public sealed class TerritoryMap : MonoBehaviour
     {
@@ -21,6 +21,7 @@ namespace Rossi.Gameplay
         [SerializeField, Tooltip("Farthest camera distance.")] private float farthest = 150;
         [SerializeField, Tooltip("Camera tilt in degrees on the finished map."), Range(60, 89)] private float tilt = 83;
         [Header("Ground"), SerializeField, Tooltip("Half width and half length of the district in metres.")] private Vector2 district = new(39.4f, 48.7f);
+        [SerializeField, Tooltip("Metres beside a building where a click still means that building."), Min(0)] private float generosity = 2.5f;
         [Header("Colour"), SerializeField, Tooltip("Rossi, then the two rivals.")] private Color[] families =
             { new(.20f, .50f, .36f), new(.66f, .20f, .16f), new(.22f, .38f, .62f) };
         [SerializeField, Tooltip("Addresses that nobody controls.")] private Color nobody = new(.42f, .39f, .34f);
@@ -32,7 +33,7 @@ namespace Rossi.Gameplay
         // x and z of the address, how far the new colour has spread, and how strongly the address is highlighted.
         private readonly Vector4[] seats = new Vector4[Capacity];
         private readonly Vector4[] halves = new Vector4[Capacity];     // half width and half depth of the building
-        private bool[] named;                       // carries a label on the map all the time, so family names keep away from it
+        private float[] tops;                       // roof height of the building
         // Colour of the owner, with the family number plus one in the last component.
         private readonly Vector4[] now = new Vector4[Capacity], old = new Vector4[Capacity], rival = new Vector4[Capacity];
         private int[] holders;
@@ -67,14 +68,14 @@ namespace Rossi.Gameplay
             ((FullScreenCustomPass)pass.customPasses[0]).fullscreenPassMaterial = ink;
             count = Mathf.Min(Capacity, sim.Marks?.Length ?? sim.Catalog.Length);
             holders = new int[count];
-            named = new bool[count];
+            tops = new float[count];
             for (int i = 0; i < count; i++)
             {
                 var house = walls(i);
-                named[i] = sim.Marks == null || sim.Marks[i].Kind != MarkKind.Tenement;
                 holders[i] = Holder(sim, i);
                 seats[i] = new Vector4(house.center.x, house.center.z, 1, 0);
                 halves[i] = new Vector4(house.extents.x, house.extents.z);
+                tops[i] = house.max.y;
                 now[i] = old[i] = Paint(holders[i]);
             }
             Show(0);
@@ -97,11 +98,31 @@ namespace Rossi.Gameplay
         /// <summary>Centre of an address on the ground.</summary>
         public Vector3 Seat(int mark) => new(seats[mark].x, 0, seats[mark].y);
 
-        /// <summary>Address whose ground contains a point, or -1 outside the district.</summary>
+        /// <summary>Address at or right beside a point on the ground, or -1 on the open street and outside the district.</summary>
         public int At(Vector3 point)
         {
             if (Mathf.Abs(point.x) > district.x || Mathf.Abs(point.z) > district.y) return -1;
-            return Nearest(point.x, point.z, -2, out _);
+            int near = Nearest(point.x, point.z, out float metres);
+            return metres <= generosity ? near : -1;
+        }
+
+        /// <summary>
+        /// Address under the mouse. The ray is tested against whole buildings first: the ground behind a high roof at the edge of the map
+        /// often belongs to the neighbour.
+        /// </summary>
+        public int At(Ray ray)
+        {
+            int pick = -1;
+            float best = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                var box = new Bounds(new Vector3(seats[i].x, tops[i] * .5f, seats[i].y), new Vector3(halves[i].x * 2, tops[i], halves[i].y * 2));
+                if (!box.IntersectRay(ray, out float metres) || metres >= best) continue;
+                best = metres;
+                pick = i;
+            }
+            if (pick >= 0) return pick;
+            return new Plane(Vector3.up, Vector3.zero).Raycast(ray, out float depth) ? At(ray.GetPoint(depth)) : -1;
         }
 
         // Metres to the walls of a building, negative inside. The shader measures in the same way.
@@ -112,14 +133,13 @@ namespace Rossi.Gameplay
             return Mathf.Sqrt(ox * ox + oz * oz) + Mathf.Min(Mathf.Max(dx, dz), 0);
         }
 
-        // Closest building that does not belong to the given family.
-        private int Nearest(float x, float z, int except, out float metres)
+        // Closest building to a point on the ground.
+        private int Nearest(float x, float z, out float metres)
         {
             int pick = -1;
             metres = float.MaxValue;
             for (int i = 0; i < count; i++)
             {
-                if (holders[i] == except) continue;
                 float distance = Walls(i, x, z);
                 if (distance >= metres) continue;
                 metres = distance;
@@ -128,49 +148,26 @@ namespace Rossi.Gameplay
             return pick;
         }
 
-        // Metres to the closest label that is always on the map.
-        private float Label(float x, float z)
-        {
-            float best = float.MaxValue;
-            for (int i = 0; i < count; i++)
-                if (named[i]) best = Mathf.Min(best, new Vector2((seats[i].x - x) * 1.4f, seats[i].y - z).sqrMagnitude);
-            return Mathf.Sqrt(best);
-        }
-
-        /// <summary>
-        /// The middle of the widest free strip inside a family's ground, where its name has room between the address labels.
-        /// Returns the length of that strip in metres, or 0 when the family controls nothing.
-        /// </summary>
-        public float Heart(int family, out Vector3 at)
-        {
-            const float Pace = 2;
-            float best = -1;
-            at = default;
-            for (float x = -district.x + 8; x <= district.x - 8; x += Pace)
-                for (float z = -district.y + 6; z <= district.y - 6; z += Pace)
-                {
-                    if (!Holds(family, x, z)) continue;
-                    Nearest(x, z, family, out float enemy);
-                    // Room on every side counts, but a name that covers the label of an address helps nobody.
-                    float room = Mathf.Min(enemy, 6) + Mathf.Min(Label(x, z), 14);
-                    if (room <= best) continue;
-                    best = room;
-                    at = new Vector3(x, 0, z);
-                }
-            if (best < 0) return 0;
-            float low = at.z, high = at.z;
-            while (Holds(family, at.x, low - 1) && Label(at.x, low - 1) > LabelRoom) low--;
-            while (Holds(family, at.x, high + 1) && Label(at.x, high + 1) > LabelRoom) high++;
-            at.z = (low + high) * .5f;
-            return high - low;
-        }
-
-        private const float LabelRoom = 6;          // metres a family name keeps from the label of an address
-
-        private bool Holds(int family, float x, float z) => Mathf.Abs(x) <= district.x && Mathf.Abs(z) <= district.y && Nearest(x, z, -2, out _) is var own && own >= 0 && holders[own] == family;
-
         /// <summary>How complete the map is at a camera distance.</summary>
         public float BlendAt(float distance) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(opens, complete, distance));
+
+        /// <summary>
+        /// Family that attacks an address right now, or -1: a takeover of a business, or a hostile job at the door of somebody who already pays another family.
+        /// </summary>
+        public static int Attacker(DistrictSimulation sim, int mark)
+        {
+            if (mark < sim.Catalog.Length && sim.Challenger != null && sim.Challenger[mark] >= 0) return sim.Challenger[mark];
+            if (sim.Tasks == null) return -1;
+            int holder = Holder(sim, mark);
+            for (int i = 0; i < sim.Tasks.Length; i++)
+            {
+                ref var task = ref sim.Tasks[i];
+                if (task.Active && task.Started > 0 && task.Aim == Aim.Address && task.Mark == mark && sim.Crew[i].Family != holder && Hostile(task.Kind)) return sim.Crew[i].Family;
+            }
+            return -1;
+        }
+
+        private static bool Hostile(JobKind kind) => kind is not (JobKind.Talk or JobKind.Bribe or JobKind.Protect or JobKind.BuyGun or JobKind.BuyBomb or JobKind.BuyPetrol);
 
         /// <summary>Update owners and highlights once per frame.</summary>
         internal void Draw(DistrictSimulation sim, float distance, int chosen, int pointed, float dt)
@@ -181,7 +178,7 @@ namespace Rossi.Gameplay
             {
                 Repaint(sim, i, dt);
                 seats[i].w = Mathf.Lerp(seats[i].w, i == chosen ? 1 : i == pointed ? .55f : 0, fade);
-                int enemy = i < sim.Catalog.Length ? sim.Challenger[i] : -1;
+                int enemy = Attacker(sim, i);
                 var target = enemy < 0 ? rival[i] : Paint(enemy);
                 target.w = Mathf.Lerp(rival[i].w, enemy < 0 ? 0 : 1, fade);
                 rival[i] = target;

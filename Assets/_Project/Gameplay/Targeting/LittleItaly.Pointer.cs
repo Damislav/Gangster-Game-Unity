@@ -25,8 +25,10 @@ namespace Rossi.Gameplay
         private int clicked = -1;
         private readonly Vector2[] steps = new Vector2[16];
 
-        /// <summary>The job bar, marks, name card and menu, for review tools. Null before the interface is bound.</summary>
+        /// <summary>The folder of jobs, marks, name card and menu, for review tools. Null before the interface is bound.</summary>
         internal Rossi.UI.OrderField Orders => hud?.Field;
+        /// <summary>The whole desk with its papers. For review tools.</summary>
+        internal Rossi.UI.CommandBoard Board => hud;
         /// <summary>Set by a review tool that plays the mouse itself.</summary>
         internal bool Rehearsed { get; set; }
         /// <summary>Mouse position in screen pixels.</summary>
@@ -109,6 +111,7 @@ namespace Rossi.Gameplay
             var target = TargetAt(at);
             if (target.Is(Aim.Person) && Ours(target.Who)) { Pick(target.Who, shift); return; }
             if (Aiming) { Send(target, shift); return; }
+            if (!target.Is(Aim.Person) && !target.Is(Aim.Resident) && PickCar(at) is var car && car >= 0) { hud.ShowCar(car); return; }
             if (!target.Any) { if (!shift) ClearSelection(); return; }
             if (target.Aim == Aim.Address) { hud.Field.CloseBar(); Choose(target.Who); }
             else Ask(target, at);
@@ -153,7 +156,7 @@ namespace Rossi.Gameplay
                 return;
             }
             Pick(member, shift);
-            if (!aiming && Sim.Jobs != null && SelectedCount > 0) hud.Field.OpenBar();
+            if (!aiming && Sim.Jobs != null && SelectedCount > 0 && !hud.JobsOpen) hud.Field.OpenBar();
         }
 
         /// <summary>A portrait was dropped on the map: on a target it asks what to do, on a street it is a walking order.</summary>

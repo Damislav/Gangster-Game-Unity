@@ -17,5 +17,8 @@ MonoBehaviour:
   keeper: Livio Vela
   trade: pharmacist
   look: 6
+  business: {fileID: 11400000, guid: 5588ef3105087a5458b8c1df6847ba5c, type: 2}
+  flats: 6
   nerve: 40
   fee: 22
+  protector: -1

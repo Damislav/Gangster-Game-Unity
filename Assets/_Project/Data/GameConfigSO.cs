@@ -106,6 +106,8 @@ namespace Rossi.Data
         [Tooltip("Names for replacements.")] public string[] recruits={"Sal Greco","Rita Conti","Carmine Russo","Pia Lombardi","Gino Ferraro","Dante Marino","Rocco Bellini","Tess Amato","Luca Serra","Bruno Costa","Nina Valenti","Aurelio Riva"};
         [Header("Underworld"),Tooltip("Jobs, weapons and protection. Without it every soldier is armed and jobs are off.")] public UnderworldSO underworld;
         [Tooltip("Named people of the district. Empty means the default neighbourhood.")] public NeighbourhoodSO neighbourhood;
+        [Header("Goods and cars"),Tooltip("Goods and trades of every business. Without it each site keeps its simple recipe.")] public EconomySO economy;
+        [Tooltip("Cars of the families. Without it everybody walks.")] public GarageSO garage;
         [Header("Compound"),Tooltip("Levels of the family compound. The first is the starting level.")] public CompoundLevel[] compound=
         {
             new(){title="Rowhouse",cost=0,recoveryPercent=100},

@@ -17,5 +17,8 @@ MonoBehaviour:
   keeper: Pippo Serra
   trade: barber
   look: 3
+  business: {fileID: 11400000, guid: 361efd635a7f97148acd3eefc499bf1d, type: 2}
+  flats: 6
   nerve: 35
   fee: 16
+  protector: -1

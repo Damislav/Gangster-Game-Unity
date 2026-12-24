@@ -24,6 +24,8 @@ namespace Rossi.Gameplay
         SkinnedMeshRenderer locks;
         readonly Hem skirt;
         SkinnedMeshRenderer suit;
+        SkinnedMeshRenderer skin;
+        readonly Quaternion[] palms=new Quaternion[2];
         readonly bool woman;
         readonly float stature;
         Vector3 lastVelocity,swing,speed;
@@ -59,6 +61,7 @@ namespace Rossi.Gameplay
                 source[j]=Read(reader);
             }
             for(int j=0;j<bones.Length;j++)bind[j]=Fit(j);
+            for(int hand=0;hand<2;hand++)palms[hand]=Lay(hand);
             previous=bones[5].rotation;
             fabric=charter.wool[(look+(extra?variant:0))%charter.wool.Length];
             if(extra)fabric*=.72f+.11f*(variant*5%6);        // strangers wear duller cloth than the families
@@ -164,6 +167,7 @@ namespace Rossi.Gameplay
             mesh.RecalculateNormals();
             mesh.RecalculateTangents();
             Shapes(kind,count,vertices,mesh);
+            if(kind==0)for(int hand=0;hand<2;hand++)Fist(hand,vertices,weights,mesh);
             var piece=new Wardrobe.Piece{Name=name,Kind=kind,Mesh=mesh};
             wardrobe.Keep(look,piece);
             Wear(piece);
@@ -198,6 +202,87 @@ namespace Rossi.Gameplay
             }
         }
 
+        // ---------------------------------------------------------------- hands
+        // The visible hand hangs on one bone, so its fingers bend through a shape in the mesh and not through the skeleton.
+        static readonly float[] knuckles={.50f,.70f,.84f};      // finger joints as shares of the length of the hand
+        static readonly float[] bends={58,72,42};               // degrees of each joint in a closed fist
+        const int FistFrames=5;                                 // steps on the way, because a fingertip travels on an arc
+
+        // Fingers and back of a hand as it was modelled: arms half raised, palms to the hips, thumbs in front.
+        void HandAxes(int hand,out int bone,out Vector3 along,out Vector3 palm,out Vector3 thumb)
+        {
+            bone=hand==0?8:14;
+            float inwards=hand==0?1:-1;
+            along=(source[bone]-source[bone-1]).normalized;
+            palm=Vector3.ProjectOnPlane(new Vector3(inwards*.64f,-.77f,-.06f),along).normalized;
+            thumb=Vector3.Cross(along,palm)*inwards;
+        }
+
+        // The same axes in the space of the hand bone, so a wrist can be turned by what the player sees.
+        Quaternion Lay(int hand)
+        {
+            HandAxes(hand,out int bone,out var along,out var palm,out _);
+            var turn=Quaternion.FromToRotation(source[bone]-source[bone-1],Local(bone)-Local(bone-1));
+            return Quaternion.Inverse(bones[bone].rotation)*root.rotation*turn*Quaternion.LookRotation(along,-palm);
+        }
+
+        void Fist(int hand,Vector3[] vertices,BoneWeight[] weights,Mesh mesh)
+        {
+            HandAxes(hand,out int bone,out var along,out var palm,out var thumb);
+            float length=0;
+            for(int j=0;j<vertices.Length;j++)
+                if(weights[j].boneIndex0==bone && weights[j].weight0>.5f)length=Max(length,Vector3.Dot(vertices[j]-source[bone],along));
+            var normals=mesh.normals;
+            var moved=new Vector3[vertices.Length];
+            var turned=new Vector3[vertices.Length];
+            for(int frame=1;frame<=FistFrames;frame++)
+            {
+                float share=frame/(float)FistFrames;
+                for(int j=0;j<vertices.Length;j++)
+                {
+                    moved[j]=turned[j]=default;
+                    if(weights[j].boneIndex0!=bone || weights[j].weight0<=.5f)continue;
+                    var from=vertices[j]-source[bone];
+                    var at=new Vector3(Vector3.Dot(from,thumb),Vector3.Dot(from,palm),Vector3.Dot(from,along))/length;
+                    if(at.x>.25f && at.z<.57f)continue;                             // the thumb stays where it is
+                    float size=Lerp(.86f,1,InverseLerp(-.24f,-.08f,at.x));          // the little finger is shorter
+                    var to=at;
+                    var turn=Quaternion.identity;
+                    for(int k=2;k>=0;k--)
+                    {
+                        // The skin next to a joint follows half way, so the finger does not break.
+                        float follow=SmoothStep(0,1,InverseLerp(knuckles[k]-.045f,knuckles[k]+.045f,at.z/size));
+                        if(follow<=0)continue;
+                        var pivot=new Vector3(at.x,Lerp(.05f,.19f,InverseLerp(.45f,1,knuckles[k])),knuckles[k]*size);
+                        var bend=Quaternion.AngleAxis(-bends[k]*share*follow,Vector3.right);
+                        to=pivot+bend*(to-pivot);
+                        turn=bend*turn;
+                    }
+                    var normal=new Vector3(Vector3.Dot(normals[j],thumb),Vector3.Dot(normals[j],palm),Vector3.Dot(normals[j],along));
+                    var after=turn*normal;
+                    var step=(to-at)*length;
+                    moved[j]=thumb*step.x+palm*step.y+along*step.z;
+                    turned[j]=thumb*(after.x-normal.x)+palm*(after.y-normal.y)+along*(after.z-normal.z);
+                }
+                mesh.AddBlendShapeFrame(hand==0?"Left fist":"Right fist",share*100,moved,turned,null);
+            }
+        }
+
+        /// <summary>Turn a wrist by the hand that is seen: fingers along the forward axis, back of the hand up.</summary>
+        internal void Turn(int hand,Quaternion target,float share)
+        {
+            var wrist=bones[hand==0?8:14];
+            wrist.rotation=Quaternion.Slerp(wrist.rotation,target*Quaternion.Inverse(palms[hand]),share);
+        }
+
+        /// <summary>Close the fingers of a hand, 0 open to 1 fist.</summary>
+        internal void Close(int hand,float share)
+        {
+            if(!skin)return;
+            share*=100;
+            if(!Approximately(skin.GetBlendShapeWeight(hand),share))skin.SetBlendShapeWeight(hand,share);
+        }
+
         void Wear(Wardrobe.Piece piece)
         {
             int kind=piece.Kind;
@@ -228,6 +313,7 @@ namespace Rossi.Gameplay
             part.sharedMaterial=mat;
             if(kind==1 && !woman)suit=part;
             if(kind==3)locks=part;
+            if(kind==0)skin=part;
         }
 
         internal void Step(float dt,Vector3 velocity)

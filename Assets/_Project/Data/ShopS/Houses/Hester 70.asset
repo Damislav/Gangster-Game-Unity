@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Hester 70
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 3
-  shopName: Gatti Stables
+  shopName: Gatti Garage
   keeper: Ercole Gatti
-  trade: stableman
+  trade: garage owner
   look: 9
+  business: {fileID: 11400000, guid: eceff074a018afb42b7b8e1485079b4e, type: 2}
+  flats: 0
   nerve: 50
   fee: 9
   protector: -1

@@ -6,6 +6,7 @@ Shader "Rossi/Street smoke"
         _Glow ("Brightness", Float) = 1
         _Additive ("Additive share", Range(0, 1)) = 0
         _Detail ("Billow detail", Range(0, 1)) = .7
+        _Soft ("Metres of soft edge at walls and ground, 0 is off", Float) = 0
     }
     SubShader
     {
@@ -24,7 +25,7 @@ Shader "Rossi/Street smoke"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
             #include "Packages/com.unity.render-pipelines.high-definition/Runtime/ShaderLibrary/ShaderVariables.hlsl"
-            float _Glow, _Additive, _Detail;
+            float _Glow, _Additive, _Detail, _Soft;
             struct Vertex { float4 pos : POSITION; float2 uv : TEXCOORD0; float4 tint : COLOR; };
             struct Data { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float4 tint : COLOR; float seed : TEXCOORD1; };
             Data Vert(Vertex v)
@@ -48,6 +49,8 @@ Shader "Rossi/Street smoke"
                 float r = length(i.uv);
                 float d = Noise(i.uv * 2.3 + i.seed) * .55 + Noise(i.uv * 5.1 - i.seed) * .3 + Noise(i.uv * 11) * .15;
                 float a = saturate((1 - r) * 1.7) * lerp(1, saturate(d * 2.2 - .45), _Detail) * i.tint.a;
+                // A flat puff that cuts through the street would end in a hard line, so it fades out shortly before it touches something.
+                if (_Soft > 0) a *= saturate((LinearEyeDepth(LoadCameraDepth(i.pos.xy), _ZBufferParams) - i.pos.w) / _Soft);
                 float3 rgb = i.tint.rgb * _Glow * lerp(1, .6 + d * .8, _Detail);
                 return float4(rgb * a, a * (1 - _Additive));
             }

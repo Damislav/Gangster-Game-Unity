@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Nora Brennan
   trade: landlady
   look: 8
+  business: {fileID: 0}
+  flats: 8
   nerve: 46
   fee: 8
   protector: -1

@@ -39,6 +39,23 @@ The design sources are mafia_game_master_plan.md and gpt_astra_agent_specs.md in
 - Murdered soldiers are fatal casualties. The ambulance cannot save them.
 - Rivals decide about jobs every `PlanTicks`, separately from the slower decision to take a business.
 
+## Goods economy
+- `DistrictSimulation.EnableEconomy` is optional. Without it the older fixed trade of the four sites runs unchanged.
+- `EconomyRules` holds goods, trades and `TradeOf`, one trade index per mark or -1. Every mark has its own store room: read it with `Stock`, `StateOf`, `Missing` and `WorkDone`.
+- `EarnerOf(mark)` is the owner of an address or the family that collects protection there. Suppliers and prices follow it, so taking protection changes who an address buys from. `SupplierOf` returns -1 for the wholesaler outside the district.
+- Goods appear only from makers and the wholesaler. `Flows` counts what was made, imported, used and lost, and the tests check that the sums match.
+- Truck destinations are marks. Use `PlaceName`, never `Catalog[...]`, for them.
+
+## Family cars
+- `EnableCars` is optional and comes before `EnableStreets`, because the street grid counts all vehicles. The baker enables it only for a district with jobs.
+- `Cars` has `CarBook.Most` places per family. A place with `Family` -1 is empty. `CarVehicle(car)` is its entry in `Motions`, shared with trucks, patrol and ambulance.
+- `AssignCar`, `BuyCar` and `Repair` change state and return an `Obstacle`. `CheckCar`, `CheckBuyCar` and `CheckRepair` only answer.
+- A soldier with keys drives on their own when the way is long enough. `RideOf`, `SeatOf`, `PhaseOf`, `RideSince` and `RideUntil` tell Unity where everybody sits. Unity animates boarding and never decides it.
+- All vehicles share `Driving.cs` and `RightOfWay.cs`. Parked cars and wrecks are always solid. Driving through another vehicle is the last way out of a jam.
+- In a war, armed guards at a door of their family open fire on passing enemy cars (`PostReach`). `PostRest` is the average rest between two such shootings per family. Truce, alliance and Hold fire always prevent it.
+- `StartJobOnCar` aims a job at the driver, or at whoever sits in the car or has its keys. `CheckCarTarget` only answers.
+- `CarHits` is a fixed ring of bullets that hit cars, counted by `CarHitCount`. Dents, smoke, flying parts and tyre marks are drawn from it and from `CarHealth`, and never change the simulation.
+
 ## Residents
 - `DistrictSimulation.EnableResidents` is optional and runs last. `Residents[i]` is one person for the whole game: name, birth year, home, work, look, `Life` and `Place`. IDs are never reused and the dead stay in the array.
 - `CheckResident`, `ChanceResident` and `StartJobOnResident` are the resident versions of the job calls. A keeper behind the counter is reached through the job at their address, so there is one set of odds.
@@ -51,6 +68,8 @@ The design sources are mafia_game_master_plan.md and gpt_astra_agent_specs.md in
 - `Cutaway` dissolves houses between the camera and the street. Its shader is generated from the installed HDRP Lit shader by `Tools/Shaders/make_cutaway_shader.py`. Run that script again after an HDRP update, then Rossi/Kit/Build cutaway materials.
 - `NearVehicles` stops drawing a vehicle while the camera is inside it. Only walls may move the camera.
 - Crowd, traffic, rail, street service vehicles, daylight, blood and the sit-down scene only read simulation state. They never change money, stock, health or orders, and the graphics menu may thin them out freely.
+- On the territory map only buildings take a colour. `TerritoryMap.Attacker` decides when a building shows two colours: a takeover, or a hostile job at a door that pays another family.
+- `Overpass` leaves out the stretch of the elevated railway that stands between the camera and the street, trains included. `NearVehicles.Hides` tells whether a vehicle is left out, so the people in it are left out with it.
 - The territory map (`TerritoryMap`, `MapView`, `TerritoryBoard`) only reads simulation state and gives orders through the same calls as the street. Its drawing pass runs for the player's camera alone. Reflection probes would otherwise photograph the map and darken the street.
 - Planned map layers (value, heat, crime rate, economy, fear, police) are not built. Each should be a read-only number per address from the simulation and a colour scale in a ScriptableObject.
 - Street services follow the simulated car positions. Ambient traffic has no simulation identity.

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Collections.Generic;
 using Rossi.Data;
 using Rossi.Gameplay;
@@ -59,9 +60,8 @@ namespace Rossi.UI
         /// <summary>Show or hide the menu.</summary>
         internal void Show(bool open)
         {
-            bool shown = panel.style.display == DisplayStyle.Flex;
-            if (shown == open) return;
-            panel.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            if (panel.ClassListContains("open") == open) return;
+            Elements.Slide(panel, open);
             if (open) Update();
             else manager.Apply(manager.Current, true);
         }
@@ -81,7 +81,7 @@ namespace Rossi.UI
             List("Display", "Vertical sync", "Prevents tearing by waiting for the monitor.", onOff, c => c.vsync ? 1 : 0, (ref GraphicsChoices c, float v) => c.vsync = v > 0);
             List("Display", "Frame rate limit", "Used when vertical sync is off.", new[] { "Unlimited", "30", "60", "120", "144" }, c => Mathf.Max(0, Array.IndexOf(caps, c.frameCap)), (ref GraphicsChoices c, float v) => c.frameCap = caps[(int)v]);
             List("Display", "HDR output", HDROutputSettings.main.available ? "Brighter lamps and neon on this monitor." : "This monitor does not report HDR support.", onOff, c => c.hdr ? 1 : 0, (ref GraphicsChoices c, float v) => c.hdr = v > 0);
-            Slide("Display", "Brightness", "Moves the whole picture up or down.", -1, 1, v => (v > 0 ? "+" : "") + v.ToString("0.0"), c => c.brightness, (ref GraphicsChoices c, float v) => c.brightness = v);
+            Slide("Display", "Brightness", "Moves the whole picture up or down.", -1, 1, v => (v > 0 ? "+" : "") + v.ToString("0.0", CultureInfo.InvariantCulture), c => c.brightness, (ref GraphicsChoices c, float v) => c.brightness = v);
 
             List("Sharpness", "Upscaler", "Rebuilds a sharp image from fewer pixels. DLSS needs an RTX card.", new[] { "Off", "DLSS", "FSR", "STP" }, c => (int)c.upscaler, (ref GraphicsChoices c, float v) => c.upscaler = (Upscaler)v);
             List("Sharpness", "Upscaler quality", "Performance renders the fewest pixels. Native keeps all of them.", new[] { "Performance", "Balanced", "Quality", "Native" }, c => (int)c.scale, (ref GraphicsChoices c, float v) => c.scale = (RenderScale)v);
@@ -95,16 +95,16 @@ namespace Rossi.UI
             List("Light", "Volumetric fog", "Halos around street lamps and shafts of evening sun.", tiers, c => (int)c.fog, (ref GraphicsChoices c, float v) => c.fog = (Tier)v);
 
             List("Shadows and detail", "Shadow quality", "Resolution of sun and moon shadows.", tiers, c => (int)c.shadows, (ref GraphicsChoices c, float v) => c.shadows = (Tier)v);
-            Slide("Shadows and detail", "Shadow distance", "Longer distances matter on the tactical map.", 40, 400, v => v.ToString("0") + " m", c => c.shadowDistance, (ref GraphicsChoices c, float v) => c.shadowDistance = Mathf.Round(v / 10) * 10);
+            Slide("Shadows and detail", "Shadow distance", "Longer distances matter on the tactical map.", 40, 400, v => v.ToString("0", CultureInfo.InvariantCulture) + " m", c => c.shadowDistance, (ref GraphicsChoices c, float v) => c.shadowDistance = Mathf.Round(v / 10) * 10);
             List("Shadows and detail", "Soft shadows", "Shadows blur with distance from the wall that casts them.", onOff, c => c.softShadows ? 1 : 0, (ref GraphicsChoices c, float v) => c.softShadows = v > 0);
-            Slide("Shadows and detail", "Model detail", "Keeps full models on screen further away while zooming.", .5f, 3, v => v.ToString("0.0") + "x", c => c.detail, (ref GraphicsChoices c, float v) => c.detail = Mathf.Round(v * 10) / 10);
+            Slide("Shadows and detail", "Model detail", "Keeps full models on screen further away while zooming.", .5f, 3, v => v.ToString("0.0", CultureInfo.InvariantCulture) + "x", c => c.detail, (ref GraphicsChoices c, float v) => c.detail = Mathf.Round(v * 10) / 10);
 
             Slide("City life", "Traffic", "Cars in the district.", 0, 1, Percent, c => c.traffic, (ref GraphicsChoices c, float v) => c.traffic = v);
             Slide("City life", "Pedestrians", "People on the sidewalks.", 0, 1, Percent, c => c.pedestrians, (ref GraphicsChoices c, float v) => c.pedestrians = v);
-            Slide("City life", "Physical bodies", "Soldiers simulated with full physics at the same time.", 1, 20, v => v.ToString("0"), c => c.ragdolls, (ref GraphicsChoices c, float v) => c.ragdolls = Mathf.RoundToInt(v));
+            Slide("City life", "Physical bodies", "Soldiers simulated with full physics at the same time.", 1, 20, v => v.ToString("0", CultureInfo.InvariantCulture), c => c.ragdolls, (ref GraphicsChoices c, float v) => c.ragdolls = Mathf.RoundToInt(v));
             List("City life", "Violence", "Low shows small pools only. Full adds heavy splatter.", new[] { "Low", "High", "Full" }, c => (int)c.gore, (ref GraphicsChoices c, float v) => c.gore = (Gore)v);
-            Slide("City life", "Blood marks", "Marks kept on the street.", 0, 128, v => v.ToString("0"), c => c.bloodMarks, (ref GraphicsChoices c, float v) => c.bloodMarks = Mathf.RoundToInt(v));
-            Slide("City life", "Blood lifetime", "Time before the rain washes a mark away.", 5, 600, v => v.ToString("0") + " s", c => c.bloodSeconds, (ref GraphicsChoices c, float v) => c.bloodSeconds = Mathf.Round(v / 5) * 5);
+            Slide("City life", "Blood marks", "Marks kept on the street.", 0, 128, v => v.ToString("0", CultureInfo.InvariantCulture), c => c.bloodMarks, (ref GraphicsChoices c, float v) => c.bloodMarks = Mathf.RoundToInt(v));
+            Slide("City life", "Blood lifetime", "Time before the rain washes a mark away.", 5, 600, v => v.ToString("0", CultureInfo.InvariantCulture) + " s", c => c.bloodSeconds, (ref GraphicsChoices c, float v) => c.bloodSeconds = Mathf.Round(v / 5) * 5);
 
             Slide("Film", "Film grain", "A little 1930s film stock.", 0, 1, Percent, c => c.grain, (ref GraphicsChoices c, float v) => c.grain = v);
             Slide("Film", "Bloom", "Glow around lamps and neon.", 0, 1, Percent, c => c.bloom, (ref GraphicsChoices c, float v) => c.bloom = v);

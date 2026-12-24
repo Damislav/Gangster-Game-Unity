@@ -10,20 +10,19 @@ namespace Rossi.UI
     /// <summary>
     /// The job picker of the selected soldiers: four categories from legal to extreme, and the jobs of the open one as cards.
     /// A category opens as soon as the mouse is over it, so an order still takes three clicks: soldier, job, target.
-    /// A click on a job arms it, and the bar shrinks to a strip that names the armed job, so the city is free for choosing the target.
+    /// A click on a job arms it, and the folder makes room for a strip that names the armed job, so the city is free for choosing the target.
     /// </summary>
     internal sealed class JobBar
     {
-        private const string Welcome = "Pick a job, then click a place, a person or a truck. A click on the empty street puts all this away.";
+        private const string Welcome = "Pick a job, then click a place, a person or a truck.";
         private const float Scolding = 4;           // seconds a refusal stays readable
 
         private readonly LittleItaly game;
         private readonly Action invalidate;
         private readonly DistrictSimulation sim;
         private readonly JobCatalog catalog;
-        private readonly Texture2D[] photos;
-        private readonly VisualElement bar, strip, face, stripIcon;
-        private readonly Label name, hint, facts, story, stripTitle, stripWho, stripState, guns, bombs, petrol, money;
+        private readonly VisualElement bar, strip, stripIcon;
+        private readonly Label facts, story, stripTitle, stripWho, stripState, guns, bombs, petrol, money;
         private readonly Button[] buttons;
         private readonly Label[] notes;
         private readonly int[] possible;
@@ -37,18 +36,16 @@ namespace Rossi.UI
         /// <summary>Whether the jobs or the armed job are at the bottom of the screen.</summary>
         internal bool Open { get; private set; }
 
-        internal JobBar(LittleItaly game, VisualElement root, JobCatalog catalog, Texture2D[] photos, Func<string, Action, Button> on, Action overview, Action invalidate)
+        internal JobBar(LittleItaly game, VisualElement root, JobCatalog catalog, Func<string, Action, Button> on, Action overview, Action invalidate)
         {
             this.game = game;
             this.catalog = catalog;
-            this.photos = photos;
             this.invalidate = invalidate;
             sim = game.Sim;
-            bar = root.Q("jobBar"); strip = root.Q("aimStrip"); face = root.Q("barFace"); stripIcon = root.Q("stripIcon");
-            name = root.Q<Label>("barName"); hint = root.Q<Label>("barHint"); facts = root.Q<Label>("barFacts"); story = root.Q<Label>("barStory");
+            bar = root.Q("jobBar"); strip = root.Q("aimStrip"); stripIcon = root.Q("stripIcon");
+            facts = root.Q<Label>("barFacts"); story = root.Q<Label>("barStory");
             guns = root.Q<Label>("barGuns"); bombs = root.Q<Label>("barBombs"); petrol = root.Q<Label>("barPetrol"); money = root.Q<Label>("barMoney");
             stripTitle = root.Q<Label>("stripTitle"); stripWho = root.Q<Label>("stripWho"); stripState = root.Q<Label>("stripState");
-            on("barClose", game.ClearSelection);
             on("barBoard", overview);
             on("stripCancel", game.Disarm);
             int count = sim.Jobs?.Jobs.Length ?? 0;
@@ -70,9 +67,7 @@ namespace Rossi.UI
             tab.AddToClassList("style");
             tab.AddToClassList(JobCatalog.StyleClasses[style]);
             Elements.Part(tab, "icon", JobCatalog.StyleIcons[style]);
-            var words = Elements.Part(tab, "styleWords");
-            Elements.Text(words, "styleName", "deco").text = JobCatalog.Styles[style];
-            Elements.Text(words, "stylePromise").text = JobCatalog.Promises[style];
+            Elements.Text(tab, "styleName", "deco").text = JobCatalog.Styles[style];
             tab.RegisterCallback<PointerEnterEvent>(_ => Turn(style));
             return tab;
         }
@@ -83,8 +78,8 @@ namespace Rossi.UI
             var card = buttons[k] = new Button(() => Choose(kind)) { focusable = false, name = "job" + kind };
             card.AddToClassList("card");
             card.AddToClassList(JobCatalog.StyleClasses[(int)catalog.Style(kind)]);
-            Elements.Part(Elements.Part(card, "medal"), "icon", catalog.Icon(kind));
-            Elements.Text(card, "cardLabel").text = catalog.Label(kind);
+            Elements.Part(card, "icon", catalog.Icon(kind));
+            Elements.Text(card, "cardLabel", "deco").text = catalog.Label(kind);
             notes[k] = Elements.Text(card, "cardNote");
             card.RegisterCallback<PointerEnterEvent>(_ => { hovered = k; invalidate(); });
             card.RegisterCallback<PointerLeaveEvent>(_ => { if (hovered == k) hovered = -1; invalidate(); });
@@ -157,18 +152,15 @@ namespace Rossi.UI
         {
             if (Open && !game.Aiming && game.SelectedCount == 0) Close();        // nobody left to send
             bool jobs = street && Open && !game.Aiming, aiming = street && game.Aiming;
-            Elements.Show(bar, jobs);
-            Elements.Show(strip, aiming);
+            Elements.Slide(bar, jobs);
+            Elements.Slide(strip, aiming);
             if (aiming) Strip();
             if (!jobs) return;
-            face.style.backgroundImage = photos[game.Member];
-            name.text = game.GroupName;
             ref var store = ref sim.Stores[0];
             guns.text = store.Guns.ToString();
             bombs.text = store.Bombs.ToString();
             petrol.text = store.Petrol.ToString();
-            money.text = "$" + sim.Purse(0).ToString("N0");
-            hint.text = sim.Crew[game.Member].Condition != Condition.Active ? "Not available" : sim.Armed(game.Member) ? "Carries a gun" : "Unarmed";
+            money.text = CommandBoard.Dollars(sim.Purse(0));
             for (int k = 0; k < buttons.Length; k++)
             {
                 if (buttons[k] == null || (int)catalog.Style((JobKind)k) != open) continue;
@@ -179,7 +171,7 @@ namespace Rossi.UI
             Explain();
         }
 
-        // The middle of the bar explains the job under the mouse, or the one that was just refused.
+        // The foot of the folder explains the job under the mouse, or the one that was just refused.
         private void Explain()
         {
             if (refused >= 0 && Time.unscaledTime > refusedUntil) refused = -1;
@@ -188,7 +180,7 @@ namespace Rossi.UI
             facts.EnableInClassList("bad", blocked);
             if (k < 0)
             {
-                facts.text = "WHAT SHOULD " + sim.Crew[game.Member].Nickname.ToUpperInvariant() + " DO?";
+                facts.text = "What should " + game.GroupName + " do?";
                 story.text = Welcome;
                 return;
             }
@@ -200,12 +192,7 @@ namespace Rossi.UI
 
         private void Strip()
         {
-            string icon = catalog.Icon(game.ArmedJob);
-            if (symbol != icon)
-            {
-                if (symbol != null) stripIcon.RemoveFromClassList(symbol);
-                stripIcon.AddToClassList(symbol = icon);
-            }
+            Elements.Picture(stripIcon, ref symbol, catalog.Icon(game.ArmedJob));
             stripTitle.text = catalog.Title(game.ArmedJob);
             stripWho.text = game.GroupName + ", " + catalog.Risk(game.ArmedJob);
             int count = 0;

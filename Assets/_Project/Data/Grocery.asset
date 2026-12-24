@@ -16,6 +16,7 @@ MonoBehaviour:
   businessName: Grocery
   consumes: 1
   produces: 0
+  trade: {fileID: 11400000, guid: b7a47b178f630f843988bcd0c28b6105, type: 2}
   capacity: 18
   units: 0
   revenue: 88

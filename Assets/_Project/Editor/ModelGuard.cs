@@ -69,8 +69,9 @@ namespace Rossi.Editor
             texture.maxTextureSize = 4096;
             texture.streamingMipmaps = true;
             texture.textureCompression = TextureImporterCompression.CompressedHQ;
-            bool atlas = assetPath.Contains("Blood");
-            texture.alphaIsTransparency = atlas;
+            bool worn = assetPath.Contains("WallAds"), atlas = worn || assetPath.Contains("Blood") || assetPath.Contains("Signs") || assetPath.Contains("Panes");
+            texture.alphaIsTransparency = worn || assetPath.Contains("Blood");
+            texture.mipMapsPreserveCoverage = worn;                     // distant paint does not wear away in the small mip levels
             texture.wrapMode = atlas ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
         }
     }

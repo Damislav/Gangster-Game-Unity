@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31006dbebece9fd4986a68988f85d7e3, type: 3}
+  m_Name: Garage
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.GarageSO
+  models:
+  - {fileID: 11400000, guid: 53bf384ecc1f42147822eb237592ad0d, type: 2}
+  - {fileID: 11400000, guid: 9fbea39b7d1edee41893d922b5f76f23, type: 2}
+  - {fileID: 11400000, guid: 2b34dbb342097794ea6656c0c754dff2, type: 2}
+  starting:
+  - family: Rossi
+    cars:
+    - {fileID: 11400000, guid: 53bf384ecc1f42147822eb237592ad0d, type: 2}
+    - {fileID: 11400000, guid: 9fbea39b7d1edee41893d922b5f76f23, type: 2}
+  - family: First rival
+    cars:
+    - {fileID: 11400000, guid: 53bf384ecc1f42147822eb237592ad0d, type: 2}
+  - family: Second rival
+    cars:
+    - {fileID: 11400000, guid: 53bf384ecc1f42147822eb237592ad0d, type: 2}
+  most: 3
+  boarding: {fileID: 11400000, guid: 28fe6fd9f4250564b8872c7c26c714ac, type: 2}
+  boardSeconds: 2.2
+  leaveSeconds: 1.8
+  hurrySeconds: 0.7
+  walkLimit: 26
+  joinReach: 18
+  waitSeconds: 6
+  fleeSeconds: 8
+  calmSeconds: 5
+  nerves: 0.2
+  hitPercent: 78
+  speedPercent: 3
+  shotPercent: 220
+  woundPercent: 12
+  returnPercent: 30
+  postReach: 7
+  postSeconds: 600
+  chasePercent: 45
+  limpPercent: 35
+  limpSpeed: 0.6
+  burnSeconds: 5
+  wreckSeconds: 60
+  blastRadius: 6
+  blastDamage: 70
+  blastHeat: 10
+  repairPrice: 2
+  homeRepairSeconds: 4
+  homeReach: 30
+  strandSeconds: 60
+  rivalSeconds: 20
+  rivalReserve: 500
+  dentPercent: 70
+  steamPercent: 60
+  smokePercent: 35
+  flatPercent: 45
+  glassPercent: 40
+  burnt: {fileID: 2100000, guid: 6a82e507673c1524297f33caf311b4d6, type: 2}
+  lampOff: {fileID: 2100000, guid: c22ef97ae234d964986c6b9ea99f774c, type: 2}
+  brakeLamp: {fileID: 2100000, guid: 17044ede1a53d93408ef7e6d0e53d85a, type: 2}
+  blast: {fileID: 6160598307396324266, guid: c8549f7be72d73840a69d6ab43e9cecb, type: 3}
+  spark: {fileID: 920375423964490394, guid: 8f1964f375cc64444814aecd665be7a9, type: 3}
+  glass: {fileID: 1727369565914667492, guid: b8ea4a126d4197f40a13a2566c15e501, type: 3}
+  debris: {fileID: 5677465267519723641, guid: 7f77438bbc9917140bd29eeb860afd73, type: 3}
+  hole: {fileID: 3560801594885370391, guid: d4befbfede0c9a04699165fae203ff6f, type: 3}
+  skid: {fileID: 6298836385514147715, guid: 51d4298e8748ce540bafb4e8ce246bb5, type: 3}
+  scorch: {fileID: 4420872335032701759, guid: 7b7877798099e444c8a227889b42c40f, type: 3}
+  mostDebris: 40
+  mostHoles: 64
+  mostSkids: 180
+  debrisSeconds: 22
+  markSeconds: 75
+  squeal: 3.4
+  flash: 1500

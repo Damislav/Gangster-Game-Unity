@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Isidore Goldberg
   trade: pawnbroker
   look: 7
+  business: {fileID: 11400000, guid: 097fc77637fbda94782781835fd1ec59, type: 2}
+  flats: 4
   nerve: 62
   fee: 13
   protector: -1

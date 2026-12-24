@@ -1,10 +1,39 @@
 # Rossi Dynasty | MainCity verification
 
-23 December 2026. Playable in the editor. Not yet built as a Windows player and not yet played from start to finish by a person.
+24 December 2026. Playable in the editor. Not yet built as a Windows player and not yet played from start to finish by a person.
 
 ## Scope
 
 `Assets/_Project/Scenes/MainCity.unity`, its city kit, street life, emergency services, interface and settings menu. The older `LittleItaly.unity` was opened and run with the new interface without errors. The scene file is unchanged.
+
+## Goods, mixed buildings, period interface and family cars (24 December 2026)
+
+| Check | Result |
+| :--- | :--- |
+| Simulation tests | 169, all pass |
+| Traffic, 120 new runs of 30 minutes with every vehicle | No permanent jam, worst standstill 98 s, 5 overlaps, the longest 5.5 s |
+| Car fights at war, 100 evenings of ten minutes | 1.3 per evening, an explosion in about one evening of four. No shot during a truce |
+| A car fight without any help from the test | Filmed twice in play mode: once the car fled damaged, once it burned and exploded |
+| Interface at 1080p, 1440p, 4K and 1920x1200 (`Capture sizes`) | 15 pictures, everything behaved |
+| Clicks on buildings | 160 of 160 right |
+| Frame time, nine street and map views at 2560x1440 in the editor | Median 7.1 to 13.7 ms, slowest 5 % 7.4 to 22.6 ms |
+| Managed memory per frame at 8x | 6.6 to 7.6 KB, of which the game's own scripts 0.2 to 0.3 KB. The rest is HDRP |
+| Buying a car with the button, two soldiers in one car, marks on street and map, winning screen | Checked in play mode |
+| `LittleItaly.unity` | Runs without errors, scene file unchanged. It has no cars, because it has no street grid |
+
+**Difficulty.** `EconomyTests.Compare` (run by hand) plays 200 varied evenings per case. The hasty player wins 74 % without goods and cars and 71 % with both, the careful one 43 % and 40 %, an idle one never. After the car fights were added: 70 % and 40 %. An older version of this test attacked at the same second in every evening, so one fight decided all of them and its numbers meant nothing.
+
+Fixed in this pass:
+- **The elevated railway covered the picture** when the camera came down beside it. `Overpass` now leaves out the stretch in the way and keeps its shadow.
+- **Bullet trails looked like planks.** They are short streaks now, about two pixels wide at any height.
+- **Two vehicles could stay inside each other for 35.6 s.** New random seeds showed it. When the one that drives out is stopped by something else, the other one now leaves.
+- **Damaged cars showed almost no smoke.** Smoke and steam are denser and also come per metre driven.
+- **The wet street could flash white at dusk** after 8x or a jump of the camera. Older reflection images now fade with the evening. The biggest step in brightness went from 66.6 to 10.5.
+- **A car could disappear while its driver stayed in the air.** Cars and riders now hide together.
+
+Open:
+- Frame time after the car fights was not measured, because another program used the computer.
+- A towed wreck simply vanishes. All shop windows show the same bottles. Some street lamps cover letters of the signs.
 
 ## Whole buildings, job picker and bodies pass (23 December 2026)
 

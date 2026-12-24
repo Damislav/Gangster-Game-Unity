@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Stanislaw Kowalski
   trade: cobbler
   look: 2
+  business: {fileID: 11400000, guid: fb5bdf222e8f51b43a59fa48f9ed6ca3, type: 2}
+  flats: 0
   nerve: 35
   fee: 8
   protector: -1

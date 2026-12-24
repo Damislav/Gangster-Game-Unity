@@ -215,7 +215,7 @@ namespace MafiaSim.Core
 
         public bool Treat(int i)
         {
-            if(Tactics==null || Result!=Outcome.Playing || (uint)i>=Crew.Length || Crew[i].Condition!=Condition.Active ||
+            if(Tactics==null || Result!=Outcome.Playing || (uint)i>=Crew.Length || Crew[i].Condition!=Condition.Active || RideOf(i)>=0 ||
                 Crew[i].Health>=maxHealth[i])return false;
             Hospital(i);
             return true;

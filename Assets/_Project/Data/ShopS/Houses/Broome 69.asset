@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Antonietta Sala
   trade: dairywoman
   look: 6
+  business: {fileID: 11400000, guid: 3d6c8e9f1b407ed4f9ea48b0af8d77e9, type: 2}
+  flats: 0
   nerve: 28
   fee: 7
   protector: -1

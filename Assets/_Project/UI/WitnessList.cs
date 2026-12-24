@@ -50,7 +50,6 @@ namespace Rossi.UI
                 body.Add(rows[r]);
             }
             Elements.Show(tab, false);
-            Elements.Show(list, false);
         }
 
         /// <summary>Open or close the list.</summary>
@@ -76,8 +75,7 @@ namespace Rossi.UI
             total = found;
             if (found == 0) Open = false;
             Elements.Show(tab, street && found > 0);
-            Elements.Show(list, street && Open);
-            if (Open) list.style.left = tab.layout.x;           // the list hangs under its tab, wherever the top bar puts it
+            Elements.Slide(list, street && Open);
             for (int r = 0; r < Rows; r++) Elements.Show(rows[r], r < found);
             more.text = found > Rows ? "And " + (found - Rows) + " more. Every one of them can testify." : "Witnesses remember until they die. Click a name to find them.";
         }

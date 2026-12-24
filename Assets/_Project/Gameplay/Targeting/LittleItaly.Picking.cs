@@ -12,6 +12,7 @@ namespace Rossi.Gameplay
 
         private const float BodyHeight = 1.84f, BodyWidth = .62f;       // from shoes to hat, and across the shoulders, in metres
         private const float TruckHalf = 2.2f;       // metres from the middle of a truck to its bumpers
+        private const float CarHalf = 1.9f;         // the same for a passenger car
         private const float RoadSide = 7.6f;        // metres from the street centre to the house fronts
 
         /// <summary>Where a soldier stands, or where the body lies.</summary>
@@ -114,6 +115,29 @@ namespace Rossi.Gameplay
                 pick = t;
             }
             return new Target(Aim.Truck, pick);
+        }
+
+        /// <summary>Middle of a car on the street.</summary>
+        internal Vector3 CarAt(int car)
+        {
+            var at = Sim.CarMotion(car).Location;
+            return new Vector3(at.X, 0, at.Z);
+        }
+
+        /// <summary>The family car under the mouse, or -1. On the map the cars have marks of their own.</summary>
+        internal int PickCar(Vector2 pointer)
+        {
+            int pick = -1;
+            float best = float.MaxValue;
+            for (int c = 0; Sim.Cars != null && !OnMap && c < Sim.Cars.Length; c++)
+            {
+                if (Sim.Cars[c].Family != 0) continue;              // rivals do not lend us their keys
+                var pixel = lens.WorldToScreenPoint(CarAt(c) + Vector3.up * .9f);
+                if (pixel.z <= 0 || pixel.z >= best || Vector2.Distance(pointer, pixel) > Max(Screen.height * pickSize, CarHalf * Metre(pixel.z))) continue;
+                best = pixel.z;
+                pick = c;
+            }
+            return pick;
         }
 
         private Target PickHouse(Vector2 pointer)

@@ -56,6 +56,13 @@ namespace Rossi.Gameplay
             foreach (Transform vehicle in group) Add(vehicle);
         }
 
+        /// <summary>Whether a remembered object is left out right now, so that the people who sit in it can be left out with it.</summary>
+        internal bool Hides(Transform root)
+        {
+            for (int i = 0; i < vehicles.Count; i++) if (vehicles[i].Root == root) return vehicles[i].Hidden;
+            return false;
+        }
+
         /// <summary>Hide what the camera is inside of and bring everything else back.</summary>
         internal void Clear(Vector3 eye)
         {

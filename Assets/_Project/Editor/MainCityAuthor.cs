@@ -314,6 +314,7 @@ namespace Rossi.Editor
             float bay = PitchX / 3;
             for (int i = -Reach * 3 - ExtraBays; i < Reach * 3 + ExtraBays; i++) Place(Model("Props", "El viaduct"), parent, new Vector3((i + .5f) * bay + bay / 2, 0, 0));
             Place(Prefab("El station"), parent, new Vector3(18, 0, 0));
+            parent.gameObject.AddComponent<Rossi.Gameplay.Overpass>();
         }
 
         private static void Horizon(Transform city)

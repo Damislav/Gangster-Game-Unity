@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Assunta Ferri
   trade: landlady
   look: 6
+  business: {fileID: 0}
+  flats: 6
   nerve: 30
   fee: 7
   protector: -1

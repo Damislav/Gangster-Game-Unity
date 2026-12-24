@@ -118,6 +118,17 @@ namespace Breakwater
             else if (target == 0 && siren.isPlaying && siren.volume < Silent) siren.Stop();
         }
 
+        /// <summary>A silent loop for an engine or for tyres. Steer it every frame with <see cref="Drone"/>.</summary>
+        internal AudioSource Motor(string name, Cue cue) => Source(name, cue, true, 1);
+
+        /// <summary>Move a loop with its car and glide to a new loudness and pitch. At zero it stops.</summary>
+        internal void Drone(AudioSource source, Vector3 at, float volume, float pitch, float dt)
+        {
+            source.transform.position = at;
+            source.pitch = Lerp(source.pitch, pitch, 1 - Exp(-dt * 6));
+            Blend(source, volume * Volume, 1 - Exp(-dt * (volume > 0 ? 8 : 14)));
+        }
+
         // A loop plays only while it can be heard.
         private static void Blend(AudioSource source, float target, float fade)
         {

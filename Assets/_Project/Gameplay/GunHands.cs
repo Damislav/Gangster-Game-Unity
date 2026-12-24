@@ -19,6 +19,8 @@ namespace Rossi.Gameplay
         internal float Lie;                         // limbs of a body on its back, 0 to 1. The root must lie as well
         internal float Tidy;                        // arms along the body on a stretcher, 0 to 1
         internal bool Straight;                     // legs stay together, so a skirt keeps its shape
+        internal bool Riding;                       // in or beside a car: the pose below leads the whole body
+        internal RidePose Pose;
         internal Transform Envelope;                // shown in the hand while money changes hands
         private Gesture playing;
         private float force;
@@ -41,6 +43,7 @@ namespace Rossi.Gameplay
         private void OnAnimatorIK(int layer)
         {
             if(Seat>0){SitStill();return;}
+            if(Riding){Ride();return;}
             if(Lie>0 || Buckle>0){Collapse();return;}
             Sway();
             if(Aim<.01f && Perform())return;
@@ -157,6 +160,52 @@ namespace Rossi.Gameplay
             Driver.SetLookAtPosition(transform.TransformPoint(new Vector3(mirror*1.3f,1.75f,.75f)));
         }
 
+        // Every limb goes to its place in the car. The clip below only gives the breathing.
+        private void Ride()
+        {
+            float w=Pose.Weight;
+            if(w<=0)return;
+            Driver.bodyPosition=Vector3.Lerp(Driver.bodyPosition,Pose.Body,w);
+            Driver.bodyRotation=Quaternion.Slerp(Driver.bodyRotation,Pose.Turn,w);
+            Limb(AvatarIKGoal.LeftFoot,AvatarIKHint.LeftKnee,Pose.LeftFoot,Pose.LeftKnee,w);
+            Limb(AvatarIKGoal.RightFoot,AvatarIKHint.RightKnee,Pose.RightFoot,Pose.RightKnee,w);
+            Limb(AvatarIKGoal.LeftHand,AvatarIKHint.LeftElbow,Pose.LeftHand,Pose.LeftElbow,w);
+            Limb(AvatarIKGoal.RightHand,AvatarIKHint.RightElbow,Pose.RightHand,Pose.RightElbow,w);
+            Driver.SetIKRotationWeight(AvatarIKGoal.LeftFoot,w);
+            Driver.SetIKRotation(AvatarIKGoal.LeftFoot,Pose.Soles);
+            Driver.SetIKRotationWeight(AvatarIKGoal.RightFoot,w);
+            Driver.SetIKRotation(AvatarIKGoal.RightFoot,Pose.Soles);
+            Driver.SetLookAtWeight(w*.7f,.1f,.8f,0,.6f);
+            Driver.SetLookAtPosition(Pose.Look);
+        }
+
+        /// <summary>The clothes and the visible hands of this person.</summary>
+        internal Atelier Skin;
+        private bool gripped;
+
+        // The animator only places the wrists. How a hand lies on the wheel or a knee is decided after it.
+        private void Grasp()
+        {
+            if(Skin==null || !Riding && !gripped)return;
+            float share=Riding?Pose.Weight:0;
+            gripped=share>0;
+            if(share>0 && Pose.Palms>0 && Pose.Aim<=.5f && Driver.enabled)
+            {
+                Skin.Turn(0,Pose.LeftPalm,Pose.Palms*share);
+                Skin.Turn(1,Pose.RightPalm,Pose.Palms*share);
+            }
+            Skin.Close(0,Pose.LeftGrip*share);
+            Skin.Close(1,Mathf.Max(Pose.RightGrip,Pose.Aim*.9f)*share);     // a fist round the gun
+        }
+
+        private void Limb(AvatarIKGoal goal,AvatarIKHint joint,Vector3 at,Vector3 bend,float weight)
+        {
+            Driver.SetIKPositionWeight(goal,weight);
+            Driver.SetIKPosition(goal,at);
+            Driver.SetIKHintPositionWeight(joint,weight*.9f);
+            Driver.SetIKHintPosition(joint,bend);
+        }
+
         // No seated clip exists, so the hips go to the chair and the limbs follow through their targets.
         private void SitStill()
         {
@@ -219,6 +268,7 @@ namespace Rossi.Gameplay
         private void LateUpdate()
         {
             if(ease>0)Melt();
+            Grasp();
             if(Envelope)
             {
                 bool shown=playing==Gesture.Give && force>.35f;

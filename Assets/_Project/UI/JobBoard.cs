@@ -98,7 +98,7 @@ namespace Rossi.UI
 
         internal void Refresh()
         {
-            board.style.display = Open ? DisplayStyle.Flex : DisplayStyle.None;
+            Elements.Slide(board, Open);
             if (!Open) return;
             Header();
             for (int c = 0; c < tiers.Length; c++) tiers[c].AddToClassList("hidden");
@@ -130,7 +130,7 @@ namespace Rossi.UI
             guns.text = store.Guns.ToString();
             bombs.text = store.Bombs.ToString();
             petrol.text = store.Petrol.ToString();
-            money.text = "$" + sim.Purse(0).ToString("N0");
+            money.text = CommandBoard.Dollars(sim.Purse(0));
             mood.EnableInClassList("hidden", game.Aim != Aim.Address);
             if (game.Aim == Aim.Person) { Soldier(sim.Crew[game.Who]); return; }
             if (game.Aim == Aim.Truck) { Delivery(sim.Trucks[game.Who]); return; }
@@ -157,9 +157,9 @@ namespace Rossi.UI
 
         private void Delivery(in Shipment truck)
         {
-            int owner = sim.Buildings[truck.Destination].Owner;
-            place.text = "Delivery for " + sim.Catalog[truck.Destination].Name;
-            keeper.text = (owner < 0 ? "City freight" : sim.War.Names[owner]) + (truck.Load > 0 ? ", " + truck.Load + " loads of " + truck.Cargo.ToString().ToLowerInvariant() : ", empty");
+            int owner = sim.EarnerOf(truck.Destination);
+            place.text = "Delivery for " + sim.PlaceName(truck.Destination);
+            keeper.text = (owner < 0 ? "City freight" : sim.War.Names[owner]) + (truck.Load > 0 ? ", " + Acquaintance.Freight(sim, truck) : ", empty");
         }
 
         private string Person(in Mark mark) => mark.State switch
@@ -198,6 +198,7 @@ namespace Rossi.UI
             Obstacle.SoldOut => "Sold out", Obstacle.NotAfraid => "Not afraid enough", Obstacle.AlreadyPays => "Already pays", Obstacle.NeedsCaptive => "Needs a captive",
             Obstacle.Truce => "Under truce", Obstacle.OwnBusiness => "Our own place", Obstacle.NobodyThere => "Nobody there", Obstacle.Closed => "Closed",
             Obstacle.HoldingFire => "Holding fire", Obstacle.Contested => "Fight at the door", Obstacle.SomebodyElse => "Already on the way", Obstacle.WrongPlace => "Not here", Obstacle.OwnPeople => "One of ours",
+            Obstacle.NoCar => "No car", Obstacle.CarTaken => "The car is taken", Obstacle.GarageFull => "No room for a car",
             _ => "Nobody available"
         };
 
@@ -220,6 +221,9 @@ namespace Rossi.UI
             Obstacle.HoldingFire => "Soldiers who hold fire do not raid. Change the stance first.",
             Obstacle.Contested => "Another fight is going on there.",
             Obstacle.SomebodyElse => "Somebody is already on the way.",
+            Obstacle.NoCar => "There is no car to drive.",
+            Obstacle.CarTaken => "Somebody else is sitting in that car.",
+            Obstacle.GarageFull => "The family has no room for another car.",
             Obstacle.WrongPlace => "This job needs another kind of place. The marked targets fit.",
             _ => "Choose a soldier who is on the street."
         };

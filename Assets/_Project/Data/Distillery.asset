@@ -16,6 +16,7 @@ MonoBehaviour:
   businessName: Distillery
   consumes: 2
   produces: 3
+  trade: {fileID: 11400000, guid: 4aabc9daa8da2cf4ebdb8f842beff448, type: 2}
   capacity: 18
   units: 3
   revenue: 40

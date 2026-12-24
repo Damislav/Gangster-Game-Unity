@@ -1,70 +1,77 @@
-/* Screens that cover the street: ledger, personnel file, controls, sit-down and settings. */
-#city .sheet {
-    display: none;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    translate: -50% -50%;
-    background-color: var(--sheet);
-    border-width: 1px;
-    border-color: #8d7448;
-    border-left-width: 9px;
-    border-left-color: #4d1f1b;
-    color: var(--ink);
-    padding: 26px 32px 24px 32px;
-}
-#city .sheet Label { color: var(--ink); }
-#city .headline { font-size: 29px; letter-spacing: 1.6px; }
-#city .sheet .inky { color: var(--ink-soft); }
-#city .rule { height: 4px; border-top-width: 2px; border-bottom-width: 1px; border-top-color: #8a3a2e; border-bottom-color: #8a3a2e; margin: 8px 0 12px 0; }
-#city .rule.thin { height: 1px; border-top-width: 0; margin: 14px 0; }
-#city .paperCopy { font-size: 16px; white-space: normal; margin-bottom: 14px; }
-#city .inkHeading { font-size: 15px; letter-spacing: 2px; margin-bottom: 4px; }
-#city .sheet .entry { flex-direction: row; justify-content: space-between; height: 25px; align-items: center; border-bottom-width: 1px; border-bottom-color: rgba(82, 110, 130, 0.35); }
-#city .sheet .entry Label { font-size: 16px; }
-#city Button.ink { color: var(--ink); background-color: rgba(70, 48, 24, 0.07); border-color: rgba(70, 48, 24, 0.55); min-height: 36px; }
-#city Button.ink:hover { background-color: rgba(70, 48, 24, 0.20); border-color: var(--ink); }
-#city Button.ink.solid { color: var(--sheet); background-color: #4d1f1b; }
-#city Button.ink.solid:hover { background-color: #6d2c26; }
-#city Button.favour, #city Button.offer { justify-content: space-between; padding: 4px 13px; }
+/* Papers that cover the street: ledger, personnel file, controls, and the leather folders of the sit-down and the settings. */
+#city .sheet { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 24px 30px 22px 30px; }
+#city .sheet.away { translate: -50% -48%; }
+#city .sheet .headline { font-size: 31px; }
+#city .paperCopy { font-size: 15px; white-space: normal; margin-bottom: 12px; }
+#city .inkHeading { font-size: 18px; margin-bottom: 3px; color: #6a211b; }
+#city .inky { color: var(--ink-soft); }
+#city .entry { flex-direction: row; justify-content: space-between; height: 24px; align-items: center; border-bottom-width: 1px; border-bottom-color: rgba(52, 88, 104, 0.35); }
+#city .entry Label { font-size: 14px; }
+#city Button.offer, #city Button.favour { justify-content: space-between; padding: 4px 12px; }
+#city #help { width: 760px; top: 92px; translate: -50% 0; padding: 18px 30px 16px 30px; }
+#city #help.away { translate: -50% 10px; }
+#city #helpClose { align-self: flex-start; margin: 14px 0 0 0; }
 
-/* Ledger */
-#modal { width: 660px; }
-#city .page { flex-grow: 1; flex-basis: 0; margin: 0 18px 18px 0; }
-#city .sheet Button { margin: 3px 4px 3px 0; }
+/* Ledger: a bound book with an oxblood spine */
+#city #modal { width: 900px; border-left-width: 12px; border-left-color: #4a1815; }
+#city #bookTabs Button { min-width: 104px; }
+#city #pageAccounts, #city #pageGoods { min-height: 278px; }
+#city .page { flex-grow: 1; flex-basis: 0; margin-right: 26px; }
+#city .page.last { margin-right: 0; }
+#city #favours { margin-top: 16px; }
+#city #favours Button { flex-grow: 1; flex-basis: 0; min-height: 44px; margin: 0 8px 0 0; }
+#city .favour Label { white-space: normal; }
+#city .bookFoot { margin-top: 14px; padding-top: 12px; border-top-width: 1px; border-top-color: rgba(52, 88, 104, 0.45); }
+#city .bookFoot Button { margin: 0 8px 0 0; padding: 4px 14px; min-height: 36px; }
+#city .family { margin-bottom: 7px; }
+#city .family Label { font-size: 14px; }
+#city #verdict { position: absolute; right: 46px; bottom: 84px; rotate: -7deg; font-size: 30px; }
+#city .supplyRow { flex-direction: row; align-items: center; min-height: 42px; border-bottom-width: 1px; border-bottom-color: rgba(52, 88, 104, 0.35); }
+#city .supplyRow.head { min-height: 24px; }
+#city .supplyGood { flex-direction: row; align-items: center; width: 158px; }
+#city .supplyGood .icon { margin-right: 9px; }
+#city .supplyCell { flex-grow: 1; flex-basis: 0; margin-right: 12px; font-size: 13px; white-space: normal; }
+#city .supplyState { width: 178px; font-size: 13px; white-space: normal; color: var(--good); }
+#city .supplyState.bad { color: var(--alert); }
+#city .supplyRow.head Label { color: #6a211b; font-size: 15px; }
+#city #supplyNote { margin-top: 10px; }
 
-/* Personnel file */
-#dossier { width: 640px; }
-#headshot { width: 206px; height: 250px; margin-right: 22px; border-width: 7px; border-bottom-width: 20px; border-color: #f7f1e2; -unity-background-scale-mode: scale-and-crop; rotate: -1.5deg; }
-#city #stamp { position: absolute; right: 34px; bottom: 62px; font-size: 25px; letter-spacing: 3px; color: rgba(150, 34, 26, 0.82); border-width: 3px; border-color: rgba(150, 34, 26, 0.72); padding: 3px 13px; rotate: -8deg; }
-#city #fileClose, #city #helpClose { align-self: flex-start; margin-top: 18px; padding-left: 20px; padding-right: 20px; }
-#help { width: 720px; }
+/* Personnel file: a manila folder with a card in it */
+#city #dossier { width: 660px; padding: 0 16px 16px 16px; }
+#city .fileTab { height: 34px; justify-content: center; }
+#city .filePage { padding: 18px 20px; background-color: #efe5cd; border-width: 1px; border-color: #b59c6c; }
+#headshot { width: 190px; height: 232px; margin: 6px 24px 0 6px; border-width: 7px; border-bottom-width: 22px; border-color: #fbf5e6; -unity-background-scale-mode: scale-and-crop; -unity-background-image-tint-color: #f6e6c6; rotate: -1.5deg; }
+#city .photoClip { left: 88px; top: -10px; }
+#city #stamp { position: absolute; right: 30px; bottom: 22px; rotate: -8deg; }
+#city #fileClose, #city #fileCar { margin: 18px 8px 0 0; padding: 4px 16px; }
 
 /* Sit-down */
-#city #talks { display: none; position: absolute; right: 40px; top: 50%; translate: 0 -50%; width: 440px; padding: 24px 28px; }
-#city #talks .segments { margin: 16px 0 16px 0; }
-#city #talks .speech { font-size: 18px; white-space: normal; min-height: 74px; margin: 16px 0 12px 0; color: #f6ecd6; }
-#city #talks Button.offer { min-height: 40px; }
-#city #talks .price { color: var(--gold-bright); }
-#city #talks #other { margin: 14px 0; color: var(--muted); }
-#city #talks #leave { min-height: 40px; margin-top: 8px; }
+#city #talks { position: absolute; right: 40px; top: 50%; translate: 0 -50%; width: 430px; padding: 26px 30px; }
+#city #talks.away { translate: 0 -48%; }
+#city #talks .segments { margin: 14px 0; }
+#city .speech { font-size: 17px; white-space: normal; min-height: 70px; margin: 14px 0 10px 0; }
+#city #talks Button.offer { min-height: 40px; margin: 3px 0; }
+#city #talks .price { color: var(--brass-bright); }
+#city #talks #other { margin: 12px 0; color: var(--cream-dim); }
+#city #talks #leave { min-height: 40px; margin: 6px 0 8px 0; }
 
 /* Graphics settings */
-#city #settings { display: none; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1060px; height: 730px; padding: 22px 26px; background-color: rgba(12, 13, 15, 0.95); }
-#city #settings > .caption { margin: 12px 0 5px 1px; }
-#city .settingsBody { flex-grow: 1; flex-basis: 0; align-items: stretch; margin: 18px 0 14px 0; }
+#city #settings { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1060px; height: 730px; padding: 26px 30px; }
+#city #settings.away { translate: -50% -48%; }
+#city #presets { margin-top: 12px; }
+#city .settingsBody { flex-grow: 1; flex-basis: 0; align-items: stretch; margin: 16px 0 14px 0; }
 #tabs { width: 206px; margin-right: 22px; }
 #city #tabs Button { justify-content: flex-start; min-height: 42px; margin: 0 0 4px 0; padding-left: 15px; -unity-text-align: middle-left; }
-#city .option { flex-direction: row; align-items: center; justify-content: space-between; height: 46px; padding: 0 10px; border-bottom-width: 1px; border-bottom-color: rgba(201, 164, 90, 0.16); }
-#city .option:hover { background-color: var(--raised); }
-#city .option Label { font-size: 16px; }
+#city .option { flex-direction: row; align-items: center; justify-content: space-between; height: 44px; padding: 0 10px; border-bottom-width: 1px; border-bottom-color: rgba(196, 154, 76, 0.22); }
+#city .option:hover { background-color: rgba(196, 154, 76, 0.12); }
+#city .option Label { font-size: 15px; }
 #city .stepper { flex-direction: row; align-items: center; width: 320px; }
 #city .stepper Button { width: 34px; padding: 0; }
 #city .stepper Label { flex-grow: 1; -unity-text-align: middle-center; }
 #city .sliderBox { flex-direction: row; align-items: center; width: 320px; }
 #city .sliderBox Slider { flex-grow: 1; margin: 0 12px 0 4px; }
 #city .sliderBox Label { width: 72px; -unity-text-align: middle-right; }
-#city .unity-base-slider__tracker { background-color: rgba(255, 238, 205, 0.16); border-width: 0; height: 4px; }
-#city .unity-base-slider__dragger { background-color: var(--gold-bright); border-width: 0; width: 11px; height: 20px; border-radius: 2px; margin-top: -2px; }
+#city .unity-base-slider__tracker { background-color: rgba(255, 238, 205, 0.2); border-width: 0; height: 4px; }
+#city .unity-base-slider__dragger { background-color: var(--brass-bright); border-width: 0; width: 11px; height: 20px; border-radius: 2px; margin-top: -10px; }
 #city #settingsClose { min-height: 40px; padding: 4px 24px; }
-#city #explain { margin-right: 20px; color: var(--muted); }
+#city #explain { margin-right: 20px; color: var(--cream-dim); }

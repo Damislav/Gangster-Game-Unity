@@ -29,7 +29,8 @@ namespace MafiaSim.Core
     public enum Obstacle
     {
         None, Unavailable, WrongPlace, OwnBusiness, Truce, NobodyThere, Closed, AlreadyPays, NotAfraid, NeedsCaptive,
-        NeedsGun, NeedsBomb, NeedsPetrol, NeedsMoney, SoldOut, HoldingFire, Contested, SomebodyElse, OwnPeople
+        NeedsGun, NeedsBomb, NeedsPetrol, NeedsMoney, SoldOut, HoldingFire, Contested, SomebodyElse, OwnPeople,
+        NoCar, CarTaken, GarageFull
     }
 
     /// <summary>Tuning of one job. Times are in ticks and chances in percent.</summary>

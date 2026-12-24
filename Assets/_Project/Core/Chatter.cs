@@ -78,6 +78,8 @@ namespace MafiaSim.Core
         {
             if (Trucks.Length == 0) return null;
             ref var truck = ref Trucks[Whim(Trucks.Length)];
+            if (Economy != null)
+                return truck.Load == 0 ? null : "A truck with " + Economy.Goods[truck.Good].Name.ToLowerInvariant() + " goes to " + PlaceName(truck.Destination) + ".";
             return "The " + Catalog[truck.Destination].Input.ToString().ToLowerInvariant() + " truck goes to " + Catalog[truck.Destination].Name + ".";
         }
 

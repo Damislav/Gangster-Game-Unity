@@ -123,6 +123,7 @@ namespace Rossi.Gameplay
             System.Array.Clear(selected,0,selected.Length);
             hud.Field.CloseBar();
             Unpick();
+            hud.CloseSide();
             Regrouped();
         }
 
@@ -139,6 +140,23 @@ namespace Rossi.Gameplay
         {
             int next=NextActive(Member);
             if(next>=0)Select(next,false);
+        }
+
+        /// <summary>Whoever is shot, taken or arrested leaves the group while somebody else in it can still take orders.</summary>
+        internal void Muster()
+        {
+            if(SelectedCount<2)return;
+            bool ready=false,changed=false;
+            for(int i=0;i<selected.Length;i++)ready|=selected[i] && Sim.Crew[i].Condition==Condition.Active;
+            for(int i=0;ready && i<selected.Length;i++)
+            {
+                if(!selected[i] || Sim.Crew[i].Condition==Condition.Active)continue;
+                selected[i]=false;
+                changed=true;
+            }
+            if(!changed)return;
+            if(!selected[Member])Member=System.Array.IndexOf(selected,true);
+            Regrouped();
         }
 
         private int NextActive(int from)
@@ -171,7 +189,7 @@ namespace Rossi.Gameplay
             Aim=Aim.Address;
             if(index<fronts.Length)Address=index;
             if(inspected>=0&&inspected!=Mark){inspected=-1;desiredDistance=55;}
-            hud.Invalidate();
+            hud.ShowAddress();
         }
 
         /// <summary>Assign the selected group to the inspected front.</summary>
@@ -270,9 +288,9 @@ namespace Rossi.Gameplay
         {
             for(int i=0;i<selected.Length;i++)if(selected[i])Sim.SetFormation(i,formation,shelter);
             Notify(formation switch {
-                Formation.Cover=>"Cover • U for cars, K for timber. Occupied positions use the nearest free slot.",
-                Formation.Line=>"Line • faster fire, no cover.",
-                _=>"Flank • seek a clear angle around the obstacle. Exposed to return fire."
+                Formation.Cover=>"Cover. U for cars, K for timber. Occupied positions use the nearest free slot.",
+                Formation.Line=>"Line. Faster fire, no cover.",
+                _=>"Flank. Seek a clear angle around the obstacle. Exposed to return fire."
             });
         }
 

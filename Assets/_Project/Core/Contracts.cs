@@ -111,7 +111,7 @@ namespace MafiaSim.Core
             return count;
         }
 
-        private bool Helps(int friend, int person) =>
+        private bool Helps(int friend, int person) => RideOf(friend) < 0 && RideOf(person) < 0 &&
             Crew[friend].Condition == Condition.Active && Crew[friend].Stance != Stance.HoldFire && Crew[friend].Order is Order.Guard or Order.Move && !InStand(friend) &&
             Crew[friend].Location.Distance(Crew[person].Location) < Jobs.RallyReach;
 
@@ -179,11 +179,19 @@ namespace MafiaSim.Core
                 if (!Tasks[i].Active || Crew[i].Condition != Condition.Active) continue;
                 if (Tasks[i].Aim == Aim.Person) Follow(i);
                 else if (Tasks[i].Aim == Aim.Truck) Wait(i);
+                else if (Tasks[i].Aim == Aim.Resident && RideOf(i) >= 0) Head(i, Residents[Tasks[i].Who].Location);
                 else if (Tasks[i].Aim == Aim.Resident) Visit(i);
             }
             StreetFights();
             for (int f = 0; f < Families.Length; f++)
                 if (Grudge[f] >= 0 && (Clock.Ticks >= grudgeEnds[f] || AtPeace(f, Crew[Grudge[f]].Family))) Grudge[f] = -1;
+        }
+
+        // In a car a soldier can only tell the driver where the target is now. Everything else waits for the street.
+        private void Head(int member, Point goal)
+        {
+            Crew[member].Goal = goal;
+            Crew[member].Travelling = true;
         }
 
         private void Follow(int member)
@@ -201,6 +209,8 @@ namespace MafiaSim.Core
                 return;
             }
             if (InStand(person)) return;                                   // wait until the fight at the door is over
+            if (RideOf(person) >= 0) { Chase(member, person); return; }
+            if (RideOf(member) >= 0) { Head(member, Crew[person].Location); return; }
             float reach = task.Kind == JobKind.Kill && armed[member] ? Jobs.GunReach : task.Kind is JobKind.Threaten or JobKind.Talk ? 1.6f : Tactics.PunchReach * 1.4f;
             bool close = actor.Location.Distance(Crew[person].Location) <= reach;
             if (task.Kind == JobKind.Threaten && (close || task.Started > 0)) { Menace(member, person); return; }
@@ -216,6 +226,7 @@ namespace MafiaSim.Core
             ref var actor = ref Crew[member];
             if (Crew[person].Condition != Condition.Active) { Quit(member); return; }
             if (foe[member] >= 0) return;
+            if (RideOf(member) >= 0) { Head(member, Crew[person].Location); return; }
             for (int i = 0; i < Crew.Length; i++)
                 if (foe[i] == person && Crew[i].Condition == Condition.Active) { Confront(member, i, 0); return; }
             var at = Crew[person].Location;
@@ -270,7 +281,8 @@ namespace MafiaSim.Core
 
         private void Attack(int member, int person)
         {
-            Begin(member, person);
+            // Whoever shot at the car already has made the noise.
+            if (Cars == null || Tasks[member].Started == 0) Begin(member, person);
             // An unarmed man who looks into a barrel usually raises his hands.
             if (Tasks[member].Kind == JobKind.Kidnap && armed[member] && !armed[person] && Friends(person) == 0 && Roll(Jobs.SurrenderPercent))
             {
@@ -285,6 +297,7 @@ namespace MafiaSim.Core
 
         private void Confront(int member, int rival, int delay)
         {
+            if (RideOf(member) >= 0) return;                               // nobody fights on foot with a door in the way
             foe[member] = rival;
             ref var fighter = ref Fighters[member];
             Calm(member);
@@ -313,7 +326,7 @@ namespace MafiaSim.Core
 
         private bool StillFighting(int member, int rival) =>
             Crew[member].Condition == Condition.Active && Crew[rival].Condition == Condition.Active && !AtPeace(Crew[member].Family, Crew[rival].Family) &&
-            !InStand(member) && Crew[member].Location.Distance(Crew[rival].Location) < 26;
+            !InStand(member) && RideOf(rival) < 0 && Crew[member].Location.Distance(Crew[rival].Location) < 26;
 
         // The opponent is gone. Hunters keep the job, everybody else returns to the post.
         private void Part(int member)
@@ -599,12 +612,8 @@ namespace MafiaSim.Core
             if (!Roll(30)) return false;
             int leader = Gunman(family);
             if (leader < 0) return false;
-            for (int t = 0; t < Trucks.Length; t++)
-            {
-                int owner = Buildings[Trucks[t].Destination].Owner;
-                if (owner >= 0 && owner != family && Relation(family, owner).State == Accord.War && StartAmbush(leader, t) == Obstacle.None) return true;
-            }
-            return false;
+            int t = Prey(family, leader);
+            return t >= 0 && StartAmbush(leader, t) == Obstacle.None;
         }
     }
 }

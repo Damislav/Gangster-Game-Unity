@@ -1,0 +1,379 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a30a5f7ece1b7284cbfbf690f8eba87e, type: 3}
+  m_Name: Boarding
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.BoardingSO
+  front:
+    keys:
+    - note: beside the car
+      time: 0
+      hips: {x: 0.92, y: 0.24, z: 0.92}
+      turn: 100
+      lean: 0
+      duck: 0
+      outerFoot: {x: 0.94, y: -0.66, z: 1.04}
+      innerFoot: {x: 0.94, y: -0.66, z: 0.8}
+      outerHand: {x: 0.86, y: 0.1, z: 1.18}
+      outerGrip: 0
+      innerHand: {x: 0.86, y: 0.1, z: 0.68}
+      innerGrip: 0
+    - note: hand on the handle
+      time: 0.12
+      hips: {x: 0.9, y: 0.22, z: 0.9}
+      turn: 112
+      lean: 8
+      duck: 0
+      outerFoot: {x: 0.94, y: -0.66, z: 1.04}
+      innerFoot: {x: 0.94, y: -0.66, z: 0.8}
+      outerHand: {x: 0.84, y: 0.12, z: 1.18}
+      outerGrip: 0
+      innerHand: {x: 0, y: 0, z: 0}
+      innerGrip: 1
+    - note: pulls the door open
+      time: 0.3
+      hips: {x: 0.95, y: 0.22, z: 0.92}
+      turn: 100
+      lean: 4
+      duck: 0
+      outerFoot: {x: 0.96, y: -0.66, z: 1.04}
+      innerFoot: {x: 0.94, y: -0.66, z: 0.8}
+      outerHand: {x: 0.7, y: 0.45, z: 1.02}
+      outerGrip: 0
+      innerHand: {x: 0, y: 0, z: 0}
+      innerGrip: 1
+    - note: one foot on the running board
+      time: 0.42
+      hips: {x: 0.8, y: 0.26, z: 0.66}
+      turn: 35
+      lean: 8
+      duck: 8
+      outerFoot: {x: 0.88, y: -0.66, z: 0.66}
+      innerFoot: {x: 0.52, y: -0.29, z: 0.56}
+      outerHand: {x: 0.46, y: 0.52, z: 0.72}
+      outerGrip: 0
+      innerHand: {x: 0.2, y: 0.4, z: 0.2}
+      innerGrip: 0
+    - note: head and hips under the roof
+      time: 0.54
+      hips: {x: 0.5, y: 0.25, z: 0.32}
+      turn: 14
+      lean: 16
+      duck: 32
+      outerFoot: {x: 0.86, y: -0.64000005, z: 0.52}
+      innerFoot: {x: 0.12, y: -0.19, z: 0.56}
+      outerHand: {x: 0.44, y: 0.52, z: 0.7}
+      outerGrip: 0
+      innerHand: {x: -0.05, y: 0.3, z: 0.28}
+      innerGrip: 0
+    - note: over the seat
+      time: 0.65
+      hips: {x: 0.16, y: 0.2, z: 0.06}
+      turn: 4
+      lean: 20
+      duck: 14
+      outerFoot: {x: 0.52, y: -0.29, z: 0.48}
+      innerFoot: {x: -0.08, y: -0.19, z: 0.6}
+      outerHand: {x: 0, y: 0, z: 0}
+      outerGrip: 2
+      innerHand: {x: -0.2, y: 0.18, z: 0.22}
+      innerGrip: 0
+    - note: sits, the last foot comes in
+      time: 0.78
+      hips: {x: 0.01, y: 0.17, z: -0.01}
+      turn: -6
+      lean: 2
+      duck: -6
+      outerFoot: {x: 0.14, y: -0.19, z: 0.58}
+      innerFoot: {x: -0.12, y: -0.19, z: 0.62}
+      outerHand: {x: 0, y: 0, z: 0}
+      outerGrip: 2
+      innerHand: {x: 0, y: 0, z: 0}
+      innerGrip: 3
+    - note: the door falls shut
+      time: 0.93
+      hips: {x: 0, y: 0.17, z: -0.02}
+      turn: 0
+      lean: -4
+      duck: 0
+      outerFoot: {x: 0.13, y: -0.19, z: 0.6}
+      innerFoot: {x: -0.13, y: -0.19, z: 0.6}
+      outerHand: {x: 0, y: 0, z: 0}
+      outerGrip: 2
+      innerHand: {x: 0, y: 0, z: 0}
+      innerGrip: 3
+    - note: ready
+      time: 1
+      hips: {x: 0, y: 0.17, z: -0.02}
+      turn: 0
+      lean: -8
+      duck: 0
+      outerFoot: {x: 0.13, y: -0.19, z: 0.6}
+      innerFoot: {x: -0.13, y: -0.19, z: 0.6}
+      outerHand: {x: 0, y: 0, z: 0}
+      outerGrip: 3
+      innerHand: {x: 0, y: 0, z: 0}
+      innerGrip: 3
+    door:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.13
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.31
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.78
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.93
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  rear:
+    keys:
+    - note: beside the car
+      time: 0
+      hips: {x: 0.95, y: 0.24, z: 0.2}
+      turn: 80
+      lean: 0
+      duck: 0
+      outerFoot: {x: 0.96, y: -0.66, z: 0.32}
+      innerFoot: {x: 0.96, y: -0.66, z: 0.08}
+      outerHand: {x: 0.86, y: 0.1, z: 0.46}
+      outerGrip: 0
+      innerHand: {x: 0.86, y: 0.1, z: -0.06}
+      innerGrip: 0
+    - note: hand on the handle
+      time: 0.12
+      hips: {x: 0.93, y: 0.22, z: 0.22}
+      turn: 66
+      lean: 8
+      duck: 0
+      outerFoot: {x: 0.96, y: -0.66, z: 0.32}
+      innerFoot: {x: 0.96, y: -0.66, z: 0.08}
+      outerHand: {x: 0, y: 0, z: 0}
+      outerGrip: 1
+      innerHand: {x: 0.8, y: 0.12, z: 0.02}
+      innerGrip: 0
+    - note: pulls the door open
+      time: 0.3
+      hips: {x: 0.96, y: 0.22, z: 0.16}
+      turn: 60
+      lean: 4
+      duck: 0
+      outerFoot: {x: 0.96, y: -0.66, z: 0.32}
+      innerFoot: {x: 0.96, y: -0.66, z: 0.08}
+      outerHand: {x: 0, y: 0, z: 0}
+      outerGrip: 1
+      innerHand: {x: 0.62, y: 0.3, z: 0.2}
+      innerGrip: 0
+    - note: one foot on the running board
+      time: 0.42
+      hips: {x: 0.8, y: 0.26, z: 0.5}
+      turn: 30
+      lean: 8
+      duck: 8
+      outerFoot: {x: 0.9, y: -0.66, z: 0.44}
+      innerFoot: {x: 0.52, y: -0.29, z: 0.72}
+      outerHand: {x: 0.72, y: 0.4, z: 0.86}
+      outerGrip: 0
+      innerHand: {x: 0.4, y: 0.5, z: 0.4}
+      innerGrip: 0
+    - note: head and hips under the roof
+      time: 0.54
+      hips: {x: 0.5, y: 0.25, z: 0.5}
+      turn: 14
+      lean: 16
+      duck: 32
+      outerFoot: {x: 0.84, y: -0.64000005, z: 0.56}
+      innerFoot: {x: 0.1, y: -0.19, z: 0.74}
+      outerHand: {x: 0, y: 0, z: 0}
+      outerGrip: 2
+      innerHand: {x: -0.04, y: 0.34, z: 0.8}
+      innerGrip: 0
+    - note: over the seat
+      time: 0.66
+      hips: {x: 0.16, y: 0.2, z: 0.22}
+      turn: 2
+      lean: 26
+      duck: 8
+      outerFoot: {x: 0.5, y: -0.29, z: 0.66}
+      innerFoot: {x: -0.1, y: -0.19, z: 0.62}
+      outerHand: {x: 0, y: 0, z: 0}
+      outerGrip: 2
+      innerHand: {x: -0.18, y: 0.22, z: 0.52}
+      innerGrip: 0
+    - note: sits, the last foot comes in
+      time: 0.78
+      hips: {x: 0.03, y: 0.17, z: 0.1}
+      turn: -8
+      lean: 16
+      duck: -8
+      outerFoot: {x: 0.14, y: -0.19, z: 0.58}
+      innerFoot: {x: -0.12, y: -0.19, z: 0.6}
+      outerHand: {x: 0, y: 0, z: 0}
+      outerGrip: 2
+      innerHand: {x: 0, y: 0, z: 0}
+      innerGrip: 3
+    - note: the door falls shut
+      time: 0.93
+      hips: {x: 0, y: 0.17, z: 0}
+      turn: 0
+      lean: 2
+      duck: 0
+      outerFoot: {x: 0.13, y: -0.19, z: 0.56}
+      innerFoot: {x: -0.13, y: -0.19, z: 0.56}
+      outerHand: {x: 0, y: 0, z: 0}
+      outerGrip: 2
+      innerHand: {x: 0, y: 0, z: 0}
+      innerGrip: 3
+    - note: ready
+      time: 1
+      hips: {x: 0, y: 0.17, z: -0.02}
+      turn: 0
+      lean: -8
+      duck: 0
+      outerFoot: {x: 0.13, y: -0.19, z: 0.56}
+      innerFoot: {x: -0.13, y: -0.19, z: 0.56}
+      outerHand: {x: 0, y: 0, z: 0}
+      outerGrip: 3
+      innerHand: {x: 0, y: 0, z: 0}
+      innerGrip: 3
+    door:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.13
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.31
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.77
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.93
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  doorAngle: 76
+  blend: 0.1
+  hurryStop: 0.3
+  driver:
+    hips: {x: 0, y: 0.17, z: -0.02}
+    lean: -6
+    feet: {x: 0.12, y: -0.19, z: 0.62}
+    hands: {x: 0.14, y: 0.3, z: 0.36}
+    knees: {x: 0.2, y: 0.62, z: 0.55}
+  passenger:
+    hips: {x: 0, y: 0.17, z: -0.02}
+    lean: -9
+    feet: {x: 0.13, y: -0.19, z: 0.56}
+    hands: {x: 0.13, y: 0.24, z: 0.34}
+    knees: {x: 0.17, y: 0.62, z: 0.55}
+  ducked:
+    hips: {x: 0, y: 0.15, z: 0}
+    lean: 40
+    feet: {x: 0.14, y: -0.19, z: 0.5}
+    hands: {x: 0.1, y: 0.52, z: 0.46}
+    knees: {x: 0.22, y: 0.6, z: 0.5}
+  leanOut: {x: 0.17, y: 0.05, z: 0.1}
+  tiltOut: 24
+  handsAt: 62
+  steeringRatio: 9

@@ -16,6 +16,7 @@ MonoBehaviour:
   businessName: Freight depot
   consumes: 0
   produces: 1
+  trade: {fileID: 11400000, guid: ece8e7fefcaa67f4ea1dba7eb3fe6fde, type: 2}
   capacity: 60
   units: 14
   revenue: 0

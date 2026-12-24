@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b571654c6e2e256448e05af2a4350752, type: 3}
+  m_Name: Economy
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.EconomySO
+  goods:
+  - {fileID: 11400000, guid: f56587d1de7c829419e14a2339475565, type: 2}
+  - {fileID: 11400000, guid: 391fe3db798c98e408d91ba6f722cc74, type: 2}
+  - {fileID: 11400000, guid: 5543f92d6426733408f7b48d1a174f4e, type: 2}
+  - {fileID: 11400000, guid: 8e84ea40937ed5740889dc84f99e2b3f, type: 2}
+  - {fileID: 11400000, guid: 77a9f3680026cae4686fccddbbc1e03e, type: 2}
+  - {fileID: 11400000, guid: 49b41b28626aded4395ad0c89fb232bf, type: 2}
+  localPercent: 75
+  protectorPercent: 30
+  fencePercent: 50
+  cartUnits: 2
+  cartSeconds: 35
+  wholesaleSeconds: 55

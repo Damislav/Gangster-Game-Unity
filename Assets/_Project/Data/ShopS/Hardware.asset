@@ -17,5 +17,8 @@ MonoBehaviour:
   keeper: Gus Ricci
   trade: ironmonger
   look: 11
+  business: {fileID: 11400000, guid: 1c751f99ea1c3b545a80189034aaf5f1, type: 2}
+  flats: 6
   nerve: 55
   fee: 20
+  protector: -1

@@ -15,6 +15,7 @@ namespace Rossi.Gameplay
         {
             float smooth=1-Exp(-dt*22);
             View.Advance();
+            if(cars)cars.Place();                   // seats move with the cars, so the cars come first
             for(int i=0;i<models.Length;i++)
             {
                 var actor=Sim.Crew[i];
@@ -28,6 +29,7 @@ namespace Rossi.Gameplay
                     battle.Draw(i,motionRigs[i]);
                     continue;
                 }
+                if(cars && Ride(i,dt))continue;
                 var point=actor.Location;
                 // Separate actors standing at a shared door without changing the order's logical destination.
                 float offset=0;
@@ -72,6 +74,31 @@ namespace Rossi.Gameplay
                 vehicle.position=Vector3.Lerp(vehicle.position,goal,smooth);
             }
         }
+
+        // In a car the seat decides, not the pavement. Returns false for everybody on foot.
+        private bool Ride(int i,float dt)
+        {
+            var ring=rings[i].transform;
+            if(!cars.TryRider(i,out var root,out var heading,out var pose))
+            {
+                if(ringSize!=Vector3.zero && ring.localScale!=ringSize)(ring.localScale,ring.localPosition)=(ringSize,ringPlace);
+                return false;
+            }
+            if(ringSize==Vector3.zero)(ringSize,ringPlace)=(ring.localScale,ring.localPosition);
+            if(trails!=null)trails[i].Known=false;          // the way on foot begins again at the door
+            models[i].SetPositionAndRotation(root,heading);
+            motionRigs[i].Ride(pose,dt*Time.timeScale,View.SimStep);
+            battle.Draw(i,motionRigs[i]);
+            bool marked=i<selected.Length && selected[i];
+            if(rings[i].activeSelf!=marked)rings[i].SetActive(marked);
+            // The ring goes round the whole car. Under a seat nobody would see it.
+            if(marked)ring.localScale=ringSize*CarRing;
+            if(marked)ring.position=cars.CarOf(i).position+Vector3.up*ringPlace.y;
+            return true;
+        }
+
+        private const float CarRing=4.6f;           // a ring round a car instead of a person
+        private Vector3 ringSize,ringPlace;
 
         // A soldier at work looks at the door, at the man he talks to or at the truck he stopped.
         private Quaternion Facing(int i)

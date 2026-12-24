@@ -7,8 +7,8 @@ Otvori `Assets/_Project/Scenes/MainCity.unity` i pritisni Play. To je glavna sce
 ## Prva partija
 
 1. Rossi (zeleno) drže trgovinu i tajni bar. Vitale (crveno) drže destileriju, a Moretti (plavo) restoran. Sjedište, bolnica, policija i skladište ne ulaze u cilj.
-2. Odaberi Vita, drži Shift i klikni Enza i Luciju. Klikni **Defensive** da svi prijeđu u **Aggressive**. Odaberi **Distillery** i pritisni T. Grupa plaća 65 dolara i dobiva 12 bodova policijske pažnje. Prekid napada ne vraća ulog.
-3. Pošalji Alda u **Grocery** i Nica u **Speakeasy** naredbom F. Razmaknicom pokreni vrijeme. Kamioni dostavljaju robu svim lokalima bez obzira na vlasnika.
+2. Odaberi Vita, drži Shift i klikni Enza i Luciju. Na donjoj traci klikni **Attack**. Odaberi **Distillery** i pritisni T. Grupa plaća 65 dolara i dobiva 12 bodova policijske pažnje. Prekid napada ne vraća ulog.
+3. Pošalji Alda u **Grocery** i Nica u **Speakeasy** naredbom F. Razmaknicom pokreni vrijeme. Kamioni voze robu lokalima kojima najviše nedostaje, ali obitelji u ratu ne prodaju jedna drugoj.
 4. Tipkom B približi kameru odabranom lokalu. Izdvoji Luciju i pošalji je na bok tipkom V. Dok se obje ekipe bore, osvajanje miruje. Nakon što nestane otpora, tvoji ljudi moraju držati položaj ukupno 16 sekundi. Dolazak obrane zaustavlja odbrojavanje.
 5. Nakon osvajanja jedan član preuzima posao, ostali stražu. Ranjenike odvozi hitna pomoć, a oporavak u bolnici traje 35 sekundi. Članove na putu možeš preusmjeriti.
 6. Jednim stražarom iz osvojene destilerije naplati blagajnu bara ili destilerije pritiskom na C. Prljavi novac pere se prodajom u trgovini i restoranu. Naplati i njihove blagajne za dodatnu gotovinu.
@@ -51,6 +51,36 @@ Desni klik na suparničkog vojnika, svog čovjeka, prolaznika ili kamion nudi sa
 5. **Bodyguard** prati našeg čovjeka i napada svakoga tko krene na njega.
 6. **Osveta:** obitelj pamti tko joj je ozlijedio čovjeka i neko vrijeme šalje ljude po njega.
 
+## Roba i lokali
+
+Gotovo svaki lokal nešto treba ili nešto proizvodi. Bez robe posao stoji, a kartica zgrade piše što nedostaje.
+
+| Roba | Tko je proizvodi ili uvozi | Tko je treba |
+| --- | --- | --- |
+| Žito (Grain) | Skladište (Freight depot) | Destilerija, pekara, mljekara |
+| Ugljen (Coal) | Sanna Coal Yard | Destilerija, tvornica dugmadi, praonica, tiskara, garaža, željezarija |
+| Mjesečina (Moonshine) | Destilerija | Tajni bar, saloni, kasino Sons of Naples, drogerije |
+| Namirnice (Provisions) | Skladište, pekara, mljekara | Trgovine, restoran, mesnica, kavana, kino |
+| Duhan (Tobacco) | Skladište, Santoro Warehouse | Kasino, biljarnica, trafika, brijačnica |
+| Tkanina (Cloth) | Skladište, Santoro Warehouse, tvornica dugmadi | Krojač, trgovina šeširima, postolar, pogrebnik |
+
+1. Lokal prvo kupuje od obitelji koja ga vodi ili mu naplaćuje zaštitu, zatim od neutralnih, a tek onda od veletrgovca izvan četvrti, što je sporije i skuplje. **Zato se iznuda isplati dvostruko:** kasino koji plaća tebi kupuje mjesečinu iz tvoje destilerije.
+2. Obitelji u ratu ne prodaju jedna drugoj.
+3. Robu voze pravi kamioni do lokala kojem je najpotrebnija. Zasjeda uzima ono što je stvarno u kamionu.
+4. Bomba ili požar uništava skladište lokala, pa ostaju bez robe i svi koji od njega kupuju. I suparnici to znaju.
+5. Knjige (**L**) imaju stranicu **Goods** s pregledom tko što proizvodi, tko što treba i što nedostaje.
+
+## Automobili
+
+Obitelj Rossi počinje s dva automobila, a svaka suparnička s jednim. Najviše ih može biti tri.
+
+1. Odaberi vojnika i klikni **Car** na donjoj traci. Kartica pokazuje automobile, njihovo stanje i tko ima ključeve. Gumbom **Give to** daješ ključeve. Ondje se automobil i kupuje: Bellini Coupe stoji 380 dolara, Hudson Sedan 450, a Imperial Limousine 980.
+2. Vojnik s ključevima sam vozi kad je put dulji od 26 metara. Prijatelji s istim zadatkom sjedaju s njim ako su blizu. Na ulici i na karti iznad automobila stoje njihova imena.
+3. Vozi mirno, staje na raskrižjima, parkira uz pločnik i ostavlja mjesta kamionima i hitnoj pomoći. Ako kod cilja nema mjesta, parkira dalje i nastavlja pješice.
+4. U ratu naoružani čuvari pucaju na neprijateljski automobil koji prođe blizu vrata njihove obitelji. Nakon toga obitelj neko vrijeme miruje. Tko drži **Hold fire**, ne puca. Kad netko puca na automobil, vozač bježi brže i vijuga, a naoružani putnici uzvraćaju kroz prozor. Metak može raniti i ljude unutra.
+5. Oštećen automobil dobiva udubljenja, pukne mu staklo ili guma, dimi se i vozi sporije. Kad mu stanje padne na nulu, zapali se. Svi iskaču, a nakon pet sekundi eksplodira. Dijelovi lete ulicom, a eksplozija ranjava ljude i oštećuje automobile u blizini.
+6. Popravak se plaća kod kuće gumbom **Repair**. Automobil parkiran kod kuće popravlja se i sam, ali sporo.
+
 ## Svatko ima ime
 
 U gradu živi oko 460 ljudi. Svaka osoba ima ime, dob, zanimanje i kućni broj, a drži li trgovinu, i radno mjesto. Prijeđi pokazivačem preko bilo koga i vidjet ćeš tko je.
@@ -61,10 +91,10 @@ U gradu živi oko 460 ljudi. Svaka osoba ima ime, dob, zanimanje i kućni broj, 
 
 ## Karta teritorija (God mode)
 
-Odzumiraj kotačićem do kraja ili pritisni **M**. Ulica se u jednom potezu pretvara u kartu: boja pokazuje čije je što, pruge napad u tijeku, a traka na vrhu udio svake obitelji. Žetoni su ljudi s naznakom pištolja, a vide se i kamioni i svjedoci.
+Odzumiraj kotačićem do kraja ili pritisni **M**. Ulica se u jednom potezu pretvara u kartu. **Obojene su samo zgrade**, bojom obitelji koja ih vodi ili im naplaćuje zaštitu. Ulice su neutralne, a kuće koje nikome ne plaćaju sive. Zgrada koju netko napada ima široke pruge u bojama obiju strana. Dolje lijevo stoji udio svake obitelji. Žetoni su ljudi s naznakom pištolja: više ljudi na istoj adresi čini jedan žeton s brojem, koji se otvara pod pokazivačem. Vide se i kamioni, automobili i svjedoci.
 
 1. Vrijede ista tri klika kao na ulici: portret, posao, cilj. Portret možeš i povući na zgradu, suparnika ili kamion pa izabrati posao.
-2. Klik na zgradu označava **cijelu zgradu** zlatnim obrubom i otvara karticu: tko je vodi, kome plaća, strah, zaštita, ljudi koji ondje žive ili rade i poslovi za to mjesto. Isto radi i izbliza na ulici. Uz radnje i službe sada se može igrati i s 24 stambene kuće oko četvrti.
+2. Klik na zgradu označava **cijelu zgradu** zlatnim obrubom i otvara karticu: tko je vodi, kome plaća, strah, zaštita, ljudi koji ondje žive ili rade i poslovi za to mjesto. Isto radi i izbliza na ulici. Oko četvrti stoje 24 različite kuće: saloni sa sobama na katu, kasino, kino, garaža, tvornica, praonica, prizemnice i prave stambene kuće. Kartica piše što je u prizemlju i koliko je stanova iznad.
 3. Ponovni **M** vraća te točno na mjesto i kut s kojeg si otišao.
 
 Kasnije dolaze slojevi karte: vrijednost zgrada, policijska pažnja, stopa kriminala, ekonomija, strah i zaštita te policija na terenu. Zasad ih nema.
@@ -126,6 +156,7 @@ Zgrade ostaju cijele, ništa se ne reže i ne otapa u crno. Kasnije dolazi izbor
 | Ctrl+A, Tab | Cijela ekipa ili sljedeći član |
 | Dvoklik na portret | Kamera leti do te osobe |
 | Lijevi klik na zgradu ili oznaku | Odabir cijele zgrade i kartica s podacima |
+| Car na donjoj traci | Ključevi, kupnja i popravak automobila |
 | Lijevi klik na praznu ulicu, drugi klik na isti portret | Poništava odabir i sklanja poslove |
 | Desni klik na ulicu | Pomicanje odabranih ljudi u labavoj skupini |
 | Desni klik na osobu, zgradu ili kamion | Razgovor, prijetnja, napad ili poslovi za to mjesto |
@@ -156,6 +187,10 @@ Imena suparničkih vojnika su u polju **Rivals**. U **Little Italy.asset** odjel
 
 U istom katalogu odjeljci Firefight i Sit-down određuju brzinu paljbe, štetu, zaštitu, trajanje dogovora, cijenu pregovora i poklona.
 
+Roba je u mapi **Goods**, a svaka vrsta posla u mapi **Trades**: što treba, što proizvodi, koliko sekundi traje, koliko zarađuje i koliko stane u skladište. Cijene između lokala i brzina dostave su u **Economy.asset**. Koji se posao vodi na nekoj adresi, bira se u polju Business na assetu trgovine ili kuće, a za glavne lokale u polju Trade. Izbornik Rossi > Kit > Build goods economy samo dodaje ono što nedostaje i ne mijenja tvoje vrijednosti.
+
+Automobili su u mapi **Cars**. Svaki model ima svoj asset s cijenom, sjedalima, brzinom, kočenjem, ovjesom i prefabima po obitelji. **Garage.asset** određuje tko što vozi na početku, koliko često čuvari pucaju (**postReach**, **postSeconds**), ponašanje pod vatrom, štetu, eksploziju i tragove na cesti, a **Boarding.asset** pokrete pri ulasku i izlasku.
+
 Poslovi se podešavaju u mapi **Jobs**, trgovine u mapi **Shops**, a cijene, zaliha oružja, opadanje straha i tempo suparnika (Rival Seconds) u **Underworld.asset**.
 
 Stanovnici se podešavaju u **Neighbourhood.asset**: imena, zanimanja, ulice, hodanje, otkupnina, koliko daleko ljudi vide i koliko težak je otvoreni slučaj.
@@ -170,6 +205,12 @@ Sceni `MainCity.unity` raspored određuju skripte u `Assets/_Project/Editor`. Ru
 | --- | --- |
 | Rossi > Kit > Build materials and bind models | Stvara materijale koji nedostaju i povezuje ih s modelima |
 | Rossi > Kit > Author MainCity scene | Ponovno izrađuje scenu. Prije toga spremi otvorenu scenu i izađi iz Play Modea |
+| Rossi > Kit > Build goods economy | Stvara robu i poslove koji nedostaju |
+| Rossi > Kit > Mix the buildings | Postavlja 24 kuće i okolne blokove iz prefaba u `Prefabs/City/Houses` |
+| Rossi > Kit > Cars | Stvara prefabe i assete automobila koji nedostaju |
+| Rossi > Review > Capture cars | Snima ulazak, vožnju, štetu i eksploziju |
+| Rossi > Review > Capture sizes | Provjerava sučelje na četiri veličine zaslona |
+| Rossi > Review > Capture streets, Measure streets | Snima ulice i mjeri vrijeme po sličici |
 | Rossi > Review > Capture screens | U Play Modeu snima sve prozore sučelja u mapu Library |
 | Rossi > Review > Capture jobs | Snima ploču poslova, eksploziju, ubojstvo i premlaćivanje |
 | Rossi > Review > Capture contracts | Snima zasjedu, tjelesnu zaštitu, otmicu i oslobađanje |

@@ -12,39 +12,40 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from facades import *
 from interiors import furnish
+import houses
 
 LOTS = {
-    "Tenement A": dict(width=7, floors=5, seed=11, style="hood", shop="SALUMERIA", way=0, tower=True),
-    "Tenement B": dict(width=7, floors=4, seed=12, style="arch", shop="BARBER", way=1, blade="BAR", has_awning=False),
-    "Tenement C": dict(width=7, floors=5, seed=13, style="flat", shop="PANETTERIA", way=2),
-    "Tenement D": dict(width=7, floors=4, seed=14, style="key", shop="TAILOR", way=3, tower=True),
-    "Tenement E": dict(width=7, floors=6, seed=15, style="arch", shop="CIGARS", way=0, blade="HOTEL", has_awning=False),
-    "Corner A": dict(width=7, floors=5, seed=21, style="hood", shop="PHARMACY", way=1, corner=True, escape=False, tower=True),
-    "Corner B": dict(width=7, floors=4, seed=22, style="arch", shop="CAFFE", way=0, corner=True),
-    "Corner C": dict(width=7, floors=6, seed=23, style="key", shop="BANCA STABILE", way=3, corner=True, escape=False, has_awning=False, blade="BANK"),
-    "Infill A": dict(width=5.7, floors=3, seed=31, style="flat", shop="LAUNDRY", way=2, cols=3),
-    "Infill B": dict(width=5.7, floors=4, seed=32, style="hood", shop="MACELLERIA", way=0, cols=3),
+    "Tenement A": dict(width=7, floors=4, seed=11, style="hood", shop="SALUMERIA", way=0, tower=True),
+    "Tenement B": dict(width=7, floors=3, seed=12, style="arch", shop="BARBER", way=1, blade="BAR", has_awning=False),
+    "Tenement C": dict(width=7, floors=4, seed=13, style="flat", shop="PANETTERIA", way=2),
+    "Tenement D": dict(width=7, floors=2, seed=14, style="key", shop="TAILOR", way=3),
+    "Tenement E": dict(width=7, floors=4, seed=15, style="arch", shop="CIGARS", way=0, blade="HOTEL", has_awning=False),
+    "Corner A": dict(width=7, floors=4, seed=21, style="hood", shop="PHARMACY", way=1, corner=True, escape=False, tower=True),
+    "Corner B": dict(width=7, floors=3, seed=22, style="arch", shop="CAFFE", way=0, corner=True),
+    "Corner C": dict(width=7, floors=4, seed=23, style="key", shop="BANCA STABILE", way=3, corner=True, escape=False, has_awning=False, blade="BANK"),
+    "Infill A": dict(width=5.7, floors=2, seed=31, style="flat", shop="LAUNDRY", way=2, cols=3),
+    "Infill B": dict(width=5.7, floors=3, seed=32, style="hood", shop="MACELLERIA", way=0, cols=3),
     # Independent shops that can be extorted, robbed or burnt. Each has its own sign, so the street names the target.
-    "Shop Tailor": dict(width=7, floors=5, seed=51, style="key", shop="SARTORIA CONTI", way=3, tower=True),
-    "Shop Barber": dict(width=7, floors=4, seed=52, style="arch", shop="BARBIERE", way=1, blade="BARBER", has_awning=False),
-    "Shop Bakery": dict(width=7, floors=4, seed=53, style="hood", shop="PANETTERIA GALLO", way=2),
-    "Shop Cigars": dict(width=7, floors=5, seed=54, style="flat", shop="HAVANA CIGARS", way=0, blade="CIGARS", has_awning=False),
-    "Shop Butcher": dict(width=5.7, floors=3, seed=55, style="flat", shop="MACELLERIA", way=0, cols=3),
-    "Shop Pharmacy": dict(width=5.7, floors=4, seed=56, style="key", shop="FARMACIA", way=1, cols=3),
-    "Shop Hardware": dict(width=5.7, floors=3, seed=57, style="hood", shop="FERRAMENTA", way=3, cols=3),
-    "Shop Cafe": dict(width=5.7, floors=4, seed=58, style="arch", shop="CAFFE NAPOLI", way=2, cols=3),
+    "Shop Tailor": dict(width=7, floors=3, seed=51, style="key", shop="SARTORIA CONTI", way=3),
+    "Shop Barber": dict(width=7, floors=1, seed=52, style="arch", shop="BARBIERE", way=1, blade="BARBER", has_awning=False),
+    "Shop Bakery": dict(width=7, floors=2, seed=53, style="hood", shop="PANETTERIA GALLO", way=2),
+    "Shop Cigars": dict(width=7, floors=2, seed=54, style="flat", shop="HAVANA CIGARS", way=0, blade="CIGARS", has_awning=False),
+    "Shop Butcher": dict(width=5.7, floors=1, seed=55, style="flat", shop="MACELLERIA", way=0, cols=3),
+    "Shop Pharmacy": dict(width=5.7, floors=3, seed=56, style="key", shop="FARMACIA", way=1, cols=3),
+    "Shop Hardware": dict(width=5.7, floors=2, seed=57, style="hood", shop="FERRAMENTA", way=3, cols=3),
+    "Shop Cafe": dict(width=5.7, floors=1, seed=58, style="arch", shop="CAFFE NAPOLI", way=2, cols=3),
 }
 
 PROPERTIES = {
-    # name: kind, sign, floors, style, seed, awning way or None, blade sign, water tower
-    "Rossi House": ("Compound", "ROSSI & SONS", 3, "hood", 41, None, None, False),
-    "Distillery": ("Distillery", "VITALE COOPERAGE", 2, "arch", 42, None, None, True),
-    "Grocery": ("Grocery", "SALUMERIA ROSSI", 4, "hood", 43, 0, None, True),
-    "Speakeasy": ("Speakeasy", "THE VELVET ROOM", 3, "key", 44, None, "CLUB", False),
-    "Trattoria": ("Restaurant", "TRATTORIA ROMA", 4, "arch", 45, 1, None, False),
-    "Freight depot": ("Warehouse", "HUDSON FREIGHT CO.", 1, "flat", 46, None, None, True),
-    "Precinct": ("Precinct", "19TH PRECINCT", 2, "key", 47, None, None, False),
-    "St. Agnes": ("Hospital", "ST. AGNES HOSPITAL", 4, "hood", 48, None, None, False),
+    # name: kind, sign, seed, awning way or None. The floors above are in houses.py under UPSTAIRS.
+    "Rossi House": ("Compound", "ROSSI & SONS", 41, None),
+    "Distillery": ("Distillery", "VITALE COOPERAGE", 42, None),
+    "Grocery": ("Grocery", "SALUMERIA ROSSI", 43, 0),
+    "Speakeasy": ("Speakeasy", "THE VELVET ROOM", 44, None),
+    "Trattoria": ("Restaurant", "TRATTORIA ROMA", 45, 1),
+    "Freight depot": ("Warehouse", "HUDSON FREIGHT CO.", 46, None),
+    "Precinct": ("Precinct", "19TH PRECINCT", 47, None),
+    "St. Agnes": ("Hospital", "ST. AGNES HOSPITAL", 48, None),
 }
 
 
@@ -108,7 +109,7 @@ def tenement(name, width, floors, seed, lod, style="flat", cols=None, corner=Fal
 
 def lower(name, spec, width=15.0):
     """Open-topped ground floor with a furnished interior."""
-    kind, sign, floors, style, seed, way, blade, tower = spec
+    kind, sign, seed, way = spec
     rng = random.Random(seed)
     m = Mesh("Lower")
     f, back, left, right = walls(width, DEPTH)
@@ -193,43 +194,17 @@ def lower(name, spec, width=15.0):
         for u in (-5.8, -2.8, 2.8, 5.8):
             gooseneck(m, f, u, 3.74)
     furnish(m, kind, rng)
-    return m
+    side = houses.House(name, width, 0, seed, houses.CORNERS[name], houses.FINISH[name])
+    houses.crossing_side(side, civic)
+    m.merge(side.m)                                     # the street face towards the crossing joins this mesh
+    shell_only = {k: v for k, v in houses.FINISH[name].items() if k == "Brick"}
+    side.m, side.paint = m, shell_only
+    return side.finish()
 
 
 def upper(name, spec, width=15.0):
     """Upper floors as a separate object, hidden when the player inspects the interior."""
-    kind, sign, floors, style, seed, way, blade, tower = spec
-    rng = random.Random(seed + 500)
-    m = Mesh("Upper")
-    height = GROUND + STORY * floors
-    front, back, left, right = walls(width, DEPTH)
-    shell = "Limestone" if kind in ("Precinct", "Hospital") else "Brick"
-    for f, span, n in ((front, width, 8), (back, width, 6), (left, DEPTH, 4), (right, DEPTH, 4)):
-        level = 1 if f is back else 0
-        holes = [(-span / 2 + span * (i + .5) / n, GROUND + STORY * k + 1.75, 1.05, 1.98) for k in range(floors) for i in range(n)]
-        wall(m, f, shell, -span / 2, span / 2, GROUND, height, holes, .2)
-        for h in holes:
-            sash(m, f, *h, rng, level, rng.random() < .5)
-            lintel(m, f, *h, style if f is front else "flat", level)
-        if f is back:
-            continue
-        for k in (0, floors - 1):
-            m.fbox("Limestone", f, 0, GROUND + STORY * k + .18, .03, (span, .2, .14), .02)
-        for s in (-1, 1):
-            for q in range(int((height - GROUND) / .62)):
-                m.fbox("Limestone", f, s * (span / 2 - (.22 if q % 2 else .16)), GROUND + .5 + q * .62, .015, (.44 if q % 2 else .32, .3, .07), .012)
-        cornice(m, f, -span / 2, span / 2, height + .5, 0, seed)
-    m.quad("Plaster", V(0, 4.0, DEPTH / 2), V(width, 0, 0), V(0, 0, DEPTH), V(0, -1, 0))
-    if kind in ("Compound", "Grocery", "Restaurant", "Speakeasy"):
-        for s in (-1, 1):
-            fire_escape(m, front, s * 3.75, 3.6, floors, GROUND, 0)
-    rooftop(m, width, DEPTH, height, 0, rng, seed, tower)
-    if blade:
-        blade_sign(m, front, 6.8, 4.7, blade, .55)
-    if kind == "Hospital":
-        for size in ((.3, 1.1, .1), (1.1, .3, .1)):
-            m.fbox("NeonRed", front, 0, height - 1.6, .32, size, .02)
-    return m
+    return houses.upstairs(name, spec[2] + 500, width)
 
 
 def tower(name, plan, spire=0.0):

@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Cornelius Duffy
   trade: undertaker
   look: 14
+  business: {fileID: 11400000, guid: 3242ffa0e38379c47b2f9f6fe318f81a, type: 2}
+  flats: 2
   nerve: 66
   fee: 11
   protector: -1

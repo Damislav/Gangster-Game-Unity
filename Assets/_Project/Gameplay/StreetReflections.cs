@@ -15,6 +15,8 @@ namespace Rossi.Gameplay
         [SerializeField, Tooltip("Distance in metres at which a probe becomes half as urgent."), Min(1)] private float reach = 25;
 
         private float[] shown;                      // hour on the clock when each probe was last requested
+        private float[] taken;                      // camera exposure at that moment
+        private float[] strength;                   // brightness of each probe as authored
         private float rest;
         private const int FirstRound = 8;           // frames between updates until every probe has an image
         private int wait;
@@ -26,10 +28,25 @@ namespace Rossi.Gameplay
         {
             shown = new float[probes.Length];
             System.Array.Fill(shown, -1);
+            taken = new float[probes.Length];
+            strength = System.Array.ConvertAll(probes, probe => probe.multiplier);
         }
 
-        /// <summary>Refresh at most one outdated probe, close ones first. Called every frame with the game clock.</summary>
-        public void Follow(float hour, Vector3 focus)
+        /// <summary>Keep all probes in step with the evening. Called every frame.</summary>
+        /// <param name="hour">Hour on the game clock.</param>
+        /// <param name="exposure">Camera exposure at that hour, in EV.</param>
+        /// <param name="focus">Point the player looks at.</param>
+        public void Follow(float hour, float exposure, Vector3 focus)
+        {
+            Renew(hour, exposure, focus);
+            // At dusk the light halves within minutes. An image from before would shine in the puddles and then jump when its turn comes,
+            // so it fades with the evening. The camera exposure follows that light and tells how much is gone.
+            for (int i = 0; i < probes.Length; i++)
+                if (shown[i] >= 0) probes[i].multiplier = strength[i] * Mathf.Pow(2, exposure - taken[i]);
+        }
+
+        // At most one outdated probe, close ones first.
+        private void Renew(float hour, float exposure, Vector3 focus)
         {
             rest -= Time.unscaledDeltaTime;
             wait--;
@@ -39,7 +56,7 @@ namespace Rossi.Gameplay
             {
                 if (shown[i] < 0)
                 {
-                    if (wait <= 0) Refresh(i, hour);
+                    if (wait <= 0) Refresh(i, hour, exposure);
                     return;
                 }
                 float age = Mathf.Abs(hour - shown[i]);
@@ -49,12 +66,13 @@ namespace Rossi.Gameplay
                 most = urgency;
                 pick = i;
             }
-            if (pick >= 0 && rest <= 0) Refresh(pick, hour);
+            if (pick >= 0 && rest <= 0) Refresh(pick, hour, exposure);
         }
 
-        private void Refresh(int probe, float hour)
+        private void Refresh(int probe, float hour, float exposure)
         {
             shown[probe] = hour;
+            taken[probe] = exposure;
             probes[probe].RequestRenderNextUpdate();
             rest = spacing;
             wait = FirstRound;

@@ -4,7 +4,7 @@ using Rossi.Data;
 namespace Rossi.Bridge
 {
     /// <summary>Builds simulation records without sharing any Unity objects with the engine-free assembly.</summary>
-    public static class CatalogBaker
+    public static partial class CatalogBaker
     {
         /// <summary>Reads all values once. Scene objects are never accessed by the simulation tick.</summary>
         /// <param name="config">Scenario values from the Inspector.</param>
@@ -72,6 +72,9 @@ namespace Rossi.Bridge
             if (phones is { Length: > 0 }) simulation.EnableEmergency(Services(config, phones));
             if (config.underworld && shops is { Length: > 0 }) simulation.EnableJobs(Underworld(config, shops));
             if (simulation.Jobs != null && houses is { Length: > 0 }) simulation.EnableResidents(Neighbours(config, sites, houses));
+            if (config.economy && simulation.Jobs != null) simulation.EnableEconomy(Goods(config, fronts, shops));
+            // The first prototype scene has no shops and no street grid, so nobody could drive there.
+            if (config.garage && simulation.Jobs != null) simulation.EnableCars(Garage(config));
             simulation.Clock.SetSpeed(config.initialSpeed);
             return simulation;
         }

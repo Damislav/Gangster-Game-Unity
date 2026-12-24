@@ -28,6 +28,7 @@ namespace Rossi.Gameplay
         [Tooltip("Ambient cars.")] public Traffic traffic;
         [Tooltip("Streetcars, elevated trains and mail planes.")] public RailService rails;
         [Tooltip("Freight, police and ambulance.")] public StreetServices services;
+        [Tooltip("Cars of the families and everybody in them.")] public FamilyCars cars;
         [Tooltip("Civilians.")] public Crowd crowd;
         [Tooltip("Meeting at the trattoria.")] public SitDownScene table;
         [Tooltip("Keepers, explosions, fires and boarded windows.")] public JobStage stage;
@@ -133,7 +134,9 @@ namespace Rossi.Gameplay
         // and the first prototype scene still runs without them.
         private void Start()
         {
+            if(Sim.CarBook!=null)Sim.CarBook.Standing=ParkedCars();      // before the street grid opens, so nobody parks inside another car
             if(services)services.Open(this);
+            if(cars)cars.Open(this);
             if(crowd)crowd.Open(this,art,wardrobe);
             if(table)table.Open(this,art,wardrobe);
             if(stage)stage.Open(this,art,wardrobe);
@@ -152,6 +155,28 @@ namespace Rossi.Gameplay
             if(blood)blood.Configure(choices);
         }
 
+        // Middle of every parked car of the scene. The simulation knows only the ones used as cover.
+        private Point[] ParkedCars()
+        {
+            var places=new System.Collections.Generic.List<Point>();
+            if(parkedGroups!=null)
+                foreach(var group in parkedGroups)
+                    if(group)foreach(Transform car in group)places.Add(new Point(car.position.x,car.position.z));
+            return places.ToArray();
+        }
+
+        // Wide enough for an open door and whoever stands in it, so the picture never cuts into them.
+        private const float FamilyCarMargin=.6f;
+
+        /// <summary>The close camera also looks through a car that is delivered during the game.</summary>
+        internal void Watch(Transform vehicle)=>nearVehicles.Add(vehicle,FamilyCarMargin);
+
+        /// <summary>People in a car, boarding or leaving it are seen or left out together with it.</summary>
+        internal void Veil(int member,Transform car)=>motionRigs[member].Veil(Hidden(car));
+
+        /// <summary>Whether the camera is in a car, so that the car is left out of the picture.</summary>
+        internal bool Hidden(Transform car)=>car && nearVehicles.Hides(car);
+
         // Every road user is listed first, then everyone reacts to the same picture of the street.
         private void MoveCity(float dt)
         {
@@ -163,12 +188,14 @@ namespace Rossi.Gameplay
                 users.Clear();
                 traffic.Announce();
                 if(services)services.Announce(users);
+                if(cars)cars.Announce(users);
                 if(crowd)crowd.Announce(users);
                 if(rails)rails.Announce(users);
                 traffic.Drive(dt,dusk);
             }
             if(crowd)crowd.Walk(Sim,dt,distance<45);
             if(stage)stage.Draw(dt);
+            if(cars)cars.Draw(dt,dusk);
             if(medics)medics.Draw(dt);
         }
 
@@ -207,6 +234,7 @@ namespace Rossi.Gameplay
             if(Sim.Result!=Outcome.Playing&&!Books)ToggleLedger();
             PositionCamera(dt);
             SyncActors(dt);
+            if(cars)cars.Veil();                    // the camera has decided which cars it looks through
             MoveCity(Time.deltaTime);
             float motion=Sim.Clock.Speed==0?0:Min(dt,.05f);
             weatherTime+=motion;

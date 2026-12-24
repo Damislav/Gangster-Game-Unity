@@ -99,7 +99,7 @@ namespace Rossi.Gameplay
             return hit;
         }
 
-        private int Ground(Ray ray) => territory && OnGround(ray, out var at) ? territory.At(at) : -1;
+        private int Ground(Ray ray) => territory ? territory.At(ray) : -1;
 
         // ---------------------------------------------------------------- targets
         /// <summary>Aim the next job at a soldier of any family.</summary>
@@ -134,7 +134,7 @@ namespace Rossi.Gameplay
         {
             Aim.Person => Sim.Crew[Who].Nickname,
             Aim.Resident => Sim.Residents[Who].Name,
-            Aim.Truck => "the delivery for " + Sim.Catalog[Sim.Trucks[Who].Destination].Name,
+            Aim.Truck => "the delivery for " + Sim.PlaceName(Sim.Trucks[Who].Destination),
             _ => Sim.PlaceName(Mark)
         };
 

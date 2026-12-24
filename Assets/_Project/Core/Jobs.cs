@@ -366,7 +366,7 @@ namespace MafiaSim.Core
             {
                 case JobKind.Threaten: Tell(family, mark, target.Keeper + " understood the message.", "Somebody threatened " + target.Keeper + "."); break;
                 case JobKind.BeatUp: Injure(ref target); HurtKeeper(mark, KeeperDamage, false); Tell(family, mark, target.Keeper + " took a beating and will think twice.", target.Keeper + " was beaten up."); break;
-                case JobKind.Vandalize: Tell(family, mark, target.Name + " is full of broken glass.", target.Name + " was smashed up."); break;
+                case JobKind.Vandalize: Ruin(mark); Tell(family, mark, target.Name + " is full of broken glass.", target.Name + " was smashed up."); break;
                 case JobKind.Extort: target.Protector = family; Tell(family, mark, target.Name + " now pays us $" + target.Fee + " for protection.", target.Name + " pays somebody else now."); break;
                 case JobKind.Bribe: BuySilence(family, mark); break;
                 case JobKind.Raid: Rob(family, mark, job.Payout); break;
@@ -405,6 +405,7 @@ namespace MafiaSim.Core
 
         private void Rob(int family, int mark, int payout)
         {
+            payout += Plunder(mark, family);
             Families[family].Dirty += payout;
             bool crate = mark < Catalog.Length && Catalog[mark].Kind == Site.Warehouse && Roll(45);
             if (crate) Stores[family].Guns++;
@@ -415,7 +416,7 @@ namespace MafiaSim.Core
         private void Loot(int site, int family)
         {
             int owner = Buildings[site].Owner;
-            int cash = Buildings[site].Till + Jobs.Jobs[(int)JobKind.Raid].Payout;
+            int cash = Buildings[site].Till + Jobs.Jobs[(int)JobKind.Raid].Payout + Plunder(site, family);
             Families[family].Dirty += cash;
             Families[family].Respect += Jobs.Jobs[(int)JobKind.Raid].Respect;
             Buildings[site].Till = 0;
@@ -494,13 +495,15 @@ namespace MafiaSim.Core
             target.ClosedUntil = (int)Clock.Ticks + Jobs.Jobs[(int)JobKind.Bomb].CloseTicks;
             target.BurningUntil = (int)Clock.Ticks + Rules.Frequency * 20;
             if (mark < Catalog.Length) Buildings[mark].Till = Buildings[mark].InputStock = Buildings[mark].OutputStock = 0;
+            Ruin(mark);
             for (int i = 0; i < Crew.Length; i++)
-                if (Crew[i].Condition == Condition.Active && Crew[i].Location.Distance(target.Door) < Jobs.BlastRadius) Hurt(i, Jobs.BlastDamage);
+                if (Crew[i].Condition == Condition.Active && RideOf(i) < 0 && Crew[i].Location.Distance(target.Door) < Jobs.BlastRadius) Hurt(i, Jobs.BlastDamage);
             if (target.State == KeeperState.Fine)
             {
                 Injure(ref target);
                 HurtKeeper(mark, Jobs.BlastDamage, false);
             }
+            BlastCars(target.Door, Jobs.BlastRadius, Jobs.BlastDamage, family);
             if (town != null) Scare(target.Door, town.Hearing);
             Alarm(mark, family, -1, JobKind.Bomb, KeeperOf(mark), target.Door);
             Tell(family, mark, target.Name + " blew up. They heard it in Brooklyn.", "A bomb tore through " + target.Name + "!");
@@ -512,6 +515,7 @@ namespace MafiaSim.Core
             Stores[family].Petrol--;
             target.BurningUntil = (int)Clock.Ticks + Math.Min(ticks, Rules.Frequency * 30);
             if (mark < Catalog.Length) Buildings[mark].InputStock = Buildings[mark].OutputStock = 0;
+            Ruin(mark);
             Tell(family, mark, target.Name + " is on fire.", target.Name + " is burning!");
         }
 
@@ -661,6 +665,7 @@ namespace MafiaSim.Core
         // A violent family burns what pays its enemy.
         private bool Strike(int member, int family, int smuggler)
         {
+            if (Economy != null) return Starve(member, family, smuggler);
             for (int m = Catalog.Length; m < Marks.Length; m++)
             {
                 int enemy = Marks[m].Protector;
@@ -670,6 +675,16 @@ namespace MafiaSim.Core
                     StartJob(member, JobKind.Vandalize, m) == Obstacle.None;
             }
             return false;
+        }
+
+        // With a goods economy the fire goes where it hurts: to the supplier of the enemy's shops.
+        private bool Starve(int member, int family, int smuggler)
+        {
+            int target = BestFire(family);
+            if (target < 0) return false;
+            if (StartJob(member, JobKind.Torch, target) == Obstacle.None) return true;
+            return smuggler >= 0 && Purse(family) > War.Fee * 2 && Stores[family].Petrol < 1 && StartJob(member, JobKind.BuyPetrol, smuggler) == Obstacle.None ||
+                StartJob(member, JobKind.Vandalize, target) == Obstacle.None;
         }
 
         private int Idle(int family, bool gun = false)
@@ -701,7 +716,7 @@ namespace MafiaSim.Core
             {
                 if (Marks[m].Kind == MarkKind.Smuggler || Marks[m].Protector == family || Shut(m) || Marks[m].State is KeeperState.Dead or KeeperState.Held) continue;
                 if (Marks[m].Protector >= 0 && AtPeace(family, Marks[m].Protector)) continue;
-                int work = FearNeeded(m, family) - Fear(m, family) + (int)Marks[m].Door.Distance(Catalog[Crew[family * PlayerCount].Home].Door) / 4;
+                int work = FearNeeded(m, family) - Fear(m, family) + (int)Marks[m].Door.Distance(Catalog[Crew[family * PlayerCount].Home].Door) / 4 - (Economy == null ? 0 : Appetite(family, m));
                 if (work < easiest) { easiest = work; best = m; }
             }
             return best;

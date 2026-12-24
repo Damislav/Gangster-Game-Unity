@@ -57,6 +57,14 @@ namespace Rossi.Editor
             new("Burlap", 0xb89a6c, .12f, map: "Wool", metres: .25f), new("CarpetRed", 0x6d1c1e, .14f, map: "Wool", metres: .25f), new("CarpetGold", 0xa57b35, .16f, map: "Wool", metres: .25f),
             new("Fabric", 0x6b5a48, .18f, map: "Wool", metres: .25f), new("LinenWhite", 0xece5d6, .22f), new("LinenBlue", 0x4c6d8e, .22f), new("LinenRed", 0xa02a22, .24f),
             new("GoodsRed", 0xb32a1c, .58f), new("GoodsGreen", 0x4a7a34, .52f), new("GoodsAmber", 0xd98f2b, .52f), new("GoodsCream", 0xe3d4ae, .42f), new("EnamelWhite", 0xe6e4dc, .82f),
+            // The mixed street: painted signs, sheet metal, slates, stucco and coloured roofs.
+            new("Signs", 0xffffff, .42f, map: "Signs", nits: 5), new("WallAds", 0xe6dfd2, .16f, map: "WallAds"), new("Panes", 0xffffff, map: "Panes", nits: 6),
+            new("Corrugated", 0xffffff, map: "Corrugated", metres: 2.4f), new("Slate", 0x7f8894, map: "Slate", metres: 2), new("Verdigris", 0x5f9482, .34f, map: "Paint"),
+            new("Gravel", 0xffffff, map: "Gravel", metres: 6), new("Gravel Red", 0xb5705a, map: "Gravel", metres: 6), new("Gravel Green", 0x7f9880, map: "Gravel", metres: 6),
+            new("Brownstone", 0xa8705a, map: "Limestone", metres: 2.4f), new("Stucco Cream", 0xe9d9b4, .2f, map: "Plaster", metres: 3), new("Stucco Rose", 0xc98f74, .2f, map: "Plaster", metres: 3),
+            new("Glazed White", 0xe8e6dc, .82f, map: "Paint"), new("Black Glass", 0x0b0d10, .94f), new("Coal", 0x131315, .55f, map: "Gravel", metres: 6),
+            new("Cornice Brown", 0x54392b, .45f, map: "Paint"), new("Cornice Cream", 0xb3a684, .45f, map: "Paint"), new("Trim Cream", 0xc4b894, .5f, map: "Paint"),
+            new("Trim Navy", 0x2a4266, .5f, map: "Paint"), new("Trim Oxblood", 0x5a2320, .5f, map: "Paint"),
             // Vehicles.
             new("Lacquer", 0x0b0c0f, .90f, .1f), new("Lacquer Burgundy", 0x3f0d12, .90f, .1f), new("Lacquer Bottle", 0x0e2a20, .90f, .1f), new("Lacquer Navy", 0x0f1c33, .90f, .1f),
             new("Lacquer Cream", 0xcdbb92, .86f), new("Lacquer Taxi", 0xe0a012, .86f), new("Lacquer White", 0xdedbd0, .86f), new("Lacquer2", 0x1b1714, .88f, .1f),
@@ -101,6 +109,7 @@ namespace Rossi.Editor
             if (f.Map != null) Dress(m, f);
             if (f.Nits > 0) Light(m, f, tint);
             if (f.Alpha < 1) Glaze(m);
+            if (f.Map == "WallAds") Wear(m);
             HDMaterial.ValidateMaterial(m);
             return m;
         }
@@ -145,6 +154,13 @@ namespace Rossi.Editor
             m.SetFloat("_EnableBlendModePreserveSpecularLighting", 1);
             m.SetFloat("_DoubleSidedEnable", 1);
             m.SetFloat("_ReceivesSSRTransparent", 0);
+        }
+
+        // Worn paint: the brick shows where the texture has no paint left.
+        private static void Wear(Material m)
+        {
+            m.SetFloat("_AlphaCutoffEnable", 1);
+            m.SetFloat("_AlphaCutoff", .5f);
         }
 
         /// <summary>Point every imported slot at the library. Reports slots without a matching material.</summary>

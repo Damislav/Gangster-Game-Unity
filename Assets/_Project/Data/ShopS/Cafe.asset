@@ -17,5 +17,8 @@ MonoBehaviour:
   keeper: Mimi Esposito
   trade: cafe owner
   look: 7
+  business: {fileID: 11400000, guid: 6b1378507a8bfd44b8c77fc33676099d, type: 2}
+  flats: 6
   nerve: 30
   fee: 15
+  protector: -1

@@ -37,7 +37,14 @@ namespace Rossi.Gameplay
         /// <summary>Assign services from the authoring tool.</summary>
         public void Wire(RailLine[] services) => lines = services;
 
-        // Only services on the road. The elevated trains never meet the camera.
+        // Trains on the elevated railway. They are left out of the picture together with their deck. The mail plane flies far above it.
+        internal System.Collections.Generic.IEnumerable<Transform> Overhead()
+        {
+            foreach (var line in lines)
+                if (!line.onRoad && line.start.y is > 2 and < 12) foreach (var car in line.cars) yield return car;
+        }
+
+        // Only services on the road. The elevated trains belong to the overpass.
         internal void List(NearVehicles list)
         {
             foreach (var line in lines)

@@ -1,20 +1,19 @@
-/* Design tokens and shared controls: obsidian panels, burnished gold lines, cream ledger paper. */
+/* Materials, type and controls of the back office of 1931.
+   Walnut, leather and brass are things to press. Paper is something to read. Reference size is 1600 x 900. */
 #city {
-    --gold: #c9a45a;
-    --gold-bright: #efd18c;
-    --gold-dim: rgba(201, 164, 90, 0.38);
-    --paper: #f2e7cf;
-    --muted: #b9ab90;
-    --obsidian: rgba(11, 12, 14, 0.93);
-    --raised: rgba(255, 238, 205, 0.065);
-    --hover: rgba(239, 209, 140, 0.20);
-    --green: #8fbf86;
-    --red: #e2705a;
-    --ink: #2b2118;
-    --ink-soft: #6a5640;
-    --sheet: #e9dcbf;
+    --brass: #c49a4c;
+    --brass-bright: #edd08c;
+    --cream: #f3e6c8;
+    --cream-dim: #cdb992;
+    --ink: #251a14;
+    --ink-soft: #5b4634;
+    --ink-line: rgba(70, 48, 24, 0.32);
+    --stamp: #a3271d;
+    --alert: #8f1f16;
+    --good: #2f6b43;
+    --amber: #ffc94f;
     flex-grow: 1;
-    color: var(--paper);
+    color: var(--cream);
     font-size: 15px;
 }
 #city Label { padding: 0; margin: 0; }
@@ -22,111 +21,155 @@
 #city .top { align-items: flex-start; }
 #city .between { justify-content: space-between; }
 #city .grow { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
-#city .surface {
-    background-color: var(--obsidian);
-    border-width: 1px;
-    border-color: var(--gold-dim);
-    border-top-color: var(--gold);
-    padding: 12px 14px;
-}
+
+/* Materials. The tiles are twice as large as shown, so they stay sharp at 4K. */
+#city .walnut { background-color: #2a1910; background-image: url("Textures/walnut.png"); background-size: 512px 256px; background-repeat: repeat repeat; }
+#city .leather { background-color: #461614; background-image: url("Textures/leather.png"); background-size: 256px 256px; background-repeat: repeat repeat; }
+#city .paper, #city .sheet { background-color: #ece0c4; background-image: url("Textures/card.png"); background-size: 512px 512px; background-repeat: repeat repeat; color: var(--ink); border-width: 1px; border-color: rgba(60, 38, 16, 0.55); border-bottom-width: 3px; border-bottom-color: rgba(46, 28, 12, 0.72); border-right-width: 2px; }
+#city .ledgerPaper, #city .book { background-color: #dde3c9; background-image: url("Textures/ledger.png"); }
+#city .manila, #city .folder { background-color: #d5b987; background-image: url("Textures/manila.png"); background-size: 512px 512px; background-repeat: repeat repeat; }
+#city .frame, #city .moulding { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-slice-left: 96; -unity-slice-right: 96; -unity-slice-top: 96; -unity-slice-bottom: 96; -unity-slice-scale: 0.3333px; }
+#city .frame { background-image: url("Textures/frame.png"); }
+#city .moulding { background-image: url("Textures/chart.png"); }
+#city .clip { position: absolute; left: 14px; top: -13px; width: 20px; height: 49px; background-image: url("Textures/clip.png"); }
+#city .rule { height: 12px; margin: 4px 0 10px 0; background-image: url("Textures/rule.png"); background-size: 100% 100%; -unity-background-image-tint-color: #8a3a2e; }
+#city .stamp { color: var(--stamp); -unity-text-align: middle-center; padding: 10px 22px; font-size: 24px; letter-spacing: 2px; background-image: url("Textures/stamp.png"); background-size: 100% 100%; -unity-background-image-tint-color: var(--stamp); opacity: 0.86; }
+
+/* Whatever arrives or leaves does so with a short slide. The class "away" is the start and the end of it. */
+#city .slide { transition-property: opacity, translate; transition-duration: 150ms; transition-timing-function: ease-out; }
+#city .slide.away { opacity: 0; translate: 0 9px; }
+#city .side.away, #city #clipping.away { translate: 14px 0; }
 
 /* Type */
-#city .title { font-size: 23px; letter-spacing: 2.4px; color: var(--paper); }
-#city .subtitle { font-size: 20px; letter-spacing: .6px; color: var(--paper); }
-#city .heading { font-size: 14px; letter-spacing: 2.6px; color: var(--gold-bright); margin-bottom: 8px; }
-#city .caption { font-size: 12px; letter-spacing: 1px; color: var(--muted); }
-#city .bright { color: var(--gold-bright); }
-#city .dim { color: rgba(185, 171, 144, 0.7); }
-#city .copy { font-size: 15px; white-space: normal; color: #e3d8c1; }
-#city .figure { font-size: 22px; color: var(--paper); }
-#city .figure.small { font-size: 16px; }
-#city .good { color: var(--green); }
+#city .headline { font-size: 25px; letter-spacing: 0.3px; }
+#city .subtitle { font-size: 19px; }
+#city .figure { font-size: 21px; }
+#city .caption { font-size: 12px; color: var(--cream-dim); }
+#city .copy { font-size: 14px; white-space: normal; }
+#city .paper .caption, #city .sheet .caption { color: var(--ink-soft); }
+#city .typed { font-size: 13px; }
 
-/* Controls */
+/* Controls on wood and leather */
 #city Button {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    color: var(--paper);
-    background-color: var(--raised);
+    color: var(--cream);
+    background-color: rgba(20, 10, 5, 0.45);
     background-image: none;
     border-width: 1px;
-    border-color: rgba(201, 164, 90, 0.30);
+    border-color: rgba(196, 154, 76, 0.50);
     border-radius: 2px;
-    margin: 2px;
-    padding: 4px 9px;
+    margin: 0 3px;
+    padding: 3px 10px;
     min-height: 32px;
-    font-size: 15px;
+    font-size: 14px;
     transition-property: background-color, border-color, color;
     transition-duration: 120ms;
 }
-#city Button:hover { background-color: var(--hover); border-color: var(--gold); }
-#city Button:active { background-color: var(--gold); color: #15120d; }
-#city Button.chosen { background-color: rgba(201, 164, 90, 0.92); border-color: var(--gold-bright); color: #15120d; }
-#city Button.primary { background-color: rgba(201, 164, 90, 0.24); border-color: var(--gold); }
-#city Button.primary:hover { background-color: rgba(201, 164, 90, 0.45); }
-#city Button.danger { border-color: rgba(226, 112, 90, 0.6); }
-#city Button.danger:hover { background-color: rgba(226, 112, 90, 0.28); border-color: var(--red); }
-#city Button:disabled { opacity: 0.38; }
-#city Button.square { width: 36px; height: 36px; padding: 0; }
-#city .segments Button { flex-grow: 1; flex-basis: 0; min-height: 28px; margin: 0 1px; }
-#city .key {
-    font-size: 12px;
-    color: var(--gold-bright);
-    border-width: 1px;
-    border-color: var(--gold-dim);
-    border-radius: 2px;
-    padding: 0 5px;
-    margin-left: 7px;
-}
-#city Button.chosen .key { color: #15120d; border-color: rgba(21, 18, 13, 0.5); }
-#city .gauge { height: 5px; background-color: rgba(255, 238, 205, 0.12); margin-top: 5px; overflow: hidden; }
-#city .level { height: 5px; width: 0; background-color: var(--gold); transition-property: width; transition-duration: 260ms; }
-#city .level.green { background-color: var(--green); }
-#city .level.red { background-color: var(--red); }
+#city Button:hover { background-color: rgba(196, 154, 76, 0.32); border-color: var(--brass-bright); }
+#city Button:active { background-color: var(--brass); color: #1b0f07; }
+#city Button.chosen { background-color: #cfa75a; border-color: #f4dfa6; color: #1f1208; }
+#city Button.chosen .icon { -unity-background-image-tint-color: #1f1208; }
+#city Button.chosen .key { color: #1f1208; border-color: rgba(31, 18, 8, 0.45); }
+#city Button.danger { border-color: rgba(230, 110, 85, 0.7); }
+#city Button.danger:hover { background-color: rgba(190, 50, 30, 0.45); }
+#city Button.primary, #city Button.seal { background-color: #c69c4e; border-color: #f0d593; border-bottom-width: 3px; border-bottom-color: #75521f; color: #1f1208; font-size: 16px; }
+#city Button.primary:hover, #city Button.seal:hover { background-color: #e2bd70; }
+#city Button.seal .icon { -unity-background-image-tint-color: #1f1208; }
+#city Button.seal .key { color: #1f1208; border-color: rgba(31, 18, 8, 0.45); }
+#city Button.plain { background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); }
+#city Button.plain:hover { background-color: rgba(196, 154, 76, 0.25); }
+#city Button.plain.chosen { background-color: #cfa75a; }
+#city Button:disabled { opacity: 0.42; }
+#city Button.square { width: 34px; height: 34px; padding: 0; margin: 0 1px; }
+#city .segments Button { flex-grow: 1; flex-basis: 0; margin: 0; border-radius: 0; }
+#city .key { font-size: 12px; color: var(--brass-bright); border-width: 1px; border-color: rgba(196, 154, 76, 0.45); border-radius: 2px; padding: 0 4px; margin-left: 7px; }
 
-/* Icons. SVG shapes are white and take the tint of their place. */
-#city .icon { width: 20px; height: 20px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: var(--gold-bright); }
-#city .icon.large { width: 38px; height: 38px; margin-right: 14px; }
-#city Button.chosen .icon { -unity-background-image-tint-color: #15120d; }
+/* Controls on paper */
+#city .paper Button, #city .sheet Button, #city .folder Button { color: var(--ink); background-color: rgba(90, 60, 25, 0.10); border-color: rgba(70, 48, 24, 0.55); }
+#city .paper Button:hover, #city .sheet Button:hover, #city .folder Button:hover { background-color: rgba(90, 60, 25, 0.24); border-color: var(--ink); }
+#city .paper Button.primary, #city .paper Button.seal, #city .sheet Button.seal { color: var(--cream); background-color: #6a211b; border-color: #8f3a2f; border-bottom-color: #34100c; }
+#city .paper Button.primary:hover, #city .paper Button.seal:hover, #city .sheet Button.seal:hover { background-color: #8a2e25; }
+#city .paper Button.seal .key { color: var(--cream); border-color: rgba(243, 230, 200, 0.5); }
+#city .sheet Button.chosen, #city .paper Button.chosen { color: var(--cream); background-color: #4a3623; border-color: #2c1e10; }
+#city .paper .icon, #city .sheet .icon, #city .folder .icon { -unity-background-image-tint-color: #4a3422; }
+#city Button.cross, #city .paper Button.cross { position: absolute; right: 7px; top: 7px; width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0; font-size: 18px; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0); }
+
+/* Meters */
+#city .gauge { height: 5px; background-color: rgba(255, 238, 205, 0.16); margin: 4px 0; }
+#city .paper .gauge, #city .sheet .gauge { background-color: rgba(70, 48, 24, 0.20); }
+#city .level { height: 5px; width: 0; background-color: var(--brass); transition-property: width; transition-duration: 260ms; }
+#city .level.green { background-color: #7fb283; }
+#city .level.red { background-color: #cf4a36; }
+#city .paper .level.red { background-color: var(--stamp); }
+#city .notch { position: absolute; top: -3px; width: 2px; height: 11px; background-color: var(--ink); }
+
+/* Icons. The shapes are white and take the tint of the place where they stand. */
+#city .icon { width: 20px; height: 20px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: var(--brass-bright); }
+#city .icon.large { width: 34px; height: 34px; margin-right: 12px; }
+#city .icon.ambulance { background-image: url("Icons/ambulance.svg"); }
+#city .icon.armoury { background-image: url("Icons/armoury.svg"); }
+#city .icon.attack { background-image: url("Icons/attack.svg"); }
+#city .icon.barrel { background-image: url("Icons/barrel.svg"); }
+#city .icon.bat { background-image: url("Icons/bat.svg"); }
+#city .icon.bomb { background-image: url("Icons/bomb.svg"); }
+#city .icon.bottle { background-image: url("Icons/bottle.svg"); }
+#city .icon.bread { background-image: url("Icons/bread.svg"); }
+#city .icon.button { background-image: url("Icons/button.svg"); }
+#city .icon.camera { background-image: url("Icons/camera.svg"); }
+#city .icon.car { background-image: url("Icons/car.svg"); }
 #city .icon.cash { background-image: url("Icons/cash.svg"); }
-#city .icon.dirty { background-image: url("Icons/dirty.svg"); }
-#city .icon.respect { background-image: url("Icons/respect.svg"); }
-#city .icon.turf { background-image: url("Icons/turf.svg"); }
-#city .icon.heat { background-image: url("Icons/heat.svg"); }
-#city .icon.take { background-image: url("Icons/take.svg"); }
-#city .icon.operate { background-image: url("Icons/operate.svg"); }
-#city .icon.guard { background-image: url("Icons/guard.svg"); }
+#city .icon.chair { background-image: url("Icons/chair.svg"); }
+#city .icon.cloth { background-image: url("Icons/cloth.svg"); }
+#city .icon.coal { background-image: url("Icons/coal.svg"); }
+#city .icon.coffee { background-image: url("Icons/coffee.svg"); }
+#city .icon.coin { background-image: url("Icons/coin.svg"); }
 #city .icon.collect { background-image: url("Icons/collect.svg"); }
 #city .icon.cover { background-image: url("Icons/cover.svg"); }
-#city .icon.line { background-image: url("Icons/line.svg"); }
+#city .icon.crate { background-image: url("Icons/crate.svg"); }
+#city .icon.dirty { background-image: url("Icons/dirty.svg"); }
+#city .icon.file { background-image: url("Icons/file.svg"); }
+#city .icon.fist { background-image: url("Icons/fist.svg"); }
+#city .icon.flame { background-image: url("Icons/flame.svg"); }
 #city .icon.flank { background-image: url("Icons/flank.svg"); }
+#city .icon.flats { background-image: url("Icons/flats.svg"); }
+#city .icon.flour { background-image: url("Icons/flour.svg"); }
+#city .icon.gear { background-image: url("Icons/gear.svg"); }
+#city .icon.grain { background-image: url("Icons/grain.svg"); }
+#city .icon.guard { background-image: url("Icons/guard.svg"); }
+#city .icon.gun { background-image: url("Icons/gun.svg"); }
+#city .icon.heat { background-image: url("Icons/heat.svg"); }
+#city .icon.jobs { background-image: url("Icons/jobs.svg"); }
+#city .icon.key { background-image: url("Icons/key.svg"); }
+#city .icon.leaf { background-image: url("Icons/leaf.svg"); }
+#city .icon.leave { background-image: url("Icons/leave.svg"); }
+#city .icon.ledger { background-image: url("Icons/ledger.svg"); }
+#city .icon.line { background-image: url("Icons/line.svg"); }
+#city .icon.map { background-image: url("Icons/map.svg"); }
+#city .icon.mask { background-image: url("Icons/mask.svg"); }
+#city .icon.meat { background-image: url("Icons/meat.svg"); }
 #city .icon.medic { background-image: url("Icons/medic.svg"); }
-#city .icon.camera { background-image: url("Icons/camera.svg"); }
-#city .icon.talk { background-image: url("Icons/talk.svg"); }
+#city .icon.medicine { background-image: url("Icons/medicine.svg"); }
+#city .icon.milk { background-image: url("Icons/milk.svg"); }
+#city .icon.minus { background-image: url("Icons/minus.svg"); }
+#city .icon.news { background-image: url("Icons/news.svg"); }
+#city .icon.operate { background-image: url("Icons/operate.svg"); }
+#city .icon.paper { background-image: url("Icons/paper.svg"); }
+#city .icon.people { background-image: url("Icons/people.svg"); }
+#city .icon.petrol { background-image: url("Icons/petrol.svg"); }
 #city .icon.phone { background-image: url("Icons/phone.svg"); }
 #city .icon.police { background-image: url("Icons/police.svg"); }
-#city .icon.ambulance { background-image: url("Icons/ambulance.svg"); }
-#city .icon.ledger { background-image: url("Icons/ledger.svg"); }
-#city .icon.gear { background-image: url("Icons/gear.svg"); }
-#city .icon.file { background-image: url("Icons/file.svg"); }
-#city .icon.jobs { background-image: url("Icons/jobs.svg"); }
-#city .icon.gun { background-image: url("Icons/gun.svg"); }
-#city .icon.bomb { background-image: url("Icons/bomb.svg"); }
-#city .icon.petrol { background-image: url("Icons/petrol.svg"); }
-#city .icon.fist { background-image: url("Icons/fist.svg"); }
-#city .icon.smash { background-image: url("Icons/smash.svg"); }
-#city .icon.bat { background-image: url("Icons/bat.svg"); }
-#city .icon.mask { background-image: url("Icons/mask.svg"); }
+#city .icon.respect { background-image: url("Icons/respect.svg"); }
+#city .icon.shop { background-image: url("Icons/shop.svg"); }
 #city .icon.skull { background-image: url("Icons/skull.svg"); }
-#city .icon.flame { background-image: url("Icons/flame.svg"); }
-#city .icon.chair { background-image: url("Icons/chair.svg"); }
-#city .icon.armoury { background-image: url("Icons/armoury.svg"); }
+#city .icon.smash { background-image: url("Icons/smash.svg"); }
+#city .icon.take { background-image: url("Icons/take.svg"); }
+#city .icon.talk { background-image: url("Icons/talk.svg"); }
 #city .icon.threat { background-image: url("Icons/threat.svg"); }
-#city .icon.unlock { background-image: url("Icons/unlock.svg"); }
 #city .icon.truck { background-image: url("Icons/truck.svg"); }
-#city .icon.map { background-image: url("Icons/map.svg"); }
+#city .icon.turf { background-image: url("Icons/turf.svg"); }
+#city .icon.unlock { background-image: url("Icons/unlock.svg"); }
 #city .icon.view { background-image: url("Icons/view.svg"); }
 #city .icon.witness { background-image: url("Icons/witness.svg"); }
-#city .icon.attack { background-image: url("Icons/attack.svg"); }
-#city .icon.leave { background-image: url("Icons/leave.svg"); }
+#city .icon.wrench { background-image: url("Icons/wrench.svg"); }

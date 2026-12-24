@@ -17,7 +17,7 @@ namespace Rossi.UI
         };
 
         /// <summary>Names of the four categories, a short promise for each, their icon and their style class.</summary>
-        internal static readonly string[] Styles = { "LEGAL", "NON VIOLENT", "MILD VIOLENT", "EXTREME" },
+        internal static readonly string[] Styles = { "Legal", "Non violent", "Mild violent", "Extreme" },
             Promises = { "Nothing to hide", "Words, favours and money", "Fists, bats and broken glass", "Guns, fire and captives" },
             StyleIcons = { "talk", "cash", "fist", "skull" }, StyleClasses = { "legal", "nonviolent", "mildviolent", "extreme" };
 
@@ -71,6 +71,7 @@ namespace Rossi.UI
             Obstacle.SoldOut => "Sold out", Obstacle.NotAfraid => "No fear yet", Obstacle.NeedsCaptive => "No captive", Obstacle.HoldingFire => "Holding fire",
             Obstacle.Truce => "Truce", Obstacle.AlreadyPays => "Pays us", Obstacle.Closed => "Closed", Obstacle.Contested => "Fight there", Obstacle.SomebodyElse => "On the way",
             Obstacle.Unavailable => "Nobody free", Obstacle.OwnBusiness => "Ours", Obstacle.OwnPeople => "Ours",
+            Obstacle.NoCar => "No car", Obstacle.CarTaken => "Car is taken", Obstacle.GarageFull => "No room",
             _ => "No target"
         };
     }

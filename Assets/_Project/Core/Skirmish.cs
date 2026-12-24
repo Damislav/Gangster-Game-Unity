@@ -163,7 +163,7 @@ namespace MafiaSim.Core
         {
             if (Ready(member, site)) return true;
             ref var actor = ref Crew[member];
-            return Maneuvers && actor.Destination == site && actor.Travelling && actor.Condition == Condition.Active && actor.Order is Order.Takeover or Order.Guard &&
+            return Maneuvers && RideOf(member) < 0 && actor.Destination == site && actor.Travelling && actor.Condition == Condition.Active && actor.Order is Order.Takeover or Order.Guard &&
                 actor.Destination == site && actor.Location.Distance(Catalog[site].Door) < 10;
         }
 
@@ -294,7 +294,9 @@ namespace MafiaSim.Core
         }
 
         // The way to a goal that does not lead through a parked car or a stack of crates.
-        private Point Around(Point from, Point to)
+        private Point Around(Point from, Point to) => Cars == null || Motions == null ? AroundCover(from, to) : RoundVehicles(from, AroundCover(from, to));
+
+        private Point AroundCover(Point from, Point to)
         {
             if (!Maneuvers) return to;
             float nearest = 2;

@@ -32,6 +32,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Brick Ochre
+    second: {fileID: 2100000, guid: 2be80a0491043664dbcc00b1e0337cd7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Canvas
     second: {fileID: 2100000, guid: 1ae02d71a8ec5b646a0c271bba261e1c, type: 2}
   - first:
@@ -67,6 +72,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Gravel
+    second: {fileID: 2100000, guid: 452ee5923b3e51c4ba38e3e16655838c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Iron
     second: {fileID: 2100000, guid: b55e03d15a4419841a09f0d3e5fd9cc5, type: 2}
   - first:
@@ -79,6 +89,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Limestone
     second: {fileID: 2100000, guid: 652341bdae6dfa8438b7b182a8acad27, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LinenWhite
+    second: {fileID: 2100000, guid: e6e48e1de79f96b40831df7c8022b129, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

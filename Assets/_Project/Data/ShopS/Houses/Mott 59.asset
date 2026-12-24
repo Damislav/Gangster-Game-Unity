@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Mott 59
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 3
-  shopName: Mott Rooming House
+  shopName: Doyle Saloon
   keeper: Patrick Doyle
-  trade: landlord
+  trade: saloon keeper
   look: 12
+  business: {fileID: 11400000, guid: 762daf0738da3cb448eb2edc84622a56, type: 2}
+  flats: 6
   nerve: 44
   fee: 8
   protector: -1

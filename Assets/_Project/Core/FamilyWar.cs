@@ -217,8 +217,8 @@ namespace MafiaSim.Core
                     }
                     if(Challenger[s]==f)busy=true;
                     if(Challenger[s]>=0 || AtPeace(f,shop.Owner))continue;
-                    int value=Catalog[s].Sale-Strength(s,false)*(110-drive);
-                    if(Families[f].Dirty>0 && Catalog[s].WashLimit>0)value+=150;
+                    int value=SiteWorth(f,s)-Strength(s,false)*(110-drive);
+                    if(Families[f].Dirty>0 && Washes(s))value+=150;
                     if(Tactics!=null)
                     {
                         var relation=Relation(f,shop.Owner);

@@ -74,6 +74,16 @@ namespace Rossi.Editor
             return plan;
         }
 
+        /// <summary>Outlines of every house near the district in street metres.</summary>
+        internal static Rect[] Outlines(Transform city, LittleItaly director)
+        {
+            Physics.SyncTransforms();
+            var walls = city.GetComponentsInChildren<Collider>().Where(c => c.bounds.size.y > 5 && c.GetComponentInParent<LODGroup>());
+            var shops = director.fronts.Select(f => f.GetComponentsInChildren<Renderer>(true).Aggregate(new Bounds(f.transform.position, Vector3.zero), (all, part) => { all.Encapsulate(part.bounds); return all; }));
+            return walls.Select(c => c.bounds).Concat(shops).Where(b => Mathf.Abs(b.center.x) < 90 && Mathf.Abs(b.center.z) < 90)
+                .Select(b => new Rect(b.min.x, b.min.z, b.size.x, b.size.z)).ToArray();
+        }
+
         // Right-hand traffic. Mulberry Street stays free for families, freight and the feast, so its lanes are closed to ambient cars.
         private static Traffic Cars(Transform life, TrafficSignals signals)
         {
@@ -156,11 +166,7 @@ namespace Rossi.Editor
         private static CityPlan Plan(Transform city, LittleItaly director)
         {
             var plan = director.gameObject.AddComponent<CityPlan>();
-            Physics.SyncTransforms();
-            var walls = city.GetComponentsInChildren<Collider>().Where(c => c.bounds.size.y > 5 && c.GetComponentInParent<LODGroup>());
-            var shops = director.fronts.Select(f => f.GetComponentsInChildren<Renderer>(true).Aggregate(new Bounds(f.transform.position, Vector3.zero), (all, part) => { all.Encapsulate(part.bounds); return all; }));
-            plan.Measure(walls.Select(c => c.bounds).Concat(shops).Where(b => Mathf.Abs(b.center.x) < 90 && Mathf.Abs(b.center.z) < 90)
-                .Select(b => new Rect(b.min.x, b.min.z, b.size.x, b.size.z)).ToArray());
+            plan.Measure(Outlines(city, director));
             return plan;
         }
 

@@ -54,7 +54,7 @@ namespace MafiaSim.Core
                 for(int j=0;j<route;j++)if(Trucks[j].Source==depot)bay++;
                 var loading=Curb(depot);
                 var origin=new Point(loading.X,loading.Z-bay*5.2f);
-                Trucks[route++] = new Shipment { Source = depot, Destination = i, Location = origin, LoadingBay=origin };
+                Trucks[route++] = new Shipment { Source = depot, Destination = i, Location = origin, LoadingBay=origin, Good = -1 };
             }
             News = "Open the still and the club. Collect the take, then wash it at a shop.";
         }
@@ -139,20 +139,22 @@ namespace MafiaSim.Core
                 }
                 Work(i);
             }
+            if(Cars!=null) DriveCars();
             if(Jobs!=null) UpdateContracts();
             if(War!=null) ResolveBlocks();
             if(Jobs!=null) UpdateMarks();
             if(Residents!=null) LiveOn();
             if(Emergency!=null) Services();
-            for (int i = 0; i < Trucks.Length; i++) Drive(ref Trucks[i]);
+            for (int i = 0; i < Trucks.Length; i++) if(Economy==null) Drive(ref Trucks[i]); else Haulage(i);
             if (Clock.Ticks % Rules.Cycle == 0)
             {
                 for(int f=0;f<Families.Length;f++)
                     Families[f].Heat=Math.Max(0,Families[f].Heat-Cooling(f));
-                for (int i = 0; i < Catalog.Length; i++) Trade(i);
+                if(Economy==null) for (int i = 0; i < Catalog.Length; i++) Trade(i);
                 if(Jobs!=null) CollectProtection();
                 if(Residents!=null) Gossip();
             }
+            if(Economy!=null) TradeGoods();
             for(int f=0;f<Families.Length;f++) Police(f);
             if (Wins(0)) Result = Outcome.Established;
             else if(War!=null&&(Wins(1)||Wins(2))) Result=Outcome.Outmaneuvered;
@@ -170,6 +172,7 @@ namespace MafiaSim.Core
                 return;
             }
             if (Foe(member) >= 0) return;               // a street fight comes before any errand
+            if (Cars != null && Riding(member)) return;     // on the way to the car, in it, or getting out
             if (actor.Travelling)
             {
                 actor.Location = actor.Location.Travel(Around(actor.Location, Route(actor.Location, actor.Goal)), actor.Pace * Clock.Step);
@@ -185,7 +188,7 @@ namespace MafiaSim.Core
             if (actor.Order != Order.Collect) return;
             if (shop.Till > 0)
             {
-                if (Catalog[actor.Destination].Suspicion > 0) Ledger.Dirty += shop.Till;
+                if (DirtyTill(actor.Destination)) Ledger.Dirty += shop.Till;
                 else Ledger.Clean += shop.Till;
                 Ledger.Respect++;
                 if(actor.Family==0)News = "Collection complete. The money is in the family ledger.";

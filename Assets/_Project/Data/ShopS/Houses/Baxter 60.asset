@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Baxter 60
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 3
-  shopName: Fusco Rooming House
+  shopName: Fusco Saloon
   keeper: Gennaro Fusco
-  trade: landlord
+  trade: saloon keeper
   look: 10
+  business: {fileID: 11400000, guid: 762daf0738da3cb448eb2edc84622a56, type: 2}
+  flats: 4
   nerve: 40
   fee: 8
   protector: 2

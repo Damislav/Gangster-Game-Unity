@@ -13,6 +13,7 @@ namespace Rossi.UI
         private readonly LittleItaly game;
         private readonly Acquaintance people;
         private readonly JobCatalog catalog;
+        private readonly Room room;
         private readonly VisualElement layer, card, warning, chip;
         private readonly Label name, role, state, story, chipTitle, chipText;
         private Target shown, aimed;
@@ -26,10 +27,11 @@ namespace Rossi.UI
         /// <summary>Text of the chip at the mouse.</summary>
         internal string Chip => chip.style.display == DisplayStyle.Flex ? chipTitle.text + " " + chipText.text : "";
 
-        internal NameCard(LittleItaly game, VisualElement root, VisualElement layer, Acquaintance people, JobCatalog catalog)
+        internal NameCard(LittleItaly game, VisualElement root, VisualElement layer, Room room, Acquaintance people, JobCatalog catalog)
         {
             this.game = game;
             this.layer = layer;
+            this.room = room;
             this.people = people;
             this.catalog = catalog;
             card = root.Q("nameCard"); warning = root.Q("cardWarning"); chip = root.Q("aimChip");
@@ -68,7 +70,14 @@ namespace Rossi.UI
         private void Beside(Target target)
         {
             var body = game.Outline(target, out var pixels) ? Elements.ToPanel(layer, pixels) : new Rect(Elements.ToPanel(layer, game.PointerAt), Vector2.zero);
-            var clear = Elements.Clear(layer, 20);
+            var clear = room.Clear();
+            if (game.OnMap)
+            {
+                // On the map a group opens to the right of its portrait, so the card hangs below it and nobody is covered.
+                float y = body.yMax + Gap;
+                Move(card, body.xMin, y + size.y > clear.yMax ? body.yMin - Gap - size.y : y, size, clear);
+                return;
+            }
             float x = body.xMax + Gap;
             if (x + size.x > clear.xMax) x = body.xMin - Gap - size.x;
             Move(card, x, body.yMin, size, clear);
@@ -86,7 +95,7 @@ namespace Rossi.UI
                 Advise(target);
             }
             var at = Elements.ToPanel(layer, game.PointerAt);
-            var clear = new Rect(8, 68, layer.layout.width - 16, layer.layout.height - 76);
+            var clear = room.Whole;
             float x = at.x + 20, y = at.y + 18;
             if (x + chipSize.x > clear.xMax) x = at.x - 12 - chipSize.x;
             if (y + chipSize.y > clear.yMax) y = at.y - 12 - chipSize.y;

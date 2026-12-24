@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Baxter 72
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 3
-  shopName: Scala Printing Shop
+  shopName: Scala Printing
   keeper: Ottavio Scala
   trade: printer
   look: 2
+  business: {fileID: 11400000, guid: b8e2416a6c4480b438e035eb6a6176a5, type: 2}
+  flats: 0
   nerve: 38
   fee: 9
   protector: -1

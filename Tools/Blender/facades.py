@@ -308,8 +308,19 @@ def blade_sign(m, f, u, y0, words, size=.44):
     m.bar("Iron", f.p(u, y + h / 2 + .5, 0), f.p(u, y + h / 2, 1.2), .035)
 
 
-def storefront(m, f, u0, u1, lod, rng, name, way=0, has_awning=True, blade=None):
-    """Cast-iron ground floor: piers, bulkheads, plate glass, transoms, fascia and a lit shop behind."""
+def picture(m, f, u, v, w, h, d, name, sheet="Signs"):
+    """A sign or a wall advertisement from its atlas, flat on a wall frame."""
+    import signs
+    u0, u1, v0, v1 = signs.uv(name, sheet)
+    m.face(sheet, [f.p(u - w / 2, v - h / 2, d), f.p(u + w / 2, v - h / 2, d), f.p(u + w / 2, v + h / 2, d), f.p(u - w / 2, v + h / 2, d)],
+           f.n, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+
+
+def storefront(m, f, u0, u1, lod, rng, name, way=0, has_awning=True, blade=None, door=None, sign=None):
+    """Cast-iron ground floor: piers, bulkheads, plate glass, transoms, fascia and a lit shop behind.
+
+    door places the entrance along the wall, otherwise it is drawn by chance. sign is a painted board from the sign atlas.
+    """
     w, c = u1 - u0, (u0 + u1) / 2
     bev = 0 if lod else .02
     if lod > 1:
@@ -317,14 +328,20 @@ def storefront(m, f, u0, u1, lod, rng, name, way=0, has_awning=True, blade=None)
         m.face("Windows", [f.p(u0, 0), f.p(u1, 0), f.p(u1, 3), f.p(u0, 3)], f.n, [(.004, .51), (.49, .51), (.49, .62), (.004, .62)])
         if has_awning:
             m.fbox("Canvas", f, c, 2.75, .7, (w * .9, .05, 1.2))
+        if sign:
+            picture(m, f, c, 3.42, w * .93, .66, .26, sign)
         return
-    door = u0 + w * rng.choice([.25, .5, .75])
+    chance = u0 + w * rng.choice([.25, .5, .75])
+    door = chance if door is None else door
     dw = 1.15
     m.fbox("Shopfront", f, c, 3.42, .06, (w, .84, .26), bev)
     m.fbox("Cornice", f, c, 3.9, .16, (w + .06, .2, .46), bev)
     m.fbox("Cornice", f, c, 2.95, .1, (w, .09, .34), bev)
     if name:
         m.text("Gilt", f, name, c, 3.42, .36, .025, .19, fit=w * .84)
+    if sign:
+        m.fbox("Shopfront", f, c, 3.42, .20, (w * .93 + .08, .74, .03), bev and .01)
+        picture(m, f, c, 3.42, w * .93, .66, .218, sign)
     piers = sorted([u0 + .14, u1 - .14, door - dw / 2 - .1, door + dw / 2 + .1])
     for u in piers:
         m.fbox("Shopfront", f, u, 1.45, .06, (.22, 2.9, .28), bev)

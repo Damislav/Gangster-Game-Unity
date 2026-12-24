@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Rocco Pagano
   trade: landlord
   look: 0
+  business: {fileID: 0}
+  flats: 10
   nerve: 45
   fee: 8
   protector: 2

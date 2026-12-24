@@ -5,6 +5,7 @@
 
 Cars face +z with the origin on the road between the axles. Wheels are separate objects named Wheel FL/FR/RL/RR
 with their pivot at the hub, so the traffic system can spin and steer them.
+The cars of the families live in family_cars.py: names that start with "Family" are passed on to it.
 """
 import math
 import os
@@ -402,7 +403,14 @@ def place(parts):
 
 if __name__ == "__main__":
     job, *rest = sys.argv[sys.argv.index("--") + 1:]
-    if job == "review":
+    if rest and rest[0].startswith("Family"):           # hollow cars with doors, seats and loose parts
+        import family_cars
+        clear()
+        family_cars.review_family(*rest) if job == "review" else family_cars.export_family(rest[0])
+        for name in rest[1:] if job == "export" else ():
+            clear()
+            family_cars.export_family(name)
+    elif job == "review":
         clear()
         place(make(rest[0]))
         big = rest[0] in RAIL

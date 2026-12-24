@@ -17,5 +17,8 @@ MonoBehaviour:
   keeper: Aldo Conti
   trade: tailor
   look: 8
+  business: {fileID: 11400000, guid: d7d948234530c7241985d2817b447826, type: 2}
+  flats: 6
   nerve: 45
   fee: 20
+  protector: -1

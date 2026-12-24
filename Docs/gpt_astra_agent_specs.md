@@ -12,7 +12,7 @@
 * **Controls and look: Empire of Sin.** Overhead camera that glides from the whole district down to eye level, crew portraits on the left, context actions at the bottom, enterable buildings, rich 1930s streets.
 * **Orders take three clicks at most: person, job, target.** Click a portrait, click a job, click a place, a person or a truck. Every possible target shows its odds, every impossible one says why. The other way round works too: point at somebody, choose Talk, Attack or Leave alone. Nobody should need a big screen to give an order.
 * **Easy hands.** Box select, generous clicking, names on hover for every person, and a camera that only moves when the player asks for it.
-* **Zoom out and the city becomes a map of power (God mode).** One smooth move with the wheel or `M`, inspired by Empire of Sin and Victoria 3: every family's ground in its own colour, borders, names, soldiers and trucks. The map is a place to play, not only to look: drag a portrait onto a building, a rival or a truck and choose the job.
+* **Zoom out and the city becomes a map of power (God mode).** One smooth move with the wheel or `M`, inspired by Empire of Sin and Victoria 3: only the buildings take the colour of the family that runs them, the streets stay neutral, and a building under attack shows both colours. Names, soldiers, cars and trucks are visible. The map is a place to play, not only to look: drag a portrait onto a building, a rival or a truck and choose the job.
 * **Fighting: real time, never turn-based.** Soldiers fight live on the street like in *Gangsters: Organized Crime*. They hide, lean out, change cover, rush or simply stand and shoot, depending on stance, health and nerve. **A soldier without a gun uses fists.** The player can pause or change speed (`Pause / 1x / 2x / 4x / 8x`) but there are no turns, action points or separate battle screens.
 * **Every crew member has the same job board, split by danger:**
 
@@ -31,6 +31,10 @@
 * **Witnesses do not disappear.** A person who saw a crime remembers it for as long as they live, and an open case makes the police harder on the family. Buy them, frighten them or silence them, and mind who sees that.
 * **Death has a ceremony.** Somebody calls, the ambulance takes its time, comes with lamps and siren, the bearers lift the body and a chalk outline stays on the pavement.
 * **Rivals play by the same rules.** They take the same jobs, buy from the same smuggler and go to the same jail.
+* **Businesses make and need goods.** A distillery needs grain and coal and makes moonshine, a bar or a casino needs moonshine. Real trucks carry the goods. A business buys first from the family that protects it, so protection pays twice and a burned supplier hurts everybody behind it.
+* **Mixed streets.** Shops, bars and workshops downstairs with rooms above, low houses, a cinema, a garage, a factory. Never a row of the same tenements.
+* **Soldiers drive.** Whoever has the keys gets in, drives calmly, parks and gets out, and friends ride along. Under fire the driver flees fast and reckless. Cars take damage, burn and explode. Vehicles never pass through each other in normal traffic.
+* **The interface looks like 1931.** Paper, brass and dark wood, Art Deco headings, and only the panels the player needs right now.
 * **One true scale, 1 unit = 1 metre.** People are about 1.8 m and every door, car, fruit crate and lamp must be right beside them. The same city must work for a later third-person mode, so never enlarge props to make them readable from above, and never use tilt-shift blur or a long lens that makes the street look like a miniature.
 
 ### Later, not now: more map layers
@@ -76,6 +80,9 @@ RossiDynasty/
         │   │   ├── Buildings/       # BuildingArchetypeSO (.asset)
         │   │   ├── Goods/           # GoodDefinitionSO (.asset)
         │   │   ├── Jobs/            # JobSO: tier, odds, heat, fear, equipment (.asset)
+        │   │   ├── Trades/          # TradeSO: what a business needs, makes and earns (.asset)
+        │   │   ├── Economy.asset    # EconomySO: prices inside the district, hand carts
+        │   │   ├── Cars/            # CarSO, GarageSO, BoardingSO: models, driving, damage, getting in
         │   │   ├── Shops/           # ShopSO: keeper, nerve, protection fee (.asset)
         │   │   ├── Underworld.asset # UnderworldSO: gun supply, fear decay, rival pace
         │   │   ├── Characters/      # TraitSO, AbilitySO, RolePresetSO

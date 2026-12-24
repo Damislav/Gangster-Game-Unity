@@ -15,6 +15,7 @@ namespace Rossi.Data
         public Goods consumes;
         [Tooltip("Goods shipped out of this business.")]
         public Goods produces;
+        [Tooltip("What this business needs and makes when the goods economy is on. It replaces the two fields above.")] public TradeSO trade;
         [Header("Economy"), Min(1), Tooltip("Maximum units in each store room.")]
         public int capacity = 18;
         [Min(0), Tooltip("Units made in a successful production cycle.")]

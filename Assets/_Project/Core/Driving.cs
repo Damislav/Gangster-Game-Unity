@@ -7,7 +7,7 @@ namespace MafiaSim.Core
     {
         /// <summary>Middle of the vehicle and the direction of its bonnet, now and one tick earlier.</summary>
         public Point Location, Facing, LastLocation, LastFacing;
-        /// <summary>Metres per second.</summary>
+        /// <summary>Metres per second. Negative while the driver backs up.</summary>
         public float Speed;
         /// <summary>Standing at the end of a trip or held up by a robber. Others drive round it.</summary>
         public bool Parked;
@@ -17,8 +17,21 @@ namespace MafiaSim.Core
         internal StreetPath Path, Spare;
         internal Point Goal;
         internal bool Planned;
-        internal int Part, Gate, Blocked, Ghost;
-        internal float Along, Swerve, Slope;
+        internal int Part, Gate;                // part of the path, and the next crossing on it
+        internal int Held;                      // crossing reserved for this vehicle plus one, or zero
+        internal int Blocked, Still;            // ticks held up by somebody, and ticks without moving at all
+        internal float Along, Swerve, Slope, Wish;
+        internal int Behind;                    // vehicle the driver waits behind, or -1
+
+        internal int Courtesy, Gave;            // the driver backed up and lets the others go first until this tick, and gives way again only after the second one
+        internal int Squeezed;                  // tick of the last squeeze
+        internal int Late, Ghost;               // ticks of trouble since the last four metres of progress, and ticks left of the very last way out
+        internal Point LateAt;                  // place where that began. A new plan or a few metres back and forth do not count as progress
+        internal float Freed;                   // metres since the last standstill
+        internal float Backing;                 // metres the driver still wants to back up
+        internal float Pull, Brake, Grip;       // zero means the values of the street plan
+        internal float Fear;                    // 0 calm, 1 fleeing: how much of the extra haste is used
+        internal float Flight, Nerves;          // extra haste of a fleeing driver, and metres of weaving
     }
 
     /// <summary>
@@ -28,14 +41,12 @@ namespace MafiaSim.Core
     public sealed partial class DistrictSimulation
     {
         private const float Creep = .5f;            // metres per second of the last centimetres
-        private const float Probe = 2.5f;           // metres between two looks ahead
         private const float Queue = 1.6f;           // metres kept behind the car in front
         private const float SirenReach = 32;        // metres at which drivers notice a siren
-        private const float MostSwerve = 2.4f;      // farther left is the pavement of the other side
 
         /// <summary>The street grid, or null.</summary>
         public StreetPlan Streets { get; private set; }
-        /// <summary>One entry per truck, then the patrol car, then the ambulance. Null without a street grid.</summary>
+        /// <summary>One entry per truck, then the patrol car, the ambulance and every place for a family car. Null without a street grid.</summary>
         public Motion[] Motions { get; private set; }
 
         private StreetPlanner planner;
@@ -47,8 +58,15 @@ namespace MafiaSim.Core
             plan.Validate();
             Streets = plan;
             planner = new StreetPlanner(plan);
-            Motions = new Motion[Trucks.Length + 2];
+            Motions = new Motion[Trucks.Length + 2 + (Cars?.Length ?? 0)];
+            OpenRoad();
             OpenFreight();
+            OpenServices();
+            if (Cars != null) OpenGarages();
+        }
+
+        private void OpenServices()
+        {
             if (Emergency == null) return;
             int precinct = Find(Site.Precinct);
             // Without a precinct the patrol car waits across the street from the hospital.
@@ -81,6 +99,9 @@ namespace MafiaSim.Core
             motion.Location = motion.LastLocation = motion.Goal = planner.Place(stop);
             motion.Facing = motion.LastFacing = StreetPlanner.Vector(stop.Way);
             motion.Path.Stand(motion.Location, motion.Facing);
+            motion.Along = motion.Speed = motion.Swerve = motion.Slope = motion.Wish = motion.Backing = 0;
+            motion.Part = motion.Held = 0;
+            motion.Planned = false;
             motion.Parked = true;
         }
 
@@ -112,9 +133,9 @@ namespace MafiaSim.Core
             int vehicle = VehicleOf(car);
             ref var motion = ref Motions[vehicle];
             bool home = goal.Distance(car.Garage) < .01f;
-            if (!motion.Planned || motion.Goal.Distance(goal) > .05f)
+            if (!motion.Planned || motion.Goal.Distance(goal) > .05f || !home && Spoiled(vehicle))
             {
-                var stop = planner.Beside(goal, false, home ? Streets.Kerb : Streets.Lane);
+                var stop = planner.Beside(goal, false, home ? Streets.Kerb : Streets.Berth);
                 if (home) stop.Along = StreetPlanner.AlongX(stop.Way) ? goal.X : goal.Z;
                 else KeepClear(vehicle, ref stop);
                 Span<KerbStop> stops = stackalloc KerbStop[] { stop };
@@ -123,28 +144,66 @@ namespace MafiaSim.Core
             motion.Siren = car.State == CallState.Responding;
             bool there = Move(vehicle, speed, false, float.MaxValue);
             car.Location = motion.Location;
-            return there || !home && Stuck(motion);
+            if (!there && !home && Stuck(motion)) there = Halt(ref motion);
+            return there;
         }
 
-        private void Depart(int vehicle, Point goal, ReadOnlySpan<KerbStop> stops)
+        private int Depart(int vehicle, Point goal, ReadOnlySpan<KerbStop> stops)
         {
             ref var motion = ref Motions[vehicle];
-            planner.Plan(motion.Spare, motion.Path, motion.Along, motion.Speed, stops);
+            bool giveUp = PullingInto(vehicle);
+            int pick = planner.Plan(motion.Spare, motion.Path, motion.Along, motion.Speed, stops, giveUp);
             (motion.Path, motion.Spare) = (motion.Spare, motion.Path);
+            if (giveUp)
+            {
+                // The new line runs along the street. The car stands askew to it, exactly as it stood before.
+                int part = 0;
+                motion.Path.Pose(0, ref part, out _, out var way);
+                float cos = motion.Facing.X * way.X + motion.Facing.Z * way.Z, sin = motion.Facing.X * way.Z - motion.Facing.Z * way.X;
+                motion.Slope = sin / Math.Max(.5f, cos);
+            }
             Start(ref motion, goal);
+            return pick;
+        }
+
+        // On the last metres to a kerb place that somebody else has taken.
+        private bool PullingInto(int vehicle)
+        {
+            ref var motion = ref Motions[vehicle];
+            var path = motion.Path;
+            if (path.Count == 0 || path.Length - motion.Along < .5f || motion.Along < 0) return false;
+            for (int p = path.Find(motion.Along, 0); p < path.Count; p++) if (path.Parts[p].Lane) return false;
+            int part = 0;
+            path.Pose(path.Length, ref part, out var at, out var way);
+            return Taken(vehicle, at, way);
         }
 
         private static void Start(ref Motion motion, Point goal)
         {
-            motion.Along = 0;
-            motion.Part = motion.Gate = motion.Blocked = 0;
+            motion.Along = motion.Backing = 0;
+            motion.Part = motion.Gate = 0;
+            // Whoever plans again in the middle of a jam still stands in it.
+            if (motion.Parked || motion.Speed > .1f) motion.Blocked = 0;
             motion.Goal = goal;
             motion.Planned = true;
             motion.Parked = false;
         }
 
         // Somebody stands where the car wanted to stop. A few metres more on foot are no problem.
-        private bool Stuck(in Motion motion) => motion.Blocked > Rules.Frequency * 2 && motion.Path.Length - motion.Along < 16;
+        private bool Stuck(in Motion motion) => motion.Blocked > Rules.Frequency * 2 && motion.Path.Length - motion.Along < 16 && !OnCrossing(motion.Location) && !(motion.Ghost > 0 && Inside(motion));
+
+        // Nobody leaves a car in the middle of a crossing.
+        private bool OnCrossing(Point at) =>
+            Math.Abs(at.X - (float)Math.Round(at.X / Streets.PitchX) * Streets.PitchX) < Streets.StopLine && Math.Abs(at.Z - (float)Math.Round(at.Z / Streets.PitchZ) * Streets.PitchZ) < Streets.StopLine;
+
+        // The rest of the way is done on foot. Others drive round the car from now on.
+        private static bool Halt(ref Motion motion)
+        {
+            motion.Speed = 0;
+            motion.LastLocation = motion.Location;
+            motion.LastFacing = motion.Facing;
+            return motion.Parked = true;
+        }
 
         // Stop behind a parked truck instead of inside it.
         private void KeepClear(int vehicle, ref KerbStop stop)
@@ -162,87 +221,128 @@ namespace MafiaSim.Core
                     stop.Along = (StreetPlanner.AlongX(stop.Way) ? Motions[o].Location.X : Motions[o].Location.Z) - sign * spacing;
                 }
             planner.Straighten(ref stop);
+            // Between a parked car and the crossing there may be no room left. Then the car stays in the lane beside it.
+            if (Taken(vehicle, planner.Place(stop), StreetPlanner.Vector(stop.Way))) stop.Side = Streets.Lane;
+        }
+
+        // Somebody has parked where this trip was going to end. Asked once a second.
+        private bool Spoiled(int vehicle)
+        {
+            ref var motion = ref Motions[vehicle];
+            if ((Clock.Ticks + vehicle) % Rules.Frequency != 0 || motion.Path.Length - motion.Along > 60) return false;
+            int part = motion.Part;
+            motion.Path.Pose(motion.Path.Length, ref part, out var at, out var way);
+            return at.Distance(motion.Location) > 1 && Taken(vehicle, at, way);
+        }
+
+        private bool Taken(int vehicle, Point at, Point way)
+        {
+            for (int o = 0; o < Motions.Length; o++)
+                if (o != vehicle && Motions[o].Path != null && Motions[o].Parked && Overlap(at, way, Motions[o], .1f)) return true;
+            return false;
         }
 
         // ---------------------------------------------------------------- one tick behind the wheel
+        private float HasteOf(in Motion motion) => motion.Siren ? Streets.Haste : 1 + Math.Max(0, motion.Flight - 1) * motion.Fear;
+        private float BrakeOf(in Motion motion) => (motion.Brake > 0 ? motion.Brake : Streets.Brake) * HasteOf(motion);
+        // Red lights and slow cars in front stop nobody with a siren or with bullets in the boot.
+        private static bool Rushing(in Motion motion) => motion.Siren || motion.Fear > .5f;
+
         // Drive along the planned path. Returns true when the vehicle stands at its end.
         private bool Move(int vehicle, float cruise, bool halted, float room)
         {
             ref var motion = ref Motions[vehicle];
-            var path = motion.Path;
             motion.LastLocation = motion.Location;
             motion.LastFacing = motion.Facing;
-            float left = path.Length - motion.Along, step = Clock.Step;
+            float left = motion.Path.Length - motion.Along;
             if (left <= .002f)
             {
                 motion.Speed = 0;
-                motion.Parked = true;
-                return true;
+                motion.Held = 0;
+                return motion.Parked = true;
             }
-            float haste = motion.Siren ? Streets.Haste : 1, brake = Streets.Brake * haste;
+            WatchRoad();
+            motion.Still = Math.Abs(motion.Speed) < .05f ? motion.Still + 1 : 0;
+            if (halted) motion.Backing = 0;
+            if (motion.Backing > 0) { BackUp(vehicle); return false; }
+            float haste = HasteOf(motion), brake = BrakeOf(motion), wish = 0;
             if (!motion.Siren && SirenNear(motion.Location)) cruise *= .45f;
             float want = halted ? 0 : Math.Min(Math.Min(cruise, Curves(ref motion, cruise, brake, haste)), Math.Max(Creep, Pace(left, brake)));
-            float wish = 0;
             want = Math.Min(want, Pace(room, brake));
-            want = Math.Min(want, Lights(ref motion, brake));
-            float gap = halted ? float.MaxValue : Look(vehicle, cruise, brake, ref wish);
-            if (motion.Ghost > 0) motion.Ghost--;
-            else want = Math.Min(want, Pace(gap, brake));
+            // Whoever still waits at the kerb does not claim the crossing.
+            if (!halted && Yields(vehicle)) want = motion.Held = 0;
+            else want = Math.Min(want, Crossing(vehicle, brake));
+            float gap = halted ? float.MaxValue : Look(vehicle, cruise, brake, out wish);
+            want = Math.Min(want, Pace(gap, brake));
+            if (Clock.Ticks < motion.Courtesy) want = 0;
+            if (!halted && wish < -1 && !Rushing(motion)) want = Math.Min(want, Careful);
+            if (Trails(vehicle)) want = Math.Min(want, motion.Speed > 1 ? 1 : 0);
             // A robber in front of the radiator is worth full brakes.
-            float change = (want > motion.Speed ? Streets.Pull * haste : brake * (halted ? 4 : 1.8f)) * step;
+            float change = (want > motion.Speed ? (motion.Pull > 0 ? motion.Pull : Streets.Pull) * haste : brake * (halted ? 4 : 1.8f)) * Clock.Step;
             motion.Speed = want > motion.Speed ? Math.Min(want, motion.Speed + change) : Math.Max(want, motion.Speed - change);
+            bool free = RollOn(vehicle, Math.Min(left, motion.Speed * Clock.Step), left, wish);
+            if (!free && struckCar >= 0) motion.Behind = struckCar;
             motion.Parked = halted && motion.Speed < .1f;
-            motion.Blocked = motion.Speed < .1f && gap < 2 && !halted ? motion.Blocked + 1 : 0;
-            if (motion.Blocked > Rules.Frequency * 9) { motion.Blocked = 0; motion.Ghost = Rules.Frequency * 4; }       // somebody has to go first
-            Advance(ref motion, Math.Min(left, motion.Speed * step), left, wish);
+            // A few centimetres forward do not end a hold-up.
+            motion.Freed = motion.Speed < .1f ? 0 : motion.Freed + motion.Speed * Clock.Step;
+            if (halted || motion.Freed > 1 || motion.Speed < .1f && gap > .5f && free) motion.Blocked = 0;
+            else if (motion.Blocked > 0 || motion.Speed < .1f) motion.Blocked++;
+            if (motion.Location.Distance(motion.LateAt) > 7) { motion.LateAt = motion.Location; motion.Late = 0; }
+            if (InTrouble(vehicle)) motion.Late++;
+            Unknot(vehicle);
+            Squeeze(ref motion);
+            if (motion.Blocked > 0 && motion.Speed < .1f) Untangle(vehicle, !free);
             return false;
         }
 
         // Highest speed from which the driver can still stop within these metres.
         private static float Pace(float metres, float brake) => metres <= 0 ? 0 : metres > 1000 ? float.MaxValue : (float)Math.Sqrt(2 * brake * metres);
 
-        private void Advance(ref Motion motion, float metres, float left, float wish)
+        private void Advance(ref Motion motion, float metres, float left, float wish, bool wheelStill = false)
         {
             motion.Along += metres;
             motion.Path.Pose(motion.Along, ref motion.Part, out var at, out var way);
-            if (metres > 0)
-            {
-                // The wheel turns gradually, so a lane change is a smooth curve and ends in line with the street.
-                if (left < 8) wish = 0;
-                float slope = Math.Max(-.3f, Math.Min(.3f, (wish - motion.Swerve) * .3f)), turn = .1f * metres;
-                motion.Slope += Math.Max(-turn, Math.Min(turn, slope - motion.Slope));
-                motion.Swerve += motion.Slope * metres;
-            }
-            motion.Location = new Point(at.X + way.Z * motion.Swerve, at.Z - way.X * motion.Swerve);
-            float length = (float)Math.Sqrt(1 + motion.Slope * motion.Slope);
-            motion.Facing = new Point((way.X + way.Z * motion.Slope) / length, (way.Z - way.X * motion.Slope) / length);
+            // The wheel turns gradually, so a lane change is a smooth curve and ends in line with the street.
+            if (wheelStill) motion.Swerve += motion.Slope * metres;
+            else if (metres > 0) Steer(ref motion.Swerve, ref motion.Slope, metres, left < Straighten(wish) ? 0 : wish, Tight(motion));
+            Place(at, way, motion.Swerve, motion.Slope, out motion.Location, out motion.Facing);
+        }
+
+        // Metres before the end of a trip in which the car returns to its line. Beside a parked truck there may be less room.
+        private static float Straighten(float wish) => wish < -1 ? 3 : 8;
+
+        // At walking speed the wheel can be turned much further.
+        private static bool Tight(in Motion motion) => motion.Speed < 3.5f;
+
+        private static void Steer(ref float swerve, ref float slope, float metres, float wish, bool tight)
+        {
+            float most = tight ? .45f : .3f, target = Math.Max(-most, Math.Min(most, (wish - swerve) * most)), turn = (tight ? .15f : .1f) * metres;
+            slope += Math.Max(-turn, Math.Min(turn, target - slope));
+            swerve += slope * metres;
+        }
+
+        // Position and direction of a vehicle beside its planned line.
+        private static void Place(Point at, Point way, float swerve, float slope, out Point location, out Point facing)
+        {
+            location = new Point(at.X + way.Z * swerve, at.Z - way.X * swerve);
+            float length = (float)Math.Sqrt(1 + slope * slope);
+            facing = new Point((way.X + way.Z * slope) / length, (way.Z - way.X * slope) / length);
         }
 
         // Slow down before a corner, not inside it.
         private float Curves(ref Motion motion, float cruise, float brake, float haste)
         {
             var path = motion.Path;
-            float want = float.MaxValue, sight = cruise * cruise / (2 * brake) + 2;
-            for (int p = path.Find(motion.Along, motion.Part); p < path.Count; p++)
+            float want = float.MaxValue, sight = cruise * cruise / (2 * brake) + 2, grip = (motion.Grip > 0 ? motion.Grip : Streets.Grip) * haste;
+            for (int p = path.Find(motion.Along, Math.Min(motion.Part, path.Count - 1)); p < path.Count; p++)
             {
                 ref var part = ref path.Parts[p];
                 float ahead = Math.Max(0, part.Start - motion.Along);
                 if (ahead > sight) break;
                 if (part.Curve == 0) continue;
-                float corner = Streets.Grip * haste / Math.Abs(part.Curve);
-                want = Math.Min(want, (float)Math.Sqrt(corner + 2 * brake * ahead));
+                want = Math.Min(want, (float)Math.Sqrt(grip / Math.Abs(part.Curve) + 2 * brake * ahead));
             }
             return want;
-        }
-
-        private float Lights(ref Motion motion, float brake)
-        {
-            var path = motion.Path;
-            while (motion.Gate < path.GateCount && path.Gates[motion.Gate] < motion.Along - .1f) motion.Gate++;
-            if (motion.Siren || motion.Gate >= path.GateCount || Green(path.GateAlongX[motion.Gate])) return float.MaxValue;
-            float ahead = path.Gates[motion.Gate] - motion.Along;
-            // Too late to stop: drive on while the crossing clears.
-            return motion.Speed * motion.Speed / (2 * brake * 1.7f) > ahead + .2f ? float.MaxValue : Pace(ahead, brake);
         }
 
         private bool SirenNear(Point at)
@@ -250,68 +350,6 @@ namespace MafiaSim.Core
             for (int o = 0; o < Motions.Length; o++)
                 if (Motions[o].Siren && Motions[o].Speed > 1 && Motions[o].Location.Distance(at) < SirenReach) return true;
             return false;
-        }
-
-        // ---------------------------------------------------------------- other road users
-        // Free metres in front of the bumper. Wish is the side step that leads round parked vehicles and people on the ground.
-        private float Look(int vehicle, float cruise, float brake, ref float wish)
-        {
-            ref var motion = ref Motions[vehicle];
-            float sight = Math.Max(15, motion.Speed * motion.Speed / (2 * brake) + 10), gap = float.MaxValue;
-            if (!motion.Siren && SirenNear(motion.Location)) wish = .45f;       // towards the kerb
-            for (int o = 0; o < Motions.Length; o++)
-            {
-                ref var other = ref Motions[o];
-                if (o == vehicle || other.Path == null || other.Location.Distance(motion.Location) > sight + 6) continue;
-                if (!Ahead(motion, other.Location, sight, out float metres, out float lateral, out var way)) continue;
-                float facing = way.X * other.Facing.X + way.Z * other.Facing.Z;
-                float half = Math.Abs(facing) > .6f ? Streets.HalfLength : 1.2f;
-                bool slow = other.Parked || motion.Siren && facing > .6f && other.Speed < cruise * .8f;
-                if (slow && lateral - Streets.Clearance < 0 && lateral - Streets.Clearance > -MostSwerve) wish = Math.Min(wish, lateral - Streets.Clearance);
-                // With the side step there may be enough room already.
-                float planned = slow ? Math.Min(wish, 0) : motion.Swerve;
-                if (metres <= .5f || Math.Abs(lateral - planned) > Streets.Clearance - .15f && metres > Math.Abs(planned - motion.Swerve) * 2.5f + 2) continue;
-                if (Math.Abs(lateral - planned) > Streets.Clearance - .15f && Math.Abs(lateral - motion.Swerve) > Streets.Clearance - .25f) continue;
-                bool first = motion.Siren != other.Siren ? motion.Siren : vehicle < o;
-                if (!other.Parked && facing < .6f && first) continue;           // the other driver waits
-                float follow = facing > .6f ? other.Speed * other.Speed / (2 * brake) : 0;
-                gap = Math.Min(gap, metres - half - Streets.HalfLength - Queue + follow);
-            }
-            AvoidBodies(motion, sight, ref wish);
-            return gap;
-        }
-
-        // Where something lies along the own path: metres ahead and metres to the right of it.
-        private bool Ahead(in Motion motion, Point thing, float sight, out float metres, out float lateral, out Point way)
-        {
-            int part = motion.Part;
-            for (float s = 0; s <= sight; s += Probe)
-            {
-                motion.Path.Pose(Math.Min(motion.Path.Length, motion.Along + s), ref part, out var at, out way);
-                float dx = thing.X - at.X, dz = thing.Z - at.Z, along = dx * way.X + dz * way.Z;
-                lateral = dx * way.Z - dz * way.X;
-                metres = s + along;
-                if (along > Probe * .55f || Math.Abs(lateral) > 6) continue;
-                // Vehicles beside or just behind still matter: nobody cuts in before he has passed.
-                return s > 0 || along > -Streets.HalfLength * 2.2f;
-            }
-            metres = lateral = 0;
-            way = default;
-            return false;
-        }
-
-        // Nobody drives over a person on the roadway.
-        private void AvoidBodies(in Motion motion, float sight, ref float wish)
-        {
-            const float Room = 1.7f;
-            for (int i = 0; i < Casualties.Length; i++)
-            {
-                ref var body = ref Casualties[i];
-                if (body.Stage is not (CasualtyStage.Lying or CasualtyStage.Loading) || body.Where.Distance(motion.Location) > sight) continue;
-                if (!Ahead(motion, body.Where, sight, out _, out float lateral, out _) || Math.Abs(lateral - wish) > Room) continue;
-                float left = lateral - Room, right = lateral + Room;
-                wish = right < .8f ? right : Math.Max(-MostSwerve, left);
-            }
         }
     }
 }

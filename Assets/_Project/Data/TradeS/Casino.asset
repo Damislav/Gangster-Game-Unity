@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 232cb5d9bcf6b314bba3f46a78fb8b71, type: 3}
+  m_Name: Casino
+  m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.TradeSO
+  tradeName: Casino
+  needs:
+  - good: {fileID: 11400000, guid: 5543f92d6426733408f7b48d1a174f4e, type: 2}
+    units: 1
+  - good: {fileID: 11400000, guid: 8e84ea40937ed5740889dc84f99e2b3f, type: 2}
+    units: 1
+  makes: []
+  capacity: 8
+  seconds: 20
+  income: 220
+  illegal: 1
+  heat: 6
+  wash: 0

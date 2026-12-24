@@ -47,6 +47,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Gravel Green
+    second: {fileID: 2100000, guid: 1912254cacdaa9444853c2040b49493b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Iron
     second: {fileID: 2100000, guid: b55e03d15a4419841a09f0d3e5fd9cc5, type: 2}
   - first:
@@ -79,6 +84,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: NeonRed
     second: {fileID: 2100000, guid: b41a6790c9670a945988498fc2b7ba7b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Panes
+    second: {fileID: 2100000, guid: 3def8319abe8d9b4780ae62c3b8b78f9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -129,6 +139,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Trim
     second: {fileID: 2100000, guid: a5a7926a872cb1744a33f5ac8347e248, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Trim Cream
+    second: {fileID: 2100000, guid: 88a8601fe98cf6e41a3d9b85212970c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Verdigris
+    second: {fileID: 2100000, guid: 7957e317aa68a7042a1a24c35e2f944e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

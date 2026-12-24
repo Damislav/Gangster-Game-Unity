@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Vincenza Palermo
   trade: landlady
   look: 13
+  business: {fileID: 0}
+  flats: 3
   nerve: 33
   fee: 7
   protector: -1

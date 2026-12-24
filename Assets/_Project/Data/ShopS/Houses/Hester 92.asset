@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Esther Katz
   trade: hatter
   look: 3
+  business: {fileID: 11400000, guid: f22ecd04b36dbce4cbad9cc41cb64ac8, type: 2}
+  flats: 0
   nerve: 30
   fee: 8
   protector: -1

@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Umberto Marini
   trade: landlord
   look: 8
+  business: {fileID: 0}
+  flats: 10
   nerve: 42
   fee: 8
   protector: 1

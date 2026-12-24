@@ -174,6 +174,17 @@ namespace Rossi.Editor
             }
         }
 
+        /// <summary>
+        /// Height of the walls with their parapet in metres. Tanks, chimneys and signs on the roof do not count,
+        /// or a low house would be framed and clicked as if it were a tower.
+        /// </summary>
+        internal static float Wall(string name) => name switch
+        {
+            "Rossi House" => 14, "Distillery" => 9, "Freight depot" => 7.2f, "Precinct" => 8.7f, "Grocery" or "St. Agnes" => 15, "Speakeasy" or "Trattoria" => 11.6f,
+            "Shop Tailor" or "Shop Pharmacy" => 15, "Shop Bakery" or "Shop Cigars" or "Shop Hardware" => 11.6f, "Shop Barber" or "Shop Butcher" or "Shop Cafe" => 8.2f,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(name), name, "No wall height")
+        };
+
         // ---------------------------------------------------------------- properties
         /// <summary>Enterable business: street floor, removable upper floors, lights, colliders and tactical markers.</summary>
         internal static GameObject Property(string name, BuildingArchetypeSO recipe)
@@ -185,7 +196,7 @@ namespace Rossi.Editor
             front.door = Node("Entrance", root.transform, new Vector3(0, 0, -1.62f));
             var upper = model.transform.Find("Upper").gameObject;
             front.roof = upper;
-            float top = upper.GetComponent<MeshRenderer>().localBounds.max.y;
+            float top = Wall(name);
             front.sign = Node("Map anchor", root.transform, new Vector3(0, Mathf.Min(top, 15), 2));
             front.highlight = Marker(root.transform);
             var tint = name is "Speakeasy" ? clubTint : name is "St. Agnes" or "Precinct" ? clinicTint : lampTint;

@@ -21,6 +21,8 @@ namespace Rossi.Gameplay
             int n=sim.Crew.Length;
             flashes=new Transform[n];
             traces=new Transform[n];
+            origins=new Vector3[n];
+            targets=new Vector3[n];
             impacts=new Transform[n];
             fired=new float[n];
             shots=new int[n];
@@ -50,6 +52,29 @@ namespace Rossi.Gameplay
                 fired[i]=-10;
             }
             if(!city.coverPlaced)BuildCover(city,art);
+        }
+
+        private const float Flight=.07f,Streak=2.6f,Thickness=.007f,Glare=.0014f;      // seconds in the air, metres of light behind a bullet, metres across, extra width per metre from the camera
+        private Vector3[] origins,targets;          // path of the last bullet of every soldier
+
+        private void Launch(int i,Vector3 start,Vector3 end)
+        {
+            origins[i]=start;
+            targets[i]=end;
+            traces[i].rotation=Quaternion.LookRotation(end-start);
+        }
+
+        // A bullet is a short streak on its way. A line over the whole path would look like a plank from close by.
+        private void Fly(int i,float age)
+        {
+            bool flying=age<Flight;
+            if(traces[i].gameObject.activeSelf!=flying)traces[i].gameObject.SetActive(flying);
+            if(!flying)return;
+            float path=Vector3.Distance(origins[i],targets[i]),head=path*Mathf.Clamp01(age/Flight+.25f),tail=Mathf.Max(0,head-Streak);
+            traces[i].position=Vector3.Lerp(origins[i],targets[i],path>0?(head+tail)*.5f/path:0);
+            // Light keeps about two pixels on the screen. Without that the streak vanishes when the camera is high.
+            float width=Mathf.Max(Thickness,Glare*Vector3.Distance(traces[i].position,city.lens.transform.position));
+            traces[i].localScale=new Vector3(width,width,head-tail);
         }
 
         // Only the first prototype scene needs this. MainCity has cover prefabs that can be edited by hand.
@@ -91,8 +116,7 @@ namespace Rossi.Gameplay
             rig.Recoil();
             var start=rig.Muzzle;
             flashes[i].SetPositionAndRotation(start,city.models[i].rotation);
-            traces[i].SetPositionAndRotation((start+end)*.5f,Quaternion.LookRotation(end-start));
-            traces[i].localScale=new Vector3(.022f,.022f,Vector3.Distance(start,end));
+            Launch(i,start,end);
             audio.Play(Soundstage.Cue.Fire,start,.3f);
         }
 
@@ -126,9 +150,10 @@ namespace Rossi.Gameplay
             shots[i]=f.Shots;
             punches[i]=f.Punches;
             bool fighting=sim.Fighting(i);
-            if(fighting)Turn(model,sim,i);
+            bool aboard=city.cars && city.cars.Aboard(i);          // shoots out of the window of a car
+            if(fighting && !aboard)Turn(model,sim,i);
             if(swing)Swing(i,rig,f);
-            bool aiming=fighting && f.Shots>0 && f.LastShot+sim.Tactics.Interval*3>sim.Clock.Ticks;
+            bool aiming=(fighting || aboard) && f.Shots>0 && f.LastShot+sim.Tactics.Interval*3>sim.Clock.Ticks;
             if(fire && aiming)fired[i]=Time.unscaledTime;
             float age=Time.unscaledTime-fired[i];
             if(aiming)
@@ -143,8 +168,7 @@ namespace Rossi.Gameplay
                     impacts[i].gameObject.SetActive(hard);
                     var start=rig.Muzzle;
                     flashes[i].SetPositionAndRotation(start,model.rotation);
-                    traces[i].SetPositionAndRotation((start+end)*.5f,Quaternion.LookRotation(end-start));
-                    traces[i].localScale=new Vector3(.022f,.022f,Vector3.Distance(start,end));
+                    Launch(i,start,end);
                     audio.Play(Soundstage.Cue.Fire,start,.22f);
                 }
             }
@@ -152,7 +176,7 @@ namespace Rossi.Gameplay
             if(down && !fallen[i] && city.blood)city.blood.Pool(rig.Chest);
             fallen[i]=down;
             flashes[i].gameObject.SetActive(age<.09f);
-            traces[i].gameObject.SetActive(age<.065f);
+            Fly(i,age);
             if(age>.095f)impacts[i].gameObject.SetActive(false);
         }
     }

@@ -37,6 +37,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Brick Oxblood
+    second: {fileID: 2100000, guid: 9f9348c2553bac34296cc9e20eec9981, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: CarpetGold
     second: {fileID: 2100000, guid: 6d70513bfaf27874a82dd5fd299d360f, type: 2}
   - first:
@@ -132,6 +137,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Slate
+    second: {fileID: 2100000, guid: 8b39201783c428b458de5c6f1a627ecf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Terracotta
     second: {fileID: 2100000, guid: 87e63a82a48d61749aca4bb29c0e181c, type: 2}
   - first:
@@ -149,6 +159,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Trim
     second: {fileID: 2100000, guid: a5a7926a872cb1744a33f5ac8347e248, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Trim Cream
+    second: {fileID: 2100000, guid: 88a8601fe98cf6e41a3d9b85212970c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Verdigris
+    second: {fileID: 2100000, guid: 7957e317aa68a7042a1a24c35e2f944e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

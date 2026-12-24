@@ -17,5 +17,8 @@ MonoBehaviour:
   keeper: Enzo Basile
   trade: butcher
   look: 9
+  business: {fileID: 11400000, guid: 87853f0962ae41f4b829ca09016a5829, type: 2}
+  flats: 6
   nerve: 65
   fee: 26
+  protector: -1

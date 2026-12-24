@@ -62,6 +62,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: LinenBlue
+    second: {fileID: 2100000, guid: f5e8bbc0aa1546e43852e6db5873de6e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LinenRed
+    second: {fileID: 2100000, guid: 9c7097f24f142fb4fa816441870ca487, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: LinenWhite
+    second: {fileID: 2100000, guid: e6e48e1de79f96b40831df7c8022b129, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Plaster
     second: {fileID: 2100000, guid: 5b8ae181c858782478440a98acd70c9e, type: 2}
   - first:

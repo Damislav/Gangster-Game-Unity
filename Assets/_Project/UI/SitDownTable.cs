@@ -54,7 +54,7 @@ namespace Rossi.UI
 
         internal void Refresh(bool open)
         {
-            panel.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            Elements.Slide(panel, open);
             if (!open)
             {
                 reply = null;

@@ -17,6 +17,8 @@ MonoBehaviour:
   keeper: Cosimo Cuomo
   trade: pool hall owner
   look: 4
+  business: {fileID: 11400000, guid: ef809e56f38b3c247b17886b53d97512, type: 2}
+  flats: 0
   nerve: 58
   fee: 11
   protector: -1

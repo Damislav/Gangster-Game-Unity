@@ -18,7 +18,7 @@ namespace Rossi.Gameplay
         readonly PlayableGraph graph;
         readonly BodyMotion motion;
         readonly MotionSO set;
-        readonly Transform root;
+        readonly Transform root,ring;
         readonly LittleItaly city;
         Atelier clothes;
         Vector3 previousPosition,velocity;
@@ -92,6 +92,18 @@ namespace Rossi.Gameplay
             return limbs;
         }
 
+        private Renderer[] looks;                   // everything that is visible on this person, without the selection ring
+        private bool veiled;
+
+        /// <summary>Leave this person out of the picture for a while.</summary>
+        internal void Veil(bool on)
+        {
+            if(veiled==on)return;
+            veiled=on;
+            looks??=System.Array.FindAll(root.GetComponentsInChildren<Renderer>(true),part=>!ring || !part.transform.IsChildOf(ring));
+            foreach(var part in looks)if(part)part.forceRenderingOff=on;
+        }
+
         /// <summary>Stop simulating a body that has settled, so the ragdoll budget stays free for the next one.</summary>
         internal void Settle()
         {
@@ -103,6 +115,7 @@ namespace Rossi.Gameplay
         internal StreetPuppet(LittleItaly city,int i,Workshop art,Wardrobe wardrobe)
         {
             root=city.models[i];
+            ring=city.rings[i].transform;
             previousPosition=root.position;
             foreach(Transform child in root)
                 if(child!=city.rings[i].transform)child.gameObject.SetActive(false);
@@ -133,6 +146,7 @@ namespace Rossi.Gameplay
         private void Outfit(LittleItaly city,int i,Workshop art,Wardrobe wardrobe)
         {
             clothes=new Atelier(city,animator,i,art,wardrobe);
+            hands.Skin=clothes;
             var gun=art.Group(root,"Automatic • walnut and blued steel");
             hands.Weapon=gun.root;
             gun.Box(art.Iron,new Vector3(0,.07f,.076f),new Vector3(.042f,.053f,.249f));
@@ -159,6 +173,7 @@ namespace Rossi.Gameplay
         {
             var a=sim.Crew[i];
             var f=sim.Fighters[i];
+            if(riding)StepOut();
             var delta=root.position-previousPosition;
             previousPosition=root.position;
             var view=city.View;
@@ -196,6 +211,12 @@ namespace Rossi.Gameplay
                 hitAge=0;
                 impulsePending=true;
                 hands.Reel(new Vector3(f.Impulse.X,0,f.Impulse.Z).normalized*.8f);
+                puppet.SwitchToActiveMode();
+            }
+            // A blast or a fire kills without a bullet, so nothing has woken the body yet.
+            if(down && !fallen && puppet.initiated && puppet.mode==PuppetMaster.Mode.Kinematic && !puppet.isSwitchingMode)
+            {
+                hitAge=0;
                 puppet.SwitchToActiveMode();
             }
             if(down && !fallen && puppet.initiated && !puppet.muscles[0].rigidbody.isKinematic)
@@ -251,6 +272,52 @@ namespace Rossi.Gameplay
             hands.Low=motion.Low;
             hands.Target=shooting?new Vector3(f.Aim.X,1.23f,f.Aim.Z):root.position+root.forward*4+Vector3.up*(escort?.9f:1.35f);
             hands.Kick=Max(0,hands.Kick-dt*7);
+        }
+
+        bool riding;
+
+        /// <summary>
+        /// The body belongs to a car: getting in, sitting or getting out. The key poses lead and the physics of the body rests,
+        /// because a ragdoll in a cabin would push against the doors.
+        /// </summary>
+        internal void Ride(in RidePose pose,float dt,float simStep)
+        {
+            if(!riding)
+            {
+                riding=hands.Riding=true;
+                puppet.mode=PuppetMaster.Mode.Disabled;
+                hands.Act=Gesture.Rest;
+                hands.Swings=false;
+                previousPosition=root.position;
+            }
+            var delta=root.position-previousPosition;
+            previousPosition=root.position;
+            delta.y=0;
+            // Only the last steps to the door are walked. Once the pose leads, the legs of the clip must rest.
+            var pace=simStep>0 && pose.Weight<1?Vector3.ClampMagnitude(delta/simStep,3):Vector3.zero;
+            if(dt>0)
+            {
+                velocity=Vector3.Lerp(velocity,pace,1-Exp(-dt*16));
+                motion.Step(root.InverseTransformDirection(velocity),0,simStep,0);
+                clothes.Step(dt,velocity);
+            }
+            yaw=root.eulerAngles.y;
+            hands.Pose=pose;
+            hands.Rest=1;
+            hands.Aim=pose.Aim;
+            hands.Target=pose.Target;
+            hands.Kick=Max(0,hands.Kick-dt*7);
+            bool drawn=pose.Aim>.1f;
+            if(hands.Weapon.gameObject.activeSelf!=drawn)hands.Weapon.gameObject.SetActive(drawn);
+        }
+
+        private void StepOut()
+        {
+            riding=hands.Riding=false;
+            hands.Aim=0;
+            puppet.mode=PuppetMaster.Mode.Kinematic;
+            previousPosition=root.position;
+            velocity=Vector3.zero;
         }
 
         // What the hands do during a job at a door or with a person. Talkers take turns, a bribe changes hands halfway.

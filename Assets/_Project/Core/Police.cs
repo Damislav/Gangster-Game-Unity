@@ -48,7 +48,7 @@ namespace MafiaSim.Core
         {
             int found = -1;
             for (int i = 0; i < Crew.Length && found < 0; i++)
-                if (Crew[i].Family == family && Crew[i].Condition == Condition.Active && Crew[i].Location.Distance(Marks[mark].Door) < SearchReach) found = i;
+                if (Crew[i].Family == family && Crew[i].Condition == Condition.Active && RideOf(i) < 0 && Crew[i].Location.Distance(Marks[mark].Door) < SearchReach) found = i;
             bool bribed = Families[family].Captain == Corruption.Bribed;
             string name = found >= 0 ? Crew[found].Nickname : null;
             if (found >= 0 && !bribed) Book(found);

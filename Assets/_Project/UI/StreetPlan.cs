@@ -11,7 +11,7 @@ namespace Rossi.UI
     /// </summary>
     internal sealed class StreetPlan
     {
-        private static readonly Color street = new(.105f, .11f, .118f), house = new(.36f, .315f, .255f), edge = new(.58f, .49f, .35f), rail = new(.38f, .33f, .24f, .85f);
+        private static readonly Color street = new(.87f, .80f, .63f), house = new(.70f, .59f, .41f), edge = new(.36f, .26f, .16f), rail = new(.45f, .35f, .24f, .55f);       // sepia ink on paper
 
         private readonly LittleItaly game;
         private readonly DistrictSimulation sim;
@@ -83,7 +83,7 @@ namespace Rossi.UI
             {
                 bool shop = i >= sim.Catalog.Length;
                 int owner = shop ? sim.Marks[i].Protector : sim.Buildings[i].Owner;
-                lots[i].style.backgroundColor = owner < 0 ? new Color(.78f, .75f, .68f) : colors[owner];
+                lots[i].style.backgroundColor = owner < 0 ? new Color(.95f, .91f, .80f) : colors[owner];
                 bool chosen = game.Picked && game.Mark == i;
                 lots[i].EnableInClassList("chosen", chosen);
                 var walls = game.Walls(i);

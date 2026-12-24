@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 namespace Rossi.UI
 {
     /// <summary>
-    /// Everything that turns a soldier, a job and a target into an order: the job bar at the bottom, the marks over possible targets,
+    /// Everything that turns a soldier, a job and a target into an order: the folder of jobs at the bottom, the marks over possible targets,
     /// the name card under the mouse, the menu at the mouse, speech bubbles and the list of witnesses.
     /// </summary>
     internal sealed class OrderField
@@ -37,17 +37,17 @@ namespace Rossi.UI
         internal WitnessList Witnesses => witnesses;
         internal SpeechBubbles Speech => speech;
 
-        internal OrderField(LittleItaly game, VisualElement root, Texture2D[] photos, TerritoryBoard territory, Func<string, Action, Button> on, Action overview, Action invalidate)
+        internal OrderField(LittleItaly game, VisualElement root, TerritoryBoard territory, CityPins pins, Room room, Func<string, Action, Button> on, Action overview, Action invalidate)
         {
             this.game = game;
             this.territory = territory;
             var layer = root.Q("marks");
             Catalog = new JobCatalog(game);
             var people = new Acquaintance(game);
-            bar = new JobBar(game, root, Catalog, photos, on, overview, invalidate);
-            card = new NameCard(game, root, layer, people, Catalog);
-            menu = new TargetMenu(game, root, layer, people, Catalog, invalidate);
-            marks = new TargetMarks(game, layer, people);
+            bar = new JobBar(game, root, Catalog, on, overview, invalidate);
+            card = new NameCard(game, root, layer, room, people, Catalog);
+            menu = new TargetMenu(game, root, layer, room, people, Catalog, invalidate);
+            marks = new TargetMarks(game, layer, room, territory, pins, people);
             crew = new CrewMarks(game, layer);
             speech = new SpeechBubbles(game, layer);
             witnesses = new WitnessList(game, root, people, on);

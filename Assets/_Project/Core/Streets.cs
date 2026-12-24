@@ -17,7 +17,7 @@ namespace MafiaSim.Core
         /// <summary>Streets on each side of the centre that trucks, police and medics may use.</summary>
         public int Reach = 2;
         /// <summary>Distance from the street centre to the driving lane, to a stop beside parked cars and to a stop at the free kerb.</summary>
-        public float Lane = 1.8f, Berth = 2.35f, Kerb = 4.25f;
+        public float Lane = 1.8f, Berth = 3.9f, Kerb = 4.25f;
         /// <summary>Distance from the middle of a crossing to the stop line.</summary>
         public float StopLine = 8.6f;
         /// <summary>Radius of the driven curve.</summary>
@@ -26,8 +26,8 @@ namespace MafiaSim.Core
         public float Pull = 1.9f, Brake = 2.8f, Grip = 2.7f;
         /// <summary>A driver with a siren pulls away, brakes and corners this much harder.</summary>
         public float Haste = 1.8f;
-        /// <summary>Half the length of a vehicle, and the side distance between two vehicles that pass each other.</summary>
-        public float HalfLength = 2.5f, Clearance = 2;
+        /// <summary>Half the length and half the width of a vehicle, and the side distance between two vehicles that pass each other.</summary>
+        public float HalfLength = 2.5f, HalfWidth = .95f, Clearance = 2;
         /// <summary>Traffic lights: green per direction, and the pause with every lamp red.</summary>
         public float Green = 11, Pause = 2.5f;
         /// <summary>Loading at the depot and unloading at the shop.</summary>
@@ -39,7 +39,7 @@ namespace MafiaSim.Core
         public void Validate()
         {
             if (!(PitchX > 30) || !(PitchZ > 30) || Reach < 1 || Reach > 8 || !(Lane > 0) || !(Pull > 0) || !(Brake > 0) || !(Grip > 0) || !(Haste >= 1) || !(RightTurn > 1) || !(LeftTurn > 1) ||
-                !(Green > 1) || !(Pause >= 0) || !(Handling >= 0) || FirstLoad < 0 || !(Clearance > 1) || !(HalfLength > .5f))
+                !(Green > 1) || !(Pause >= 0) || !(Handling >= 0) || FirstLoad < 0 || !(Clearance > 1) || !(HalfLength > .5f) || !(HalfWidth > .3f) || HalfWidth > 1.2f)
                 throw new ArgumentException("Invalid street plan.");
         }
     }
@@ -68,6 +68,19 @@ namespace MafiaSim.Core
         }
     }
 
+    /// <summary>The part of a path that leads over one crossing.</summary>
+    internal struct Junction
+    {
+        /// <summary>Number of the crossing on the grid.</summary>
+        internal int Node;
+        /// <summary>Metres along the path: middle of the vehicle with the bumper at the stop line, and with the tail clear of the crossing.</summary>
+        internal float Enter, Leave;
+        internal Compass In, Out;
+
+        internal readonly bool Right => ((int)In + 1) % 4 == (int)Out;
+        internal readonly bool Left => ((int)In + 3) % 4 == (int)Out;
+    }
+
     /// <summary>A driven line with round corners. The arrays are allocated once and filled again for every trip.</summary>
     internal sealed class StreetPath
     {
@@ -80,14 +93,13 @@ namespace MafiaSim.Core
         internal readonly Stretch[] Parts = new Stretch[Corners * 2];
         internal int Count;
         internal float Length;
-        /// <summary>Distance of every stop line on the way, and whether the driver crosses it along X.</summary>
-        internal readonly float[] Gates = new float[Corners];
-        internal readonly bool[] GateAlongX = new bool[Corners];
-        internal int GateCount;
+        /// <summary>Every crossing on the way.</summary>
+        internal readonly Junction[] Junctions = new Junction[Corners];
+        internal int JunctionCount;
 
         internal void Clear()
         {
-            corners = Count = GateCount = 0;
+            corners = Count = JunctionCount = 0;
             Length = 0;
         }
 
@@ -114,12 +126,6 @@ namespace MafiaSim.Core
         {
             Clear();
             Append(new Stretch { From = at, Way = way, Length = .001f });
-        }
-
-        internal void Gate(float along, bool alongX)
-        {
-            Gates[GateCount] = along;
-            GateAlongX[GateCount++] = alongX;
         }
 
         private void Append(Stretch part)
@@ -270,12 +276,15 @@ namespace MafiaSim.Core
 
         /// <summary>
         /// Fill a path to the best of several stops. The old path keeps its next metres, so a driver who changes plans finishes the corner first.
-        /// Returns the chosen stop.
+        /// Returns the chosen stop. Giving up means that the old kerb place is gone: the car pulls out again from where it is.
         /// </summary>
-        internal int Plan(StreetPath path, StreetPath old, float along, float speed, ReadOnlySpan<KerbStop> stops)
+        internal int Plan(StreetPath path, StreetPath old, float along, float speed, ReadOnlySpan<KerbStop> stops, bool giveUp = false)
         {
             path.Clear();
-            Continue(path, old, along, out var at, out var way);
+            Point at;
+            Compass way;
+            if (giveUp) { int part = 0; old.Pose(along, ref part, out at, out var facing); way = Heading(facing); }
+            else Continue(path, old, along, speed, out at, out way);
             int street = Street(way, at), sign = Sign(way);
             float pitch = Pitch(way), here = Along(way, at);
             int next = (int)(sign > 0 ? Math.Ceiling((here + Runway) / pitch) : Math.Floor((here - Runway) / pitch));
@@ -302,12 +311,15 @@ namespace MafiaSim.Core
                 }
             }
             Draw(path, at, way, street, stops[pick], last);
+            FindJunctions(path);
             return pick;
         }
 
         // The first metres of the new trip: the rest of a corner or of a pull-out, until the car is straight in its lane.
-        private void Continue(StreetPath path, StreetPath old, float along, out Point at, out Compass way)
+        private void Continue(StreetPath path, StreetPath old, float along, float speed, out Point at, out Compass way)
         {
+            // Whoever can no longer stop at the line finishes the crossing as planned.
+            float runway = plan.StopLine + plan.HalfLength + .5f + Math.Max(0, speed) * speed / (2 * plan.Brake);
             int part = old.Find(along, 0);
             float from = along - old.Parts[part].Start;
             for (; part < old.Count; part++, from = 0)
@@ -320,10 +332,10 @@ namespace MafiaSim.Core
                     piece.Pose(from, out at, out _);
                     float pitch = Pitch(way), here = Along(way, at) * Sign(way);
                     float crossing = (float)Math.Ceiling(here / pitch) * pitch - here;
-                    if (crossing >= Runway || left > crossing + 1)
+                    if (crossing >= runway || left > crossing + 1)
                     {
                         // Too close to prepare a turn: drive across first.
-                        float carry = crossing >= Runway ? 0 : crossing + 1;
+                        float carry = crossing >= runway ? 0 : crossing + 1;
                         path.Keep(piece, from, carry);
                         piece.Pose(from + carry, out at, out _);
                         return;
@@ -366,12 +378,9 @@ namespace MafiaSim.Core
             }
         }
 
-        private readonly Point[] lines = new Point[64];
-        private readonly bool[] lineAlongX = new bool[64];
-
         private void Draw(StreetPath path, Point at, Compass way, int street, in KerbStop stop, int last)
         {
-            int length = 0, lights = 0;
+            int length = 0;
             for (int node = last; node >= 0; node = previous[node]) chain[length++] = node;
             path.To(at, 0, OnLane(at, way, street));
             PullOut(path, at, way, street);
@@ -380,14 +389,7 @@ namespace MafiaSim.Core
                 int avenue = chain[k] / 4 / side - plan.Reach, cross = chain[k] / 4 % side - plan.Reach;
                 var leave = k > 0 ? (Compass)(chain[k - 1] % 4) : stop.Way;
                 int nextStreet = AlongX(leave) ? cross : avenue;
-                float middle = (AlongX(way) ? avenue : cross) * Pitch(way);
                 bool right = (Compass)(((int)way + 1) % 4) == leave;
-                // Right turns may be taken on red, like any driver of 1931 would.
-                if (!right)
-                {
-                    lines[lights] = Place(way, street, middle - Sign(way) * (plan.StopLine + plan.HalfLength), plan.Lane);
-                    lineAlongX[lights++] = AlongX(way);
-                }
                 if (leave != way)
                 {
                     float other = nextStreet * Across(leave) + RightSign(leave) * plan.Lane;
@@ -397,9 +399,7 @@ namespace MafiaSim.Core
                 street = nextStreet;
             }
             PullIn(path, stop);
-            int before = path.Count;
             path.Close();
-            Lights(path, before, lights);
         }
 
         private bool OnLane(Point at, Compass way, int street) => Place(way, street, Along(way, at), plan.Lane).Distance(at) < .03f;
@@ -428,21 +428,32 @@ namespace MafiaSim.Core
             path.To(Place(stop), 0, false);
         }
 
-        // Find the stop lines on the finished path. Lines behind the starting point are gone already.
-        private void Lights(StreetPath path, int first, int lights)
+        // Walk along the finished path once and note where it enters and leaves every crossing.
+        private void FindJunctions(StreetPath path)
         {
-            int part = first;
-            for (int k = 0; k < lights; k++)
-                for (int p = part; p < path.Count; p++)
+            const float Stride = .5f;
+            float line = plan.StopLine + plan.HalfLength, clear = plan.StopLine + 1, before = float.MaxValue;
+            bool inside = false;
+            int part = 0;
+            for (float s = 0; s < path.Length + Stride; s += Stride)
+            {
+                path.Pose(Math.Min(s, path.Length), ref part, out var at, out var way);
+                int avenue = Limit((int)Math.Round(at.X / plan.PitchX)), cross = Limit((int)Math.Round(at.Z / plan.PitchZ));
+                float metres = Math.Max(Math.Abs(at.X - avenue * plan.PitchX), Math.Abs(at.Z - cross * plan.PitchZ));
+                if (!inside && metres < line && metres < before && path.JunctionCount < path.Junctions.Length)
                 {
-                    ref var piece = ref path.Parts[p];
-                    if (piece.Curve != 0) continue;
-                    float dx = lines[k].X - piece.From.X, dz = lines[k].Z - piece.From.Z, along = dx * piece.Way.X + dz * piece.Way.Z;
-                    if (along < 0 || along > piece.Length + .5f || Math.Abs(dx * piece.Way.Z - dz * piece.Way.X) > 1) continue;
-                    path.Gate(piece.Start + along, lineAlongX[k]);
-                    part = p;
-                    break;
+                    inside = true;
+                    path.Junctions[path.JunctionCount] = new Junction { Node = Node(avenue, cross, 0) / 4, Enter = Math.Max(0, s - (line - metres)), In = Heading(way) };
                 }
+                else if (inside && metres > clear && metres > before)
+                {
+                    inside = false;
+                    ref var crossing = ref path.Junctions[path.JunctionCount++];
+                    crossing.Leave = s;
+                    crossing.Out = Heading(way);
+                }
+                before = metres;
+            }
         }
     }
 }

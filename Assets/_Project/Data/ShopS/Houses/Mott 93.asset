@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: Mott 93
   m_EditorClassIdentifier: Assembly-CSharp::Rossi.Data.ShopSO
   kind: 3
-  shopName: Sons of Naples Club
+  shopName: Sons of Naples
   keeper: Domenico Orlando
-  trade: club steward
+  trade: casino manager
   look: 5
+  business: {fileID: 11400000, guid: 471846d2e99b10a4c92be4566caf91f8, type: 2}
+  flats: 0
   nerve: 55
   fee: 10
   protector: -1
